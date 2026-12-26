@@ -1,4 +1,4 @@
-import { activeInvite, sourceRepository, type Project } from './jam'
+import { sourceRepository, type Project } from './jam'
 import { waysToHelp, type Opportunity } from './agent-prompt'
 
 // Who wants the job. A request was posted by the maker, a guide is a job the
@@ -340,7 +340,7 @@ if (sourceRepository)
     needs: ['A phone', account],
     steps: [
       { text: 'Open CommonJam on your phone and choose No code.', link: ['Open CommonJam', 'https://commonjam.com/'] },
-      'Choose Contribute on one project, read what it asks for and go back.',
+      'Open one project, read how you can help and go back.',
       'Tell us where you got stuck and whether you kept your place.',
     ],
     finish: {
@@ -377,11 +377,4 @@ export function jobs(p: Project): Job[] {
       const plan = !i && !item.by && item.url ? plans[item.url.toLowerCase()] : undefined
       return { ...item, ...(plan || general(item)) }
     })
-}
-
-// Makers' own requests come first, then jobs from a guide, then our ideas.
-export function rank(p: Project, now: number) {
-  if (activeInvite(p, now)) return 3
-  const job = jobs(p)[0]
-  return job ? { request: 3, guide: 2, idea: 1 }[job.origin] : 0
 }

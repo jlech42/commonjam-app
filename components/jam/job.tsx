@@ -104,18 +104,19 @@ export function JobBox({ p }: { p: Project }) {
   const opensSource = finish.kind !== 'agent' && (!finish.url || finish.url === job.url)
   return (
     <section className="job" id="help" tabIndex={-1} aria-labelledby="job-title">
+      <h2 id="job-title">How you can help</h2>
+      <h3 className="job-label">{job.label}</h3>
       <p className="job-origin">
         {origin(p, job)}
         {job.noCode && <b className="badge no-code">No code</b>}
       </p>
-      <h2 id="job-title">{job.label}</h2>
-      <h3>What you need</h3>
+      <h4>What you need</h4>
       <ul className="job-needs">
         {job.needs.map((need) => (
           <li key={need}>{need}</li>
         ))}
       </ul>
-      <h3>What to do</h3>
+      <h4>What to do</h4>
       <ol className="job-steps">
         {job.steps.map((step) => {
           const { text, link } = typeof step === 'string' ? { text: step, link: undefined } : step
@@ -157,7 +158,7 @@ export function JobBox({ p }: { p: Project }) {
       </div>
       {others.length > 0 && (
         <div className="job-others">
-          <h3>Other ways to help</h3>
+          <h4>Other ways to help</h4>
           <ul>
             {others.map((item) => (
               <li key={item.text}>

@@ -20,7 +20,7 @@ import { activeInvite, contribution, contactEmail, projectPath, type Project, ty
 import { domain, shortDate } from '@/lib/feed'
 import { extras } from '@/lib/features'
 import { Credit, Link, Person, useJam } from './context'
-import { External, Picture, ProjectLink, Share, Toggle } from './actions'
+import { External, CodeLink, Picture, Share, Toggle } from './actions'
 import { Ideas } from './ideas'
 import { InvitationPreview, offerText } from '../invitation'
 
@@ -268,6 +268,7 @@ export function Detail({ p, request }: { p: Project; request?: string }) {
         <Picture p={p} />
         <div>
           <h1>{p.title}</h1>
+          {p.tagline && <p className="lede">{p.tagline}</p>}
           <div className="meta detail-meta">
             <Credit
               p={p}
@@ -309,13 +310,12 @@ export function Detail({ p, request }: { p: Project; request?: string }) {
       <div className="project-body">
         <div className="project-main">
           <div>
-            {p.tagline && <p className="lede">{p.tagline}</p>}
             <p className="summary">{p.summary}</p>
             <div className="project-actions">
               {!p.unavailable && !p.sources.some((s) => s.role === 'Repository' && s.url === p.url) && (
-                <External p={p} url={p.url} className="directory-link">Project site <ArrowUpRight size={16} /></External>
+                <External p={p} url={p.url} className="directory-link main">Project site <ArrowUpRight size={16} /></External>
               )}
-              <ProjectLink p={p} code />
+              <CodeLink p={p} />
               <Share p={p} />
               {extras && <Toggle p={p} type="save" />}
               {extras && p.unavailable && (

@@ -17,7 +17,7 @@ import { select, latest, shortDate } from '@/lib/feed'
 import { extras } from '@/lib/features'
 import { jobs } from '@/lib/how-to-help'
 import { Link, useJam, Person } from './context'
-import { Picture, ProjectLink, Share } from './actions'
+import { Picture, Share } from './actions'
 
 const discoverySorts = ['Popular', 'Newest', 'Trending'] as const
 
@@ -88,11 +88,11 @@ function FilterBar({ count }: { count: number }) {
 export function Entry({ p, standalone = false }: { p: Project; standalone?: boolean }) {
   const { filter, now } = useJam()
   const event = !standalone && filter.sort === 'Following' ? latest(p, now) : undefined
-  // The list leads with the job. Collections and profiles lead with the project.
+  // The project is the headline. How to help is one quiet line under it.
   const offer = standalone ? undefined : contribution(p, now)
   const invitation = offer && 'title' in offer ? offer : undefined
   const job = standalone || invitation ? undefined : jobs(p)[0]
-  const title = invitation?.title || job?.label
+  const help = invitation?.title || job?.label
   const project = projectPath(p.id)
   return (
     <li className="entry" data-id={p.id}>
@@ -102,21 +102,13 @@ export function Entry({ p, standalone = false }: { p: Project; standalone?: bool
       <div className="row-main">
         <h2>
           <Link className="project-title" href={project}>
-            {title || p.title}
-            {title && <span className="sr"> · {p.title}</span>}
+            {p.title}
           </Link>
         </h2>
         <p className="project-tagline">
-          {title && (
-            <>
-              <b>{p.title}</b> ·{' '}
-            </>
-          )}
           {p.tagline || p.summary}
         </p>
         <div className="meta">
-          {!standalone && needsNoCode(p, now) && <b className="badge no-code">No code</b>}
-          {job?.origin === 'idea' && <span>CommonJam’s idea</span>}
           {p.maker && (
             <span>
               By <Person name={p.maker} />
@@ -128,6 +120,15 @@ export function Entry({ p, standalone = false }: { p: Project; standalone?: bool
           {p.unavailable && <span>Unavailable</span>}
         </div>
         <GithubStats p={p} />
+        {help && (
+          <p className="help-line">
+            <Link href={project + (invitation ? '/request/' + encodeURIComponent(invitation.id) : '#help')}>
+              <span>{job?.origin === 'idea' ? 'Our idea:' : job?.origin === 'guide' ? 'You could help:' : 'Help wanted:'}</span>{' '}
+              {help}
+            </Link>
+            {needsNoCode(p, now) && <b className="badge no-code">No code</b>}
+          </p>
+        )}
         {event && (
           <p className="activity">
             <Link href={project + (event.request ? '/request/' + event.request : '#updates')}>
@@ -137,8 +138,9 @@ export function Entry({ p, standalone = false }: { p: Project; standalone?: bool
         )}
       </div>
       <div className="row-actions">
-        <ProjectLink p={p} />
-        {!title && <ProjectLink p={p} code />}
+        <Link href={project} className="directory-link" aria-label={'View project · ' + p.title}>
+          View project
+        </Link>
       </div>
     </li>
   )
@@ -197,7 +199,7 @@ function Introduction({ projects }: { projects: Project[] }) {
       ? ['Trending this week.', 'Ranked by GitHub stars gained over the past 7 days. Shorter periods show their start date. Updated every 5 minutes.']
       : filter.sort === 'Newest'
         ? ['Newest projects.', 'Browse by the date each GitHub repository was created.']
-        : ['Discover something worth building together.', 'Pick a job. Each one shows what you need and what to do.']
+        : ['Discover something worth building together.', 'Open source projects that could use your help.']
   return (
     <section className="introduction" aria-labelledby="intro-title">
       <div className="intro-copy">

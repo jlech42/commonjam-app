@@ -61,17 +61,6 @@ test('Every old list link opens the one list, with the highest star count first 
   }
 })
 
-test('Requests from makers come before guides, and guides before CommonJam’s ideas', () => {
-  const s = editorialState(false)
-  out.exports.addDecemberEdition(s)
-  const projects = discover(snapshot(s, null, false, now), s).projects
-    .map(p => ({ ...p, githubStats: { stars: p.id === 'open-math-agents' ? 900 : 1, checked: now, created: now } }))
-  const order = select({ ...view, projects }, parseFilter(new URLSearchParams()), now).map(p => p.id)
-  const at = id => order.indexOf(id)
-  assert.ok(at('snowball-rave') < at('tailfin') && at('tailfin') < at('open-math-agents'))
-  assert.ok(at('open-math-agents') < at('deep-field'))
-})
-
 test('Natural-language discovery keeps useful intent, source links and maker handles', () => {
   assert.deepEqual(ids('I want to explore outer space'), ['deep-field'])
   assert.deepEqual(ids('Show me something I can draw a floor plan with'), ['opendraft'])
@@ -99,7 +88,7 @@ test('Discovery gives each project a single row with a maker and one main button
   const home = page()
   assert.match(home, /Discover something worth building together/)
   assert.equal((home.match(/data-id="deep-field"/g) || []).length, 1)
-  assert.match(home, /href="https:\/\/github.com\/w00l23\/deep-field"/)
+  assert.match(home, /class="directory-link" aria-label="View project · Deep Field"/)
   for (const html of [home, page('/', view, Collection), page('/', view, Profile, { handle: 'w00l23' })])
     assert.doesNotMatch(html, /Copy prompt|aria-label="Share Deep Field"/)
   assert.match(home, /href="\/people\/w00l23"/)
@@ -128,7 +117,7 @@ const guided = (id, label, fields = {}) => ({
 })
 const row = (html, id) => html.match(new RegExp('<li class="entry" data-id="' + id + '".*?</li>'))?.[0]
 
-test('Rows lead with the job, name the project and mark work that needs no code', () => {
+test('Rows lead with the project, show one way to help and mark work that needs no code', () => {
   const invitation = { id: 'help', kind: 'help', added: now, title: 'Record a birdsong', detail: '', terms: 'Credit', url: 'https://example.org/task' }
   const projects = [
     guided('easy', 'Fix a building on the map', { noCode: true }),
@@ -139,16 +128,17 @@ test('Rows lead with the job, name the project and mark work that needs no code'
   const data = { ...view, projects }
   const html = page('/', data)
   const easy = row(html, 'easy')
-  assert.match(easy, /<h2><a[^>]*href="\/project\/easy"[^>]*>Fix a building on the map<span class="sr"> · Project easy<\/span>/)
-  assert.ok(easy.includes('<b>Project easy</b> · ' + deep.tagline))
+  assert.match(easy, /<h2><a[^>]*href="\/project\/easy"[^>]*>Project easy<\/a>/)
+  assert.ok(easy.includes('<p class="project-tagline">' + deep.tagline))
+  assert.match(easy, /You could help:<\/span> Fix a building on the map/)
   assert.match(easy, /No code/)
-  assert.match(easy, /href="\/project\/easy#help"[^>]*>Contribute</)
+  assert.match(easy, /href="\/project\/easy#help"/)
   assert.doesNotMatch(easy, /Share|Copy prompt|github\.com|example\.org/)
   assert.doesNotMatch(row(html, 'coded'), /No code/)
-  assert.match(row(html, 'asking'), /<h2><a[^>]*>Record a birdsong/)
+  assert.match(row(html, 'asking'), /href="\/project\/asking\/request\/help"[^>]*><span>Help wanted:<\/span> Record a birdsong/)
   assert.doesNotMatch(row(html, 'asking'), /No code|Unused guide/)
   assert.match(row(html, 'open'), /<h2><a[^>]*>Idea box<\/a>/)
-  assert.match(row(html, 'open'), /View code/)
+  assert.doesNotMatch(row(html, 'open'), /help-line/)
 })
 
 test('The No code filter appears only when useful and combines with topics', () => {

@@ -1,7 +1,6 @@
 import { contribution, activeInvite, needsNoCode, type Project, type Snapshot } from './jam'
 import { projectMatcher } from './explore'
 import { extras } from '@/lib/features'
-import { rank } from './how-to-help'
 export const sorts = ['Discover', 'Trending', 'Newest', 'Popular', 'New', 'Top', 'Following', 'Saved'] as const
 export type Sort = (typeof sorts)[number]
 export type Filter = {
@@ -114,8 +113,7 @@ export function select(snapshot: Snapshot, f: Filter, now: number) {
       case 'New':
         return p.listed
       default:
-        // Lead with what makers asked for, then the most starred.
-        return rank(p, now) * 1e9 + (p.githubStats?.stars ?? 0)
+        return p.githubStats?.stars ?? -1
     }
   }
   return result.sort((a, b) => {

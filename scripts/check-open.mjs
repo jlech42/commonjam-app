@@ -140,7 +140,7 @@ try {
   const guide = await worker.dispatchFetch(origin + '/beta-guide', { redirect: 'manual' })
   assert.equal(guide.headers.get('location'), origin + '/guide')
   assert.match(home.headers.get('content-security-policy'), /frame-src 'none'/)
-  assert.ok(html.includes('Discover something worth building together.') && html.includes('Contribute'))
+  assert.ok(html.includes('Discover something worth building together.') && html.includes('Help wanted:'))
   assert.doesNotMatch(html, /<iframe|<video|art\/live\//)
   assert.equal(
     guest.projects.filter((p) => p.sources.some((s) => s.role === 'Contribution guide')).length,

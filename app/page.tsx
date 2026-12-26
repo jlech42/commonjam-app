@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const site = (initial && siteOrigin(initial)) ?? origin
   let title = 'CommonJam — Discover something worth building together'
   let description =
-    'Find an open source project you can help with. See what you need and what to do.'
+    'Discover interesting open source projects and see exactly how you can help.'
   let image = '/art/share.png?v=5'
   if (item) {
     const invite = part === 'request' && item.invitations.find((i) => i.id === request)

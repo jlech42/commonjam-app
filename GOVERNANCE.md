@@ -20,11 +20,9 @@ Reviewers look for a maker’s request, contribution guide or explicit invitatio
 
 The site shows one list.
 
-- Requests a maker posted come first. Tasks from a project’s own guide or form come next, then tasks CommonJam suggested. Each project page says which kind it is.
-- Within each group, projects with more GitHub stars come first. A project in a subfolder shares the repository’s count.
+- Projects with more GitHub stars come first. A project in a subfolder shares the repository’s count.
+- Each project shows one way to help and says whether the maker asked, the project’s guide describes it or CommonJam suggested it. That does not change the order.
 - Ties use listing time, then the project ID. Filters narrow the results. **No code** selects guides explicitly marked as usable without coding.
-
-**Tradeoff:** ordering by stars alone put projects nobody had asked for help with above makers waiting for it. This order favors makers who write a specific request over popular projects with a general guide.
 
 Popular, Newest and Trending views are hidden. Their calculations remain in the code.
 
