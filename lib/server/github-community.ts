@@ -80,6 +80,8 @@ export async function fetchCommunity(repo: string, checked: number, headers: Hea
   const commits = await get<GithubCommit[]>('commits?per_page=8')
   const issues = await get<GithubIssue[]>('issues?state=open&per_page=100')
   const files = await get<{ name: string }[]>('contents')
+  // A failed endpoint must not make a partial response look like a fresh snapshot.
+  if (![contributors, commits, issues, files].every(Array.isArray)) throw new Error('Incomplete GitHub activity')
   const data = communityData(
     checked,
     Array.isArray(contributors) ? contributors.length : null,

@@ -114,7 +114,7 @@ export interface Project {
     commit?: { sha: string; title: string; at: number }
     unavailableIssue?: number
   }
-  githubStats?: { created: number; stars: number; checked: number; week?: number; previousWeek?: number }
+  githubStats?: { created: number; stars: number; checked: number; week?: number; previousWeek?: number; estimated?: boolean; since?: number }
   ai: string
   tools: string[]
   url: string

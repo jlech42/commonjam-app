@@ -5,7 +5,7 @@ import handler from 'vinext/server/fetch-handler'
 
 const worker = {
   async scheduled(controller: ScheduledController, env: Bindings) {
-    if (controller.cron !== '17 * * * *') return
+    if (controller.cron !== '*/2 * * * *') return
     if (env.JAM_LIVE !== '1' || env.JAM_OPEN !== '1' || env.JAM_READ_ONLY === '1') return
     const store = await openStore(new Request('https://commonjam.com/'), env)
     const view = renderSnapshot(store, (await load(store)).s, null)

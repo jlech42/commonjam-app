@@ -18,10 +18,10 @@ Reviewers look for a maker’s request, contribution guide or explicit invitatio
 
 - **Popular**, the default in Discover, uses total GitHub stars. A project in a subfolder shares the repository’s count.
 - **Newest** uses the GitHub repository’s creation date.
-- **Trending** uses positive net star growth over seven days. Missing or stale comparisons stay out of the ranking. A young repository can be compared with zero before its creation.
+- **Trending** uses positive star growth over seven days. When an hourly comparison is missing, a labeled estimate can count recent stars that are still present, or a shorter period can show its start date. New repositories start at zero. Readings 48 hours old leave Trending.
 - Ties use listing time, then the project ID. Filters narrow the results. **Contribute** shows ways to help. **No code** selects guides explicitly marked as usable without coding.
 
-The [feed logic](lib/feed.ts) and [GitHub activity calculations](lib/server/github-stats.ts) are available for review. The scheduled Worker checks public repository information in batches. Stars measure attention. They cannot tell you how welcoming a maintainer will be.
+The [feed logic](lib/feed.ts) and [GitHub activity calculations](lib/server/github-stats.ts) are available for review. The scheduled Worker checks stars hourly and community activity every four hours in small batches. Stars measure attention. They cannot tell you how welcoming a maintainer will be.
 
 ## Moderation and appeals
 

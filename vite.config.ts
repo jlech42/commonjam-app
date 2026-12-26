@@ -66,7 +66,7 @@ export default defineConfig(async ({ command }) => {
                   { pattern: 'commonjam.com', custom_domain: true },
                   { pattern: 'www.commonjam.com', custom_domain: true },
                 ],
-                triggers: { crons: ['17 * * * *'] },
+                triggers: { crons: ['*/2 * * * *'] },
                 d1_databases: [{ binding: 'DB', database_name: 'commonjam-live', database_id: localDatabase }],
                 assets: { binding: 'ASSETS', run_worker_first: true },
                 observability: { enabled: true, logs: { enabled: true, invocation_logs: false } },

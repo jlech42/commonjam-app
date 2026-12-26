@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { DatabaseSync } from 'node:sqlite'
 import { build } from 'esbuild'
 import { createRequire } from 'node:module'
 import { createElement } from 'react'
@@ -9,6 +10,7 @@ const bundle = await build({
   stdin: {
     contents: `
       export * from './lib/server/github-stats'
+      export { schema } from './lib/server/store'
       export * from './lib/server/github-community'
       export { githubProjects } from './lib/server/github-projects'
       export { Context } from './components/jam/context'
@@ -225,4 +227,76 @@ test('Respect blocked links, unavailable featured issues and stale issue lists',
   store.now += 2 * day
   await withGithubStats(store, view)
   assert.deepEqual(project.community.issues, [])
+})
+
+test('Hourly reads, four-hour community checks, partial history and measured weeks use distinct clocks', async t => {
+  const sql = new DatabaseSync(':memory:')
+  t.after(() => sql.close())
+  for (const statement of out.exports.schema) sql.exec(statement)
+  const store = {
+    scope: 'live', now, env: { JAM_OPEN: '1' },
+    db: {
+      prepare(query) {
+        const statement = sql.prepare(query)
+        return { bind: (...params) => ({
+          all: () => ({ results: statement.all(...params) }),
+          run: () => statement.run(...params),
+        }) }
+      },
+      batch: writes => writes.map(w => w.run()),
+    },
+  }
+  const hour = day / 24
+  const project = githubProjects()[0]
+  const repo = repoName(project)
+  let stars = 2, reads = 0, communityReads = 0, pages = 0
+  t.mock.method(globalThis, 'fetch', async (url, opts) => {
+    const path = new URL(url).pathname.split('/')[4]
+    if (!path) {
+      reads++
+      return Response.json({ full_name: repo, private: false, created_at: new Date(created).toISOString(), stargazers_count: stars })
+    }
+    if (path === 'stargazers') {
+      pages++
+      assert.equal(opts.headers.get('Accept'), 'application/vnd.github.star+json')
+      return Response.json([now - day, now - 9 * day].map(at => ({ starred_at: new Date(at).toISOString() })))
+    }
+    if (path === 'contributors') {
+      communityReads++
+      if (communityReads === 2) return new Response(null, { status: 503 })
+    }
+    return Response.json([])
+  })
+  async function check(hours) {
+    store.now = now + hours * hour
+    await out.exports.refreshGithubStats(store, [project])
+    const view = await withGithubStats(store, { live: true, projects: [structuredClone(project)] })
+    return view.projects[0]
+  }
+  const first = await check(0)
+  assert.equal(first.githubStats.estimated, true)
+  assert.equal(first.githubStats.week, 1)
+  assert.match(display(first.githubStats), /est\./)
+  assert.match(display(first.githubStats), /Updated just now/)
+  await check(0.5)
+  assert.equal(reads, 1)
+  stars = 5
+  const next = await check(1)
+  assert.equal(reads, 2)
+  assert.equal(communityReads, 1)
+  assert.equal(next.githubStats.stars, 5)
+  assert.equal(next.githubStats.estimated, undefined)
+  assert.equal(next.githubStats.since, now)
+  assert.equal(next.githubStats.week, 3)
+  assert.match(display(next.githubStats), /since Feb 17/)
+  assert.equal((await check(4)).community.checked, now)
+  assert.equal(communityReads, 2)
+  assert.equal((await check(5)).community.checked, now + 5 * hour)
+  stars = 12
+  const week = await check(168)
+  assert.equal(week.githubStats.week, 10)
+  assert.equal(week.githubStats.since, undefined)
+  assert.equal(week.githubStats.estimated, undefined)
+  assert.equal(pages, 4)
+  assert.equal((await check(169)).githubStats.week, 7)
 })

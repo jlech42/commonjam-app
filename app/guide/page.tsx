@@ -23,8 +23,9 @@ export default function Guide() {
               <p>
                 <strong>Discover</strong> starts with <strong>Popular</strong>, which orders reviewed projects by total GitHub stars. <strong>Newest</strong> uses the date the GitHub
                 repository started. Stars count the whole repository, even for a project in a subfolder.
-                <strong> Trending</strong> ranks projects by net stars gained over seven days. The rising line marks
-                a gain larger than the previous week’s. We check daily and leave changes blank until we can verify them.
+                <strong> Trending</strong> ranks projects by GitHub stars gained over seven days. We check hourly.
+                Estimates use recent stars that are still present. Shorter comparisons show their start date.
+                A rising line indicates a larger gain than the previous week’s.
               </p>
               <p>
                 To share a find, paste its public GitHub repository, credit the maker and explain what makes

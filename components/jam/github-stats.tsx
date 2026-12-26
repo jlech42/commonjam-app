@@ -1,6 +1,6 @@
 import { Star, TrendingUp } from 'lucide-react'
 import type { Project } from '@/lib/jam'
-import { DAY, shortDate } from '@/lib/feed'
+import { age, DAY, shortDate } from '@/lib/feed'
 import { useJam } from './context'
 
 const month = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
@@ -10,7 +10,9 @@ const delta = new Intl.NumberFormat('en-US', { signDisplay: 'exceptZero' })
 export function GithubStats({ p, detail = false }: { p: Project; detail?: boolean }) {
   const { now } = useJam()
   if (!p.githubStats) return null
-  const { created, stars, checked, week, previousWeek } = p.githubStats
+  const { created, stars, checked, week, previousWeek, estimated, since } = p.githubStats
+  const elapsed = age(checked, now)
+  const updated = elapsed === 'now' ? 'Updated just now' : 'Updated ' + elapsed + ' ago'
   const rising = week !== undefined && week > 0 && previousWeek !== undefined && week > previousWeek
   const start = shortDate(created, true)
   const nested = p.sources.some((s) => s.role === 'Repository' && /\/(tree|blob)\//.test(s.url))
@@ -34,18 +36,26 @@ export function GithubStats({ p, detail = false }: { p: Project; detail?: boolea
           {p.community.contributors === 1 ? 'contributor' : 'contributors'}
         </span>
       )}
-      {now - checked >= 2 * DAY && <span>as of {shortDate(checked, true)}</span>}
+      {now - checked >= 2 * DAY ? (
+        <span>as of {shortDate(checked, true)}</span>
+      ) : (
+        <span title={'GitHub stars checked ' + new Date(checked).toUTCString()}>{updated}</span>
+      )}
       {week !== undefined && (week !== 0 || detail) && (
         <span
           className={week > 0 ? 'gain' : undefined}
           title={
+            estimated ? 'Estimated from current stargazers. Removed stars are unknown.' :
+            since ? 'Net change since tracking started on ' + shortDate(since, true) :
             'Net change in GitHub stars over 7 days' +
             (previousWeek === undefined ? '' : ' · ' + delta.format(previousWeek) + ' the week before')
           }
         >
           {rising && <TrendingUp size={16} strokeWidth={2.4} aria-hidden="true" />}
           {delta.format(week)}
-          <span className="sr"> GitHub stars</span> this week
+          <span className="sr"> GitHub stars</span>
+          {since ? ' since ' + shortDate(since) : ' this week'}
+          {estimated && ' (est.)'}
           {rising && <span className="sr">, gaining faster than last week</span>}
         </span>
       )}

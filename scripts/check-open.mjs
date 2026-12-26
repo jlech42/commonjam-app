@@ -15,7 +15,7 @@ assert.equal(config.name, 'commonjam')
 assert.equal(config.vars.JAM_LIVE, '1')
 assert.equal(config.vars.JAM_OPEN, '1')
 assert.equal(config.vars.JAM_ANALYTICS, '0')
-assert.deepEqual(config.triggers.crons, ['17 * * * *'])
+assert.deepEqual(config.triggers.crons, ['*/2 * * * *'])
 const repositories = new Set()
 const mailbox = new Map()
 let challengeHash, verified = false, primaryEmail = 'SmokeReader@example.test'
@@ -320,7 +320,7 @@ try {
   const trending = await (await worker.dispatchFetch(origin + '/?sort=trending')).text()
   assert.ok(trending.includes('Trending this week.') && trending.includes('+1,234'))
   assert.doesNotMatch(trending, /test-secret|test-access-token/)
-  console.log('Daily GitHub snapshots and trending pages passed.')
+  console.log('Hourly GitHub snapshots and trending pages passed.')
   console.log('Open collection, archive, sign-in, attribution, review, ideas, metrics and deletion passed.')
 } finally {
   await worker.dispose()

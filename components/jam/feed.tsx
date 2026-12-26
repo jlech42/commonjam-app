@@ -202,7 +202,7 @@ function Introduction({ projects }: { projects: Project[] }) {
   const [title, description] = filter.help
     ? ['Ways to contribute', 'Follow a project’s guide or copy a prompt for your coding agent.']
     : filter.sort === 'Trending'
-      ? ['Trending this week.', 'Ranked by GitHub stars gained in the last 7 days. Updated daily.']
+      ? ['Trending this week.', 'Ranked by GitHub stars gained over the past 7 days. Shorter periods show their start date. Updated hourly.']
       : filter.sort === 'Newest'
         ? ['Newest projects.', 'Browse by the date each GitHub repository was created.']
         : ['Discover something worth building together.', 'Explore open source projects ranked by total GitHub stars.']
@@ -262,7 +262,7 @@ export function Feed() {
       ) : !items.length && sort === 'Trending' && !filtered ? (
         <Empty
           title="No rising projects yet."
-          copy="Projects appear here once we can verify a gain in GitHub stars over the last 7 days."
+          copy="Projects appear here when they gain GitHub stars."
           action={<Link className="solid" href="/">Discover projects</Link>}
         />
       ) : !items.length ? (
