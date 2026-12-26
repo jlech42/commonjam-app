@@ -533,6 +533,7 @@ test('Discovery separates candidate evidence from AI copy and requires review of
   let calls = 0
   store.env.AI = { async run(model, inputs) {
     calls++
+    assert.equal(inputs.response_format.type, 'json_schema')
     assert.equal(model, out.exports.model)
     assert.doesNotMatch(JSON.stringify(inputs), /@tester|person@example.com|credentials|github.com/)
     return { response: JSON.stringify(copy) }
@@ -610,6 +611,11 @@ test('Only public active discussions and explicit document signals reach review'
   assert.equal(await extract('map', { ...quiet, kind: 'discussion', title: 'Welcome to Map Discussions!', body: 'Please share your feedback.' }), undefined)
   const feature = await extract('map', { ...quiet, title: 'Add a new marker', kind: 'issue', labels: ['enhancement'] })
   assert.ok(feature)
+  const copy = { label: 'Test a marker', detail: 'Try the marker with a keyboard.', noCode: true }
+  assert.deepEqual(await draft({ run: async () => ({ response: copy }) }, feature), copy)
+  const completion = { choices: [{ message: { content: JSON.stringify(copy) } }] }
+  assert.deepEqual(await draft({ run: async () => completion }, feature), copy)
+  assert.equal(await draft({ run: async () => ({ response: {label: '', detail: '', noCode: false} }) }, feature), null)
   await assert.rejects(draft({ run: async () => ({ response: 'invalid' }) }, feature))
   await assert.rejects(draft({ run: async () => ({ response: JSON.stringify({ label: 'New idea', detail: 'Visit https://example.org/', noCode: true }) }) }, feature))
 })
@@ -622,4 +628,62 @@ test('The issue scan excludes claimed work, pull requests, and the featured issu
   await out.exports.fetchCommunity('team/map', now, new Headers(), 1, undefined,
     async url => Response.json(url.includes('issues?') ? issues : []), { project: 'map', items })
   assert.deepEqual(items.map(i => i.url), ['https://github.com/team/map/issues/2'])
+})
+
+test('An isolated backup restores the catalog, review decisions and moderation state after a bad write', async t => {
+  const { backup } = await import('node:sqlite')
+  const { mkdtempSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const dir = mkdtempSync(join(tmpdir(), 'jam-restore-'))
+  const source = new DatabaseSync(':memory:')
+  t.after(() => { source.close(); rmSync(dir, { recursive: true, force: true }) })
+  for (const statement of out.exports.schema) source.exec(statement)
+  const catalog = JSON.stringify({ projects: [{ id: 'example' }], blocked: ['https://example.org/removed'] })
+  source.prepare("INSERT INTO jam_pages VALUES ('live',0,?)").run(catalog)
+  source.exec("INSERT INTO jam_head VALUES ('live','previous')")
+  source.exec("INSERT INTO jam_lead_reviews VALUES ('live','task','declined',2,NULL,NULL)")
+  const path = join(dir, 'snapshot.sqlite')
+  await backup(source, path)
+  source.exec("DELETE FROM jam_pages; DELETE FROM jam_lead_reviews; UPDATE jam_head SET revision='bad'")
+  const restored = new DatabaseSync(path, { readOnly: true })
+  try {
+    assert.equal(restored.prepare('PRAGMA integrity_check').get().integrity_check, 'ok')
+    assert.equal(restored.prepare("SELECT revision FROM jam_head WHERE scope='live'").get().revision, 'previous')
+    assert.equal(restored.prepare("SELECT value FROM jam_pages WHERE scope='live' AND n=0").get().value, catalog)
+    assert.equal(restored.prepare("SELECT status FROM jam_lead_reviews WHERE id='task'").get().status, 'declined')
+    assert.equal(source.prepare('SELECT count(*) AS n FROM jam_pages').get().n, 0)
+  } finally {
+    restored.close()
+  }
+})
+
+test('Daily draft reservations stop at fifty and reset at midnight UTC', async t => {
+  const store = localStore(t)
+  const attempts = await Promise.all(Array.from({length: 52}, () => out.exports.reserveDraft(store)))
+  assert.equal(attempts.filter(Boolean).length, 50)
+  store.now += day
+  assert.equal(await out.exports.reserveDraft(store), true)
+})
+
+test('Only empty pending legacy drafts get one more attempt and a concurrent decision wins', async t => {
+  const { writeScan, refreshLeads } = out.exports
+  const store = localStore(t)
+  const p = out.exports.helpRequests().find(p => p.id === 'chip-studio')
+  const repo = repoName(p)
+  const sources = new Map([[repo, p]])
+  const items = ['a','b','c'].map((id, i) => ({ id, kind: 'issue', url: 'https://github.com/' + repo + '/issues/' + (20+i), evidence: 'Please test the map' }))
+  await writeScan(store, p, repo, 'issues', items).run()
+  for (const {id} of items) store.db.prepare("INSERT INTO jam_lead_reviews VALUES ('live',?,?,1,NULL,NULL)").bind(id,id==='a'?'declined':'pending').run()
+  t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 404 }))
+  let attempts = 0
+  store.env.AI = { async run() {
+    attempts++
+    if (attempts === 1) store.db.prepare("UPDATE jam_lead_reviews SET status='declined',version=2 WHERE id=?").bind('b').run()
+    return { response: {label:'',detail:'',noCode:false} }
+  } }
+  for (let n=0;n<4;n++) await refreshLeads(store,sources,new Headers(),[])
+  assert.equal(attempts,2)
+  const rows = store.db.prepare('SELECT status,version FROM jam_lead_reviews WHERE scope=? ORDER BY id').bind('live').all().results
+  assert.deepEqual(rows.map(r=>[r.status,r.version]),[['declined',1],['declined',2],['pending',2]])
 })

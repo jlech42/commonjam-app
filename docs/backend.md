@@ -62,3 +62,11 @@ The live Worker uses the encrypted secrets `JAM_GITHUB_CLIENT_ID` and `JAM_GITHU
 The [GitHub web flow](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps) uses state, a browser-bound HttpOnly cookie, S256 PKCE and a ten-minute single-use database record. The callback window passes a temporary code back to the originating tab over a same-origin channel. The Worker exchanges it and uses only the [verified primary email](https://docs.github.com/en/rest/users/emails#list-email-addresses-for-the-authenticated-user) to look up the account. No repository scopes or persistent GitHub tokens are needed. Changing the primary email changes which account GitHub opens. Email codes for the original address still work.
 
 A verified new address gets a ten-minute registration in `jam_signups`. Selecting a public username or accepting a generated one finishes registration. Existing addresses sign in immediately. The email code, OAuth state and signup ticket are separate single-use proofs. Account deletion removes outstanding signup tickets for that email.
+
+## Recovery drill
+
+Run `node --experimental-strip-types --test --test-name-pattern="isolated backup" tests/github-stats.mjs`. This restores synthetic catalog pages, a moderation block and a declined contribution into a separate SQLite database. It checks integrity and verifies the restored state after a simulated bad write.
+
+Before a release, verify that [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) can return a bookmark from before the change. Record bookmarks privately. The local drill does not exercise hosted restoration. Practice hosted recovery on a disposable database with synthetic records. Never restore production as a test.
+
+For an incident, pause writes and scheduled updates, record the current bookmark and confirm the intended recovery time with the maintainer. A Worker rollback alone leaves the database unchanged. Reconcile intervening deletions, moderation decisions and revoked sessions before reopening access. Recheck the signed-out catalog and reviewer permissions.
