@@ -12,25 +12,14 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
-export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { origin, initial, time } = await readSnapshot()
   const [route, id, part, request] = (await params).path || []
   const item = route === 'project' && initial && [...initial.projects, ...(initial.archive || [])].find((p) => p.id === (initial.redirects[id] || id))
   const site = (initial && siteOrigin(initial)) ?? origin
   let title = 'CommonJam — Discover something worth building together'
   let description =
-    'Discover interesting open source projects, contribute to them, and share your finds.'
-  const query = await searchParams
-  if (!route && query?.help !== undefined) {
-    title = 'Ways to contribute · CommonJam'
-    description = 'Find open source projects with specific tasks and guidance from their maintainers.'
-  } else if (!route && query?.sort === 'trending') {
-    title = 'Trending · CommonJam'
-    description = 'Open source projects ranked by GitHub stars gained over the last seven days.'
-  } else if (!route && query?.sort === 'newest') {
-    title = 'Newest · CommonJam'
-    description = 'Explore open source projects by the date their GitHub repository was created.'
-  }
+    'Find an open source project you can help with. See what you need and what to do.'
   let image = '/art/share.png?v=5'
   if (item) {
     const invite = part === 'request' && item.invitations.find((i) => i.id === request)

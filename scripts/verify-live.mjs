@@ -47,8 +47,7 @@ async function verify() {
   for (const sort of ['popular', 'trending', 'newest']) {
     const feed = await get(origin + '/?sort=' + sort)
     assert.equal(feed.status, 200)
-    const label = sort[0].toUpperCase() + sort.slice(1)
-    assert.ok((await feed.text()).includes('<option value="' + label + '" selected="">'), 'Inactive ' + sort + ' sort')
+    assert.ok((await feed.text()).includes('Discover something worth building together.'), 'Broken ' + sort + ' link')
   }
   assert.ok(data.projects.some(p => p.githubStats?.created && Number.isInteger(p.githubStats.stars)),
     'No GitHub repository activity available')

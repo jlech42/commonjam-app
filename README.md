@@ -41,7 +41,7 @@ npm ci
 npm run dev
 ```
 
-Open the printed address, usually [127.0.0.1:5173](http://127.0.0.1:5173). Choose **Contribute** and **No code**. You should see **Find a task on your phone**. Open [CommonJam’s own listing](http://127.0.0.1:5173/project/commonjam#help) for the step-by-step guide.
+Open the printed address, usually [127.0.0.1:5173](http://127.0.0.1:5173). Choose **No code**. You should see **Find a task on your phone**. Open [CommonJam’s own listing](http://127.0.0.1:5173/project/commonjam#help) for the step-by-step guide.
 
 Local sign-in offers demo roles and a code shown in the browser. Use fictional details. The local reviewer can see the test queue. State persists under `.wrangler/state`. Keep the server on loopback.
 
@@ -65,7 +65,7 @@ The first command runs tests, type checking, lint and a local build. The second 
 
 ## Check how the directory works
 
-[Verify a listing or reproduce the rankings](VERIFY.md). Try predicting which project wins Popular and Trending using three sample projects. You can also [review an improvement](docs/reviewing.md), [see what changed](CHANGELOG.md) or [meet the contributors](CONTRIBUTORS.md).
+[Verify a listing or reproduce the rankings](VERIFY.md). Try predicting the order using three sample projects. You can also [review an improvement](docs/reviewing.md), [see what changed](CHANGELOG.md) or [meet the contributors](CONTRIBUTORS.md).
 
 ## Find the code
 
@@ -74,7 +74,7 @@ The [architecture guide](ARCHITECTURE.md) follows one page request and one corre
 | Area | Start here |
 | --- | --- |
 | Pages and navigation | [app/page.tsx](app/page.tsx), [components/jam](components/jam) |
-| Search, ranking and ways to help | [lib/feed.ts](lib/feed.ts), [lib/explore.ts](lib/explore.ts), [lib/agent-prompt.ts](lib/agent-prompt.ts) |
+| Search, ranking and ways to help | [lib/feed.ts](lib/feed.ts), [lib/explore.ts](lib/explore.ts), [lib/how-to-help.ts](lib/how-to-help.ts), [lib/agent-prompt.ts](lib/agent-prompt.ts) |
 | Submissions and review | [components/workflows](components/workflows), [review guide](docs/sourcing.md) |
 | Accounts, storage and privacy | [lib/server](lib/server), [backend notes](docs/backend.md) |
 | Artwork and share cards | [Illustrations and rendering](docs/artwork.md) |

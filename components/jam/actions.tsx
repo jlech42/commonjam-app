@@ -2,6 +2,8 @@ import { useState, type ReactNode } from 'react'
 import { ArrowUpRight, Bookmark, Check, Plus, Share2 } from 'lucide-react'
 import { type Project, contribution, projectPath } from '@/lib/jam'
 import { domain } from '@/lib/feed'
+import { extras } from '@/lib/features'
+import { jobs } from '@/lib/how-to-help'
 import { licenseForRepo } from '@/lib/url'
 import { useJam, Link } from './context'
 import { tile } from './artwork'
@@ -95,37 +97,36 @@ export function External({
 export function ProjectLink({ p, code = false }: { p: Project; code?: boolean }) {
   const { now } = useJam()
   const guide = !code && contribution(p, now)
-  if (guide && 'title' in guide)
+  // The project page explains the job, so nobody lands on GitHub without knowing what to do.
+  if (!code && (guide || (!p.archived && jobs(p).length)))
     return (
       <Link
-        href={projectPath(p.id) + '/request/' + encodeURIComponent(guide.id)}
+        href={projectPath(p.id) + (guide && 'title' in guide ? '/request/' + encodeURIComponent(guide.id) : '#help')}
         className="directory-link contribute"
         aria-label={'Contribute · ' + p.title}
       >
         Contribute
       </Link>
     )
-  if (!code && !guide && p.openToIdeas && !p.archived && !p.frozen && !p.unavailable)
+  if (extras && !code && p.openToIdeas && !p.archived && !p.frozen && !p.unavailable)
     return (
       <Link href={projectPath(p.id) + '#ideas'} className="directory-link contribute" aria-label={'Share an idea · ' + p.title}>
         Share an idea
       </Link>
     )
   const source =
-    guide ||
     p.sources.find((s) => s.role === 'Repository' && p.license && licenseForRepo(p.license.url, s.url)) ||
     p.sources.find((s) => s.role === 'Repository')
   if (!source || p.unavailable) return null
-  const label = guide ? 'Contribute' : 'View code'
   return (
     <External
       p={p}
       url={source.url}
-      role={guide ? 'Offer' : 'Repository'}
-      className={'directory-link' + (guide ? ' contribute' : '')}
-      label={label + ' · ' + p.title + ' (new tab)'}
+      role="Repository"
+      className="directory-link"
+      label={'View code · ' + p.title + ' (new tab)'}
     >
-      {label} <ArrowUpRight size={16} />
+      View code <ArrowUpRight size={16} />
     </External>
   )
 }

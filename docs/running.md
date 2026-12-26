@@ -13,7 +13,7 @@ Use Node 24 and `npm ci` from a clean checkout. Start with the [README](../READM
 
 Stop a running server before changing build modes. Each build writes to `dist`. If a test cannot listen on localhost, run it where loopback sockets are permitted. If the development port is in use, follow the URL printed by the server. Use a second checkout for a fresh database without disturbing existing local data.
 
-To verify a first contribution, open `/project/commonjam#help` and check the source and guide links. From **Contribute**, select **No code**. Reload and check that the filter stays active. Try a phone width and keyboard navigation.
+To verify a first contribution, open `/project/commonjam#help` and check the source and guide links. On the home page, select **No code**. Reload and check that the filter stays active. Try a phone width and keyboard navigation.
 
 ## What a fork needs
 

@@ -52,7 +52,7 @@ const tasks = new Map([
 if (sourceRepository) {
   tasks.set(
     sourceRepository.slice('https://github.com/'.length),
-    'Ask me to open CommonJam on my phone and choose Contribute, then No code. Walk me through opening a project’s instructions and going back. Wait for my observations. Draft a short report with the device, browser, project and what happened. Omit personal details and never invent a test result.',
+    'Ask me to open CommonJam on my phone and choose No code, then Contribute on a project. Walk me through reading its instructions and going back. Wait for my observations. Draft a short report with the device, browser, project and what happened. Omit personal details and never invent a test result.',
   )
 }
 const bayTask =

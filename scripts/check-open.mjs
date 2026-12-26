@@ -350,9 +350,11 @@ try {
   assert.ok(refreshed.projects.every((p) => p.community?.contributors === 2 && p.community.docs.includes('AGENTS.md')))
   assert.ok(refreshed.archive.every(p => !p.githubStats))
   const trending = await (await worker.dispatchFetch(origin + '/?sort=trending')).text()
-  assert.ok(trending.includes('Trending this week.') && trending.includes('+1,234'))
+  // Links to the old sorted lists still open the one list.
+  assert.ok(trending.includes('Discover something worth building together.') && trending.includes('1,234'))
+  assert.doesNotMatch(trending, /Trending|this week/)
   assert.doesNotMatch(trending, /test-secret|test-access-token/)
-  console.log('Five-minute GitHub snapshots and trending pages passed.')
+  console.log('Five-minute GitHub snapshots and old sort links passed.')
   console.log('Open collection, archive, sign-in, attribution, review, ideas, metrics and deletion passed.')
 } finally {
   await worker.dispose()

@@ -1,6 +1,6 @@
 import { projectRepo } from '@/lib/agent-prompt'
 import { GithubStats } from './github-stats'
-import { AgentPrompt } from './agent-prompt'
+import { JobBox } from './job'
 import { useState } from 'react'
 import {
   ArrowLeft,
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { activeInvite, contribution, contactEmail, projectPath, type Project, type Invitation } from '@/lib/jam'
 import { domain, shortDate } from '@/lib/feed'
+import { extras } from '@/lib/features'
 import { Credit, Link, Person, useJam } from './context'
 import { External, Picture, ProjectLink, Share, Toggle } from './actions'
 import { Ideas } from './ideas'
@@ -106,7 +107,7 @@ function Evidence({ p }: { p: Project }) {
   const { open, snapshot, now } = useJam()
   const guide = contribution(p, now)
   const repo = projectRepo(p)
-  const { commit, docs } = p.community || {}
+  const { commit } = p.community || {}
   const others = p.related
     ?.map(({ id, reason }) => ({
       project: snapshot.projects.find((t) => !t.unavailable && t.id === id),
@@ -115,26 +116,13 @@ function Evidence({ p }: { p: Project }) {
     .filter((item) => !!item.project)
   return (
     <aside className="details-side">
-      {repo && (commit || !!docs?.length) && (
+      {repo && commit && (
         <section className="repo-news">
-          {commit && (
-            <>
-              <h2>Latest change</h2>
-              <External p={p} url={repo + '/commit/' + commit.sha}>
-                {commit.title} ↗
-              </External>
-              <p>{shortDate(commit.at, true)} on GitHub</p>
-            </>
-          )}
-          {!!docs?.length && (
-            <div className="repo-files">
-              {docs.map((file) => (
-                <External key={file} p={p} url={repo + '/blob/HEAD/' + file}>
-                  {file} ↗
-                </External>
-              ))}
-            </div>
-          )}
+          <h2>Latest change</h2>
+          <External p={p} url={repo + '/commit/' + commit.sha}>
+            {commit.title} ↗
+          </External>
+          <p>{shortDate(commit.at, true)} on GitHub</p>
         </section>
       )}
       {snapshot.trial && p.demo ? (
@@ -182,10 +170,12 @@ function Evidence({ p }: { p: Project }) {
               <a href="/guide#check">How to check this listing</a>
             </p>
           )}
-          <button className="plain source-btn" onClick={() => open({ kind: 'source', project: p.id })}>
-            <Plus size={16} />
-            Suggest a source
-          </button>
+          {extras && (
+            <button className="plain source-btn" onClick={() => open({ kind: 'source', project: p.id })}>
+              <Plus size={16} />
+              Suggest a source
+            </button>
+          )}
         </section>
       )}
       {!!others?.length && (
@@ -206,14 +196,14 @@ function Evidence({ p }: { p: Project }) {
         </section>
       )}
       <section className="trust">
-        <Toggle p={p} type="follow" />
-        {p.archived && !p.owner && !p.frozen && (
+        {extras && <Toggle p={p} type="follow" />}
+        {extras && p.archived && !p.owner && !p.frozen && (
           <button onClick={() => open({ kind: 'claim', project: p.id })}>
             <ShieldCheck size={16} />
             Claim this project
           </button>
         )}
-        {!p.frozen && (
+        {extras && !p.frozen && (
           <button onClick={() => open({ kind: 'correction', project: p.id })}>
             <Pencil size={16} />
             Suggest a correction
@@ -238,7 +228,7 @@ function Evidence({ p }: { p: Project }) {
 }
 function Unclaimed({ p }: { p: Project }) {
   const { open, snapshot } = useJam()
-  if (p.owner || p.frozen || p.archived || (snapshot.trial && p.demo)) return null
+  if (!extras || p.owner || p.frozen || p.archived || (snapshot.trial && p.demo)) return null
   return (
     <section className="unclaimed">
       <div>
@@ -256,13 +246,11 @@ export function Detail({ p, request }: { p: Project; request?: string }) {
   const {
     snapshot: { member, trial },
     back,
-    now,
     open,
   } = useJam()
-  const guide = contribution(p, now)
   const control = member && (member.staff || p.owner === member.handle)
   const owner = !!member && p.owner === member.handle
-  const showIdeas = !trial && !p.archived && !p.frozen && !p.unavailable && p.owner && (owner || p.openToIdeas || p.ideas?.length)
+  const showIdeas = extras && !trial && !p.archived && !p.frozen && !p.unavailable && p.owner && (owner || p.openToIdeas || p.ideas?.length)
   return (
     <div className="wrap project-page">
       <div className="backline">
@@ -314,34 +302,33 @@ export function Detail({ p, request }: { p: Project; request?: string }) {
             Unavailable
           </div>
           <p className="notice-box">
-            The original is unavailable. Have another link? Suggest a source below.
+            The original is unavailable. Know where it moved? Report a problem below.
           </p>
         </>
       )}
-      <div className={'project-actions' + (guide ? '' : ' code-first')}>
-        {guide ? guide.id !== request && <ProjectLink p={p} /> : <ProjectLink p={p} code />}
-        {!p.unavailable && !p.sources.some((s) => s.role === 'Repository' && s.url === p.url) && (
-          <External p={p} url={p.url} className="directory-link">Project site <ArrowUpRight size={16} /></External>
-        )}
-        {guide && <ProjectLink p={p} code />}
-        <Share p={p} />
-        <Toggle p={p} type="save" />
-        {p.unavailable && (
-          <button className="plain" onClick={() => open({ kind: 'source', project: p.id })}>
-            <Link2 size={16} />
-            Suggest a source
-          </button>
-        )}
-      </div>
       <div className="project-body">
         <div className="project-main">
           <div>
             {p.tagline && <p className="lede">{p.tagline}</p>}
             <p className="summary">{p.summary}</p>
+            <div className="project-actions">
+              {!p.unavailable && !p.sources.some((s) => s.role === 'Repository' && s.url === p.url) && (
+                <External p={p} url={p.url} className="directory-link">Project site <ArrowUpRight size={16} /></External>
+              )}
+              <ProjectLink p={p} code />
+              <Share p={p} />
+              {extras && <Toggle p={p} type="save" />}
+              {extras && p.unavailable && (
+                <button className="plain" onClick={() => open({ kind: 'source', project: p.id })}>
+                  <Link2 size={16} />
+                  Suggest a source
+                </button>
+              )}
+            </div>
           </div>
-          <AgentPrompt p={p} key={p.id} />
           {(!request || p.frozen) && <Requests p={p} />}
-          <Ideas key={JSON.stringify([p.id, p.owner, member?.handle])} p={p} />
+          <JobBox p={p} key={p.id} />
+          {extras && <Ideas key={JSON.stringify([p.id, p.owner, member?.handle])} p={p} />}
           <Unclaimed p={p} />
           <Updates p={p} />
         </div>

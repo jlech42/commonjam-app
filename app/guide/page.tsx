@@ -17,15 +17,19 @@ export default function Guide() {
           body: (
             <>
               <p>
-                Browse by topic or search for a project. Share its CommonJam page, copy an agent prompt or visit its repository
-                without an account. Choose <strong>Contribute</strong> to find specific tasks and guidance.
+                Browse by topic or search. Each project in the list leads with a job someone can do.
+                Choose <strong>Contribute</strong> to see what you need and the steps, then finish on GitHub.
+                You don’t need a CommonJam account.
               </p>
               <p>
-                <strong>Discover</strong> starts with <strong>Popular</strong>, which orders reviewed projects by total GitHub stars. <strong>Newest</strong> uses the date the GitHub
-                repository started. Stars count the whole repository, even for a project in a subfolder.
-                <strong> Trending</strong> ranks projects by GitHub stars gained over seven days. We check star counts every five minutes.
-                Estimates use recent stars that are still present. Shorter comparisons show their start date.
-                A rising line indicates a larger gain than the previous week’s.
+                Each job says where it came from: a request the maker posted on GitHub, the project’s own
+                contribution guide or an idea from CommonJam. Makers’ requests come first. After that,
+                projects are in order of their GitHub stars.
+              </p>
+              <p>
+                We check GitHub regularly and take down a request when it closes, when the maker gives it to someone
+                or when an open pull request says it covers the work. Read the comments on GitHub before you start,
+                in case someone has already offered.
               </p>
               <p>
                 To share a find, paste its public GitHub repository, credit the maker and explain what makes
@@ -33,21 +37,13 @@ export default function Guide() {
                 and license scope before publishing.
               </p>
               <p>
-                Sign in with GitHub or an email code to submit, save or follow projects. GitHub uses your verified
+                Sign in with GitHub or an email code to share a project. GitHub uses your verified
                 primary email. Use the same email every time to keep your projects together. If you request
                 a code, enter it in the same browser within 10 minutes. On your first visit, choose a public
                 username or let us pick one.
               </p>
               <p>
-                Made one of these projects? Choose <strong>Claim</strong> on its page and link to public proof.
-                Once a reviewer confirms it, you can post updates, ask for specific help or turn on ideas.
-                You can pause new ideas at any time.
-              </p>
-              <p>
-                When you see <strong>What if…</strong>, send a suggestion to the maker. You and the maker
-                can find it again under <strong>Projects &amp; ideas</strong> in your account menu.
-                The maker can mark it seen or useful. For a specific request, use the response link
-                provided by the maker.
+                Made one of these projects? Email {mail} to correct it, change the job we show or take it down.
               </p>
             </>
           ),
@@ -67,9 +63,8 @@ export default function Guide() {
                 result without writing code?
               </p>
               <p>
-                On the project page, choose <strong>Suggest a correction</strong> for a credit,{' '}
-                <strong>Suggest a source</strong> for a missing link or <strong>Report a problem</strong> for a
-                stale request. You can also email {mail}. Include the project link, your evidence and the date.
+                On the project page, choose <strong>Report a problem</strong> for a wrong credit, a missing
+                link or a request someone has already finished. You can also email {mail}. Include the project link, your evidence and the date.
                 Tell us if you’d like a public credit for the fix.
               </p>
             </>
