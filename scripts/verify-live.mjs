@@ -20,7 +20,8 @@ async function verify() {
   const html = await home.text()
   await checkStyles(html, path => get(origin + path))
   assert.ok(html.includes('/terms') && html.includes('/privacy'), 'Missing footer links')
-  assert.ok(html.includes('Discover something worth building together.') && html.includes('Contribute') && !/<iframe|<video/.test(html), 'Missing discovery homepage')
+  assert.match(html, /<h1[^>]*>Open source\. Open <span[^>]*>invitation\.<\/span><\/h1>/)
+  assert.ok(html.includes('Open source. Open invitation.') && html.includes('Contribute') && !/<iframe|<video/.test(html), 'Missing discovery homepage')
   const scripts = new Set(html.match(/\/_next\/static\/chunks\/[\w-]+\.js/g))
   assert.ok(scripts.size, 'Missing website scripts')
   for (const script of scripts) assert.equal((await get(origin + script)).status, 200, script)
@@ -47,8 +48,7 @@ async function verify() {
   for (const sort of ['popular', 'trending', 'newest']) {
     const feed = await get(origin + '/?sort=' + sort)
     assert.equal(feed.status, 200)
-    const label = sort[0].toUpperCase() + sort.slice(1)
-    assert.ok((await feed.text()).includes('<option value="' + label + '" selected="">'), 'Inactive ' + sort + ' sort')
+    assert.ok((await feed.text()).includes('Open source. Open invitation.'), 'Broken ' + sort + ' link')
   }
   assert.ok(data.projects.some(p => p.githubStats?.created && Number.isInteger(p.githubStats.stars)),
     'No GitHub repository activity available')

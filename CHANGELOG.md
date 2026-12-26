@@ -10,9 +10,13 @@ This log covers changes people can see or verify. For a correction, follow the [
 
 ### Finding a contribution
 
+- The homepage now welcomes people who want to contribute with or without code.
+- One list replaces Discover and Contribute. Each project page shows what a task needs, the steps and one button to finish it. It also says whether the maker asked for the task.
+- Requests leave the list when an open pull request says it covers them. Descriptions of Tokyo Subway Simulator, Evening on the Nile, Benskin and PaperTok, and ManimVox’s license note, are corrected.
+- Sorting, weekly star changes, saves, follows, claims and suggestions to makers are hidden. Saved data is kept.
 - The **Sources** section on a licensed project links to a [guide for checking a listing](https://commonjam.com/guide#check). It explains how to correct a credit, supply a missing source or flag a closed task.
 - The directory includes a new no-code task for sharing a flight in Tailfin.
-- Discover opens with Popular. Trending compares gains over seven days and flags shorter comparisons. Star counts refresh every five minutes, activity and available issues every fifteen minutes, and contributor counts hourly.
+- Star counts refresh every five minutes, activity and available issues every fifteen minutes, and contributor counts hourly.
 - A slow or unavailable contributor count no longer prevents the directory from showing recent work and contribution guides.
 
 ### Helping with CommonJam

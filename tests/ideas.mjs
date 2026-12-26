@@ -21,6 +21,7 @@ const bundle = await build({
   platform: 'node',
   packages: 'external',
   bundle: true,
+  alias: { '@/lib/features': './tests/extras-on.ts' },
   format: 'cjs',
   write: false,
 })

@@ -4,7 +4,7 @@ import { readSnapshot } from '@/lib/server/page'
 import CommonJam from '@/components/jam/site'
 import { cardVersion } from '@/components/jam/artwork'
 import shareCards from '@/lib/share-cards.json'
-import { activeInvite, siteOrigin, type Snapshot } from '@/lib/jam'
+import { activeInvite, homeDescription, homeTitle, siteOrigin, type Snapshot } from '@/lib/jam'
 
 export const dynamic = 'force-dynamic'
 type Props = {
@@ -12,25 +12,13 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
-export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { origin, initial, time } = await readSnapshot()
   const [route, id, part, request] = (await params).path || []
   const item = route === 'project' && initial && [...initial.projects, ...(initial.archive || [])].find((p) => p.id === (initial.redirects[id] || id))
   const site = (initial && siteOrigin(initial)) ?? origin
-  let title = 'CommonJam — Discover something worth building together'
-  let description =
-    'Discover interesting open source projects, contribute to them, and share your finds.'
-  const query = await searchParams
-  if (!route && query?.help !== undefined) {
-    title = 'Ways to contribute · CommonJam'
-    description = 'Find open source projects with specific tasks and guidance from their maintainers.'
-  } else if (!route && query?.sort === 'trending') {
-    title = 'Trending · CommonJam'
-    description = 'Open source projects ranked by GitHub stars gained over the last seven days.'
-  } else if (!route && query?.sort === 'newest') {
-    title = 'Newest · CommonJam'
-    description = 'Explore open source projects by the date their GitHub repository was created.'
-  }
+  let title = homeTitle
+  let description = homeDescription
   let image = '/art/share.png?v=5'
   if (item) {
     const invite = part === 'request' && item.invitations.find((i) => i.id === request)

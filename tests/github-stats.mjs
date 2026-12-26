@@ -24,6 +24,7 @@ const bundle = await build({
   packages: 'external',
   write: false,
   bundle: true,
+  alias: { '@/lib/features': './tests/extras-on.ts' },
 })
 const out = { exports: {} }
 Function('module', 'require', bundle.outputFiles[0].text)(out, createRequire(import.meta.url))
@@ -389,4 +390,14 @@ test('All 30 projects refresh in each window within the per-run GitHub request b
       assert.equal(calls.get(id + '/contributors'), 1)
     }
   }
+})
+
+test('An open pull request that says it covers a request takes it off the list', () => {
+  const pull = (body, title = 'A change') => ({ title, body, pull_request: {} })
+  const started = (...items) => [...out.exports.startedIssues('mugar123/papertok', items)]
+  assert.deepEqual(started(pull('Improves accessibility in search (related to #4):')), [4])
+  assert.deepEqual(started(pull('Closes #8. Thanks for the invitation on #15.')), [8])
+  assert.deepEqual(started(pull(null, 'Add a guide, fixes: mugar123/papertok#3')), [3])
+  assert.deepEqual(started(pull('Resolves https://github.com/mugar123/papertok/issues/45')), [45])
+  assert.deepEqual(started(pull('Fixes other/repo#4 and see #5'), { title: 'Closes #6', body: '' }), [])
 })

@@ -47,6 +47,7 @@ export function communityData(
 type GithubIssue = {
   number: number
   title: string
+  body?: string | null
   state: string
   pull_request?: unknown
   labels: { name: string }[]
@@ -57,6 +58,25 @@ type GithubCommit = {
   author?: { type: string }
   commit: { message: string; author: { date: string } }
 }
+
+// Requests an open pull request says it works on. People often start without
+// commenting on the request or being assigned to it.
+export function startedIssues(repo: string, open: Pick<GithubIssue, 'title' | 'body' | 'pull_request'>[]) {
+  const name = repo.replace(/[.]/g, '\\.')
+  const mention = new RegExp(
+    '\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|address(?:es|ed)?|implement(?:s|ed)?|part of|related to|for)' +
+      ':?\\s+(?:issue\\s+)?(?:#|(?:https://github\\.com/)?' + name + '(?:/issues/|#))(\\d+)\\b',
+    'gi'
+  )
+  const started = new Set<number>()
+  for (const item of open)
+    if (item.pull_request)
+      for (const [, number] of (item.title + '\n' + (item.body || '')).matchAll(mention)) started.add(Number(number))
+  return started
+}
+
+// GitHub still shows these as open, but the work was merged. Checked Dec 26, 2026.
+const finished = new Set(['benskin-games/benskin#203'])
 
 export async function fetchCommunity(
   repo: string,
@@ -92,6 +112,9 @@ export async function fetchCommunity(
   // Large histories can time out before GitHub responds with its size limit.
   // Never carry a stale contributor count forward as a new measurement.
   if (![commits, issues, files].every(Array.isArray)) throw new Error('Incomplete GitHub activity')
+  const started = startedIssues(repo, issues || [])
+  const taken = (i: GithubIssue) =>
+    !!i.assignees?.length || started.has(i.number) || finished.has(repo.toLowerCase() + '#' + i.number)
   const data = communityData(
     checked,
     Array.isArray(contributors) ? contributors.length : null,
@@ -109,7 +132,7 @@ export async function fetchCommunity(
           .map((i) => ({
             number: i.number,
             title: i.title,
-            claimed: !!i.assignees?.length,
+            claimed: taken(i),
             labels: i.labels.map((l) => l.name),
           }))
       : null,
@@ -121,7 +144,7 @@ export async function fetchCommunity(
     const issue =
       (Array.isArray(issues) && issues.find((i) => i.number === featured)) ||
       (await get<GithubIssue>('issues/' + featured))
-    if (issue?.number !== featured || issue.state !== 'open' || issue.pull_request || issue.assignees?.length)
+    if (issue?.number !== featured || issue.state !== 'open' || issue.pull_request || taken(issue))
       data.unavailableIssue = featured
   }
   return data

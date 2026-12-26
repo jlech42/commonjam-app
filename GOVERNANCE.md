@@ -18,10 +18,15 @@ Reviewers look for a maker’s request, contribution guide or explicit invitatio
 
 ## How ranking works
 
-- **Popular**, the default in Discover, uses total GitHub stars. A project in a subfolder shares the repository’s count.
-- **Newest** uses the GitHub repository’s creation date.
-- **Trending** uses positive star growth over seven days. When an hourly comparison is missing, a labeled estimate can count recent stars that are still present, or a shorter period can show its start date. New repositories start at zero. Readings 48 hours old leave Trending.
-- Ties use listing time, then the project ID. Filters narrow the results. **Contribute** shows ways to help. **No code** selects guides explicitly marked as usable without coding.
+The site shows one list.
+
+- Requests a maker posted come first. Tasks from a project’s own guide or form come next, then tasks CommonJam suggested. Each project page says which kind it is.
+- Within each group, projects with more GitHub stars come first. A project in a subfolder shares the repository’s count.
+- Ties use listing time, then the project ID. Filters narrow the results. **No code** selects guides explicitly marked as usable without coding.
+
+**Tradeoff:** ordering by stars alone put projects nobody had asked for help with above makers waiting for it. This order favors makers who write a specific request over popular projects with a general guide.
+
+Popular, Newest and Trending views are hidden. Their calculations remain in the code.
 
 The [feed logic](lib/feed.ts) and [GitHub activity calculations](lib/server/github-stats.ts) are available for review. The scheduled Worker checks stars every five minutes, activity and available issues every fifteen minutes, and contributor counts hourly. Checks run in batches. Failed requests can delay a reading. Stars measure attention. They cannot tell you how welcoming a maintainer will be.
 

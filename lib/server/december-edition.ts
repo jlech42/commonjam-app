@@ -25,7 +25,7 @@ const edition: Entry[] = [
     maker: 'oneplus7profan-jpg',
     url: 'https://tokyo-subway-sim-13r.virtualreality602693.chatgpt.site/?lang=en',
     tagline: 'Drive a train through Tokyo’s subway network',
-    summary: 'A player noticed the brake handle worked backwards. Two days of discussion led to a fix in the simulator. Now the project is gathering route data for more cities.',
+    summary: 'A player noticed the brake handle worked backwards, and the maker fixed it two days later. Now the project is gathering route data for more cities.',
     ai: 'oneplus7profan-jpg built the simulator with Codex.\nA player noticed the driver’s lever moved backwards. Two days later, the maker shipped a fix. Pull toward you to accelerate and push away to brake.',
     tools: ['Codex', 'Three.js', 'Web Audio'],
     availability: 'English and Japanese · Allow time for the 3D view to load',
@@ -84,7 +84,7 @@ const edition: Entry[] = [
     maker: 'radwahamada1',
     url: 'https://radwahamada1.github.io/nile-street/',
     tagline: 'A riverside street that comes alive at sunset',
-    summary: 'A fisherman, a tea seller and their neighbors share a street by the Nile. Their conversations in Egyptian Arabic and the changing light all fit in one HTML file.',
+    summary: 'A pixel art street in Egypt that can live on your desktop and dance to your music. A fisherman, a tea seller and their neighbors share it by the Nile.',
     ai: 'Radwa Hamada built the street with Claude Code.\nA single HTML file draws every pixel, moves the neighbors and changes the light. Radwa invites suggestions for the next character on GitHub.',
     tools: ['Claude Code', 'HTML'],
     repository: 'https://github.com/radwahamada1/nile-street',
@@ -373,4 +373,22 @@ export function withGuide(source: Source): Source {
   const pick = noCode.get(source.url)
   return pick && source.noCode === undefined && source.role === pick.role &&
     source.label === pick.label && source.detail === pick.detail ? { ...source, noCode: true } : source
+}
+
+// Listing text that no longer matched the project on Dec 26, 2026. Stored records
+// keep their own copy, so replace it when read, and only while it is still ours.
+const outdated = new Map([
+  ['tokyo-subway-simulator', 'A player noticed the brake handle worked backwards. Two days of discussion led to a fix in the simulator. Now the project is gathering route data for more cities.'],
+  ['evening-on-the-nile', 'A fisherman, a tea seller and their neighbors share a street by the Nile. Their conversations in Egyptian Arabic and the changing light all fit in one HTML file.'],
+  ['benskin', 'Benskin is a moto-taxi comedy set in Central Africa. For now, the game is guessing how big the bumps are.'],
+  ['papertok', 'PaperTok is a feed for discovering new research. Its search should work with a keyboard and a screen reader.'],
+])
+const current = new Map([...edition, ...helpRequests()].map((p) => [p.id, p.summary]))
+
+export function withCorrections(p: Project): Project {
+  const summary = p.summary === outdated.get(p.id) ? current.get(p.id)! : p.summary
+  const license = p.id === 'manimvox' && p.license?.name === 'MIT'
+    ? { ...p.license, scope: 'Project code, except the Blender bridge, which is GPL-3.0-or-later. Third-party material has its own terms.' }
+    : p.license
+  return { ...p, summary, license }
 }

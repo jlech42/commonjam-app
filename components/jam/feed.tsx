@@ -1,6 +1,4 @@
-import { waysToHelp } from '@/lib/agent-prompt'
 import { GithubStats } from './github-stats'
-import { AgentPrompt } from './agent-prompt'
 import { Fragment, type ReactNode } from 'react'
 import {
   ArrowDown,
@@ -14,8 +12,10 @@ import {
   Search,
   X,
 } from 'lucide-react'
-import { contribution, needsNoCode, type Project, projectPath, topics } from '@/lib/jam'
+import { contribution, homeDescription, needsNoCode, type Project, projectPath, topics } from '@/lib/jam'
 import { select, latest, shortDate } from '@/lib/feed'
+import { extras } from '@/lib/features'
+import { jobs } from '@/lib/how-to-help'
 import { Link, useJam, Person } from './context'
 import { Picture, ProjectLink, Share } from './actions'
 
@@ -24,8 +24,7 @@ const discoverySorts = ['Popular', 'Newest', 'Trending'] as const
 function FilterBar({ count }: { count: number }) {
   const { filter, change, snapshot, now } = useJam()
   const noCode =
-    filter.help &&
-    (filter.noCode || select(snapshot, filter, now).some((p) => needsNoCode(p, now)))
+    filter.noCode || select(snapshot, filter, now).some((p) => needsNoCode(p, now))
   const available = new Set(select(snapshot, { ...filter, topic: '' }, now).map((p) => p.topic))
   return (
     <>
@@ -63,7 +62,7 @@ function FilterBar({ count }: { count: number }) {
           <span className="result-count" role="status">
             {count} {count === 1 ? 'project' : 'projects'}
           </span>
-          {!filter.help && discoverySorts.some((sort) => sort === filter.sort) && (
+          {extras && !filter.help && discoverySorts.some((sort) => sort === filter.sort) && (
             <label className="sort-by">
               Sort by
               <select
@@ -89,14 +88,12 @@ function FilterBar({ count }: { count: number }) {
 export function Entry({ p, standalone = false }: { p: Project; standalone?: boolean }) {
   const { filter, now } = useJam()
   const event = !standalone && filter.sort === 'Following' ? latest(p, now) : undefined
-  // Contribute leads with the job. Everywhere else leads with the project.
-  const helping = !standalone && filter.help
-  const offer = contribution(p, now)
-  const guide = helping ? offer : undefined
+  // The list leads with the job. Collections and profiles lead with the project.
+  const offer = standalone ? undefined : contribution(p, now)
+  const invitation = offer && 'title' in offer ? offer : undefined
+  const job = standalone || invitation ? undefined : jobs(p)[0]
+  const title = invitation?.title || job?.label
   const project = projectPath(p.id)
-  const invitation = offer && 'title' in offer && offer
-  const idea = !offer && p.openToIdeas
-  const first = !helping && !standalone && !idea && !invitation ? waysToHelp(p)[0] : undefined
   return (
     <li className="entry" data-id={p.id}>
       <Link href={project} className="thumb" aria-hidden="true" tabIndex={-1}>
@@ -105,26 +102,21 @@ export function Entry({ p, standalone = false }: { p: Project; standalone?: bool
       <div className="row-main">
         <h2>
           <Link className="project-title" href={project}>
-            {guide ? ('label' in guide ? guide.label : guide.title) : p.title}
-            {guide && <span className="sr"> · {p.title}</span>}
+            {title || p.title}
+            {title && <span className="sr"> · {p.title}</span>}
           </Link>
         </h2>
         <p className="project-tagline">
-          {guide && (
+          {title && (
             <>
               <b>{p.title}</b> ·{' '}
             </>
           )}
-          {helping && !guide ? 'The maker welcomes ideas.' : p.tagline || p.summary}
+          {p.tagline || p.summary}
         </p>
-        {!helping && !standalone && (first || invitation || idea) && (
-          <Link className="help-line" href={project + (invitation ? '/request/' + invitation.id : idea ? '#ideas' : '#help')}>
-            <strong>{first?.suggested ? 'Idea' : 'Help out'} →</strong>{' '}
-            {invitation ? invitation.title : idea ? 'Send the maker an idea' : first?.label}
-          </Link>
-        )}
         <div className="meta">
-          {helping && needsNoCode(p, now) && <b className="badge no-code">No code</b>}
+          {!standalone && needsNoCode(p, now) && <b className="badge no-code">No code</b>}
+          {job?.origin === 'idea' && <span>CommonJam’s idea</span>}
           {p.maker && (
             <span>
               By <Person name={p.maker} />
@@ -146,7 +138,7 @@ export function Entry({ p, standalone = false }: { p: Project; standalone?: bool
       </div>
       <div className="row-actions">
         <ProjectLink p={p} />
-        {helping && !invitation && !idea && <AgentPrompt p={p} compact />}
+        {!title && <ProjectLink p={p} code />}
       </div>
     </li>
   )
@@ -205,7 +197,7 @@ function Introduction({ projects }: { projects: Project[] }) {
       ? ['Trending this week.', 'Ranked by GitHub stars gained over the past 7 days. Shorter periods show their start date. Updated every 5 minutes.']
       : filter.sort === 'Newest'
         ? ['Newest projects.', 'Browse by the date each GitHub repository was created.']
-        : ['Discover something worth building together.', 'Explore open source projects ranked by total GitHub stars.']
+        : [<>Open source. Open <span className="invitation">invitation.</span></>, homeDescription]
   return (
     <section className="introduction" aria-labelledby="intro-title">
       <div className="intro-copy">
@@ -228,7 +220,7 @@ export function Feed() {
   const { sort, topic, q, help, open: code, count } = filter
   const personal = sort === 'Saved' || sort === 'Following'
   const items = select(snapshot, filter, now)
-  const filtered = !!(topic || q || help || code)
+  const filtered = !!(topic || q || help || code || filter.noCode)
   const more = items.length - count
   return (
     <div className="wrap">
@@ -403,7 +395,7 @@ export function Profile({ handle }: { handle: string }) {
       {!made.length && !found.length && !added.length && (
         <Empty
           title="No public credits yet."
-          copy="Projects appear here after review. Saves and follows are private."
+          copy="Projects appear here after review. "
           icon={<Info size={30} />}
           action={
             <Link className="solid" href="/">
