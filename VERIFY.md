@@ -4,7 +4,7 @@ Why did a project appear first? Did its maker ask for help? You can check a list
 
 ## Check one request without installing anything
 
-1. Open [CommonJam](https://commonjam.com) while signed out. Pick a task and copy the public CommonJam project link.
+1. Open [CommonJam](https://commonjam.com) while signed out. Pick a project, open its ways to help and copy the public CommonJam project link.
 2. Follow the task to its original issue or contribution guide. Compare the repository owner, requested work and expected result. For an issue, check whether someone has already taken it. A general invitation to contribute can support several possible tasks. Each project page says whether the maker asked, the guide describes it or CommonJam suggested it. Check that this is right.
 3. If you chose **No code**, identify a result you could send back without writing code. For example, a keyboard test could record where focus landed after closing a dialog.
 4. Follow the license link. Check which files it covers and whether the task involves separately credited artwork or data.
@@ -13,7 +13,7 @@ If something is out of date, or you want a listing removed, choose **Report a pr
 
 ## Predict the order, then run the test
 
-These three sample projects come from `tests/feed.mjs`. Popular, Trending and Newest are hidden on the site for now, but the code and test remain. Which would you expect to see first in each view?
+These three sample projects come from `tests/feed.mjs`. Which would you expect to see first in each view?
 
 | Project | Total stars | Change over seven days | Repository age |
 | --- | ---: | ---: | --- |
@@ -28,6 +28,10 @@ node --experimental-strip-types --test --test-name-pattern="Discover sorts" test
 ```
 
 Expect one passing test. **Popular** puts A first by total stars. **Trending** puts B ahead of A and leaves out C because its change is negative. **Newest** puts B first by repository creation date. The test also covers a missing reading and an archived project. Compare its expected order with `select` in `lib/feed.ts`.
+
+## Reproduce the catalog
+
+Run `npm run catalog:check` to build the public seed and recompute the reviewed job plans offline. To check current issues and activity with the same filters as the Worker, follow [the snapshot and replay instructions](docs/sourcing.md#replay-a-catalog).
 
 ## Check other decisions
 

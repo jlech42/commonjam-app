@@ -2,12 +2,20 @@
 
 This log covers changes people can see or verify. For a correction, follow the [listing review guide](VERIFY.md#check-one-request-without-installing-anything). For contributor credits, see [People behind CommonJam](CONTRIBUTORS.md).
 
+## Upcoming
+
+- Discover shows projects first. Open a project to try it and explore its jobs, or choose Contribute to browse by task. Popular, Newest and Trending are available again.
+- Projects have larger pictures and names in the list. On a project page, the description sits beside the picture and **Project site** stands out.
+- Scheduled checks flag changed instructions, unavailable sources and stale activity for reviewers. Contributors can [replay the catalog](docs/sourcing.md#replay-a-catalog) locally.
+
+- Discover and Contribute now include OpenStand, Chip Studio, Farm Stories, Baipix, OpenUHI and Guestroll. Start without code by [giving feedback on a backing band](https://github.com/canbmaj7/openstand#contributing), [testing a lab with a keyboard](https://github.com/Anatomik5/chip-studio/issues/3) or [checking a crop you know](https://github.com/hearthewild/farm-stories/issues/5).
+
 ## 26 December 2026
 
 ### Finding a contribution
 
 - The homepage now welcomes people who want to contribute with or without code.
-- One list replaces Discover and Contribute. Projects come first, in order of stars, with one way to help under each. Each project page shows what a task needs, the steps and one button to finish it. It also says whether the maker asked for the task.
+- One list replaces Discover and Contribute. Each project page shows what a task needs, the steps and one button to finish it. It also says whether the maker asked for the task.
 - Requests leave the list when an open pull request says it covers them. Descriptions of Tokyo Subway Simulator, Evening on the Nile, Benskin and PaperTok, and ManimVox’s license note, are corrected.
 - Sorting, weekly star changes, saves, follows, claims and suggestions to makers are hidden. Saved data is kept.
 - The **Sources** section on a licensed project links to a [guide for checking a listing](https://commonjam.com/guide#check). It explains how to correct a credit, supply a missing source or flag a closed task.

@@ -21,7 +21,7 @@ async function verify() {
   await checkStyles(html, path => get(origin + path))
   assert.ok(html.includes('/terms') && html.includes('/privacy'), 'Missing footer links')
   assert.match(html, /<h1[^>]*>Open source\. Open <span[^>]*>invitation\.<\/span><\/h1>/)
-  assert.ok(html.includes('Open source. Open invitation.') && html.includes('Help wanted:') && !/<iframe|<video/.test(html), 'Missing discovery homepage')
+  assert.ok(html.includes('Open source. Open invitation.') && html.includes('Contribute') && !/<iframe|<video/.test(html), 'Missing discovery homepage')
   const scripts = new Set(html.match(/\/_next\/static\/chunks\/[\w-]+\.js/g))
   assert.ok(scripts.size, 'Missing website scripts')
   for (const script of scripts) assert.equal((await get(origin + script)).status, 200, script)
@@ -38,6 +38,9 @@ async function verify() {
   const data = await (await get(origin + '/api/jam')).json()
   assert.ok(data.live && !data.trial && !data.demo && !data.beta && !data.local)
   assert.equal(data.member, null)
+  assert.equal(data.health, undefined)
+  assert.match(html, /aria-label="Project feeds"/)
+  assert.match(await (await get(origin + '/?help=1')).text(), /Ways to contribute/)
   if (process.env.COMMONJAM_SOURCE_PUBLIC !== '1') {
     assert.doesNotMatch(html, /jlech42\/commonjam-app|Help build CommonJam|project\/commonjam/)
     assert.doesNotMatch(JSON.stringify(data), /jlech42\/commonjam-app/)
@@ -48,7 +51,7 @@ async function verify() {
   for (const sort of ['popular', 'trending', 'newest']) {
     const feed = await get(origin + '/?sort=' + sort)
     assert.equal(feed.status, 200)
-    assert.ok((await feed.text()).includes('Open source. Open invitation.'), 'Broken ' + sort + ' link')
+    assert.ok((await feed.text()).includes({ popular: 'Open source. Open invitation.', trending: 'Trending this week.', newest: 'Newest projects.' }[sort]), 'Broken ' + sort + ' link')
   }
   assert.ok(data.projects.some(p => p.githubStats?.created && Number.isInteger(p.githubStats.stars)),
     'No GitHub repository activity available')

@@ -1,9 +1,11 @@
 import { useState, type ReactNode } from 'react'
 import { ArrowUpRight, Bookmark, Check, Plus, Share2 } from 'lucide-react'
-import { type Project } from '@/lib/jam'
+import { type Project, contribution, projectPath } from '@/lib/jam'
 import { domain } from '@/lib/feed'
+import { extras } from '@/lib/features'
+import { jobs } from '@/lib/how-to-help'
 import { licenseForRepo } from '@/lib/url'
-import { useJam } from './context'
+import { useJam, Link } from './context'
 import { tile } from './artwork'
 
 export function Picture({
@@ -92,11 +94,36 @@ export function External({
     </a>
   )
 }
-export function CodeLink({ p }: { p: Project }) {
+export function ProjectLink({ p, code = false, visit = false }: { p: Project; code?: boolean; visit?: boolean }) {
+  const { now } = useJam()
+  const guide = !code && contribution(p, now)
+  // The project page explains the job, so nobody lands on GitHub without knowing what to do.
+  if (!visit && !code && (guide || (!p.archived && jobs(p).length)))
+    return (
+      <Link
+        href={projectPath(p.id) + (guide && 'title' in guide ? '/request/' + encodeURIComponent(guide.id) : '#help')}
+        className="directory-link contribute"
+        aria-label={'Contribute · ' + p.title}
+      >
+        Contribute
+      </Link>
+    )
+  if (extras && !visit && !code && p.openToIdeas && !p.archived && !p.frozen && !p.unavailable)
+    return (
+      <Link href={projectPath(p.id) + '#ideas'} className="directory-link contribute" aria-label={'Share an idea · ' + p.title}>
+        Share an idea
+      </Link>
+    )
   const source =
     p.sources.find((s) => s.role === 'Repository' && p.license && licenseForRepo(p.license.url, s.url)) ||
     p.sources.find((s) => s.role === 'Repository')
   if (!source || p.unavailable) return null
+  if (visit && !p.siteDown && p.url && p.url !== source.url && p.verb !== 'View code')
+    return (
+      <External p={p} url={p.url} className="directory-link contribute" label={'Try it · ' + p.title + ' (new tab)'}>
+        Try it <ArrowUpRight size={16} />
+      </External>
+    )
   return (
     <External
       p={p}

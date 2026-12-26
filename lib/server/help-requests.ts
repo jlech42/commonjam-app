@@ -1,22 +1,22 @@
 import type { Project, Source } from '../jam'
 
-// Requests for help posted by the makers on GitHub, checked on Dec 25. Each
-// guide links to one issue, where the work happens. GitHub only names the
-// license family, so check the scope in the repository before reusing anything.
-const checked = Date.parse('2026-12-25T19:30:00Z')
+// Each task points to a maker's issue or contribution instructions.
+// Keep the license pinned even as the instructions evolve.
+const firstReview = Date.parse('2026-12-25T19:30:00Z')
+const launchReview = Date.parse('2026-12-26T19:16:14Z')
 type Request = Pick<Project, 'title' | 'topic' | 'tagline' | 'summary'> & {
   repo: string
   maker: string
   site?: string
   license: [name: string, revision: string, file?: string]
-  issue: number
+  scope?: string
   ask: string
   detail: string
   noCode?: boolean
-}
+} & ({ issue: number; guide?: never } | { guide: string; issue?: never })
 
-// The order sets the artwork, from 100 up.
-const requests: Request[] = [
+// Saved databases used true for this original batch. Keep its order and art.
+const original: Request[] = [
   {
     repo: 'speakstill/speakstill',
     maker: 'arthursmello',
@@ -186,8 +186,99 @@ const requests: Request[] = [
   },
 ]
 
+const launch: Request[] = [
+  {
+    repo: 'canbmaj7/openstand',
+    maker: 'canbmaj7',
+    title: 'OpenStand',
+    topic: 'Music',
+    site: 'https://openstand-eta.vercel.app/',
+    tagline: 'Practice with a backing band in your browser',
+    summary: 'Pick a tune and a tempo. A rhythm section follows the chord chart while you play. The maker wants musicians to point out where the band sounds stiff.',
+    license: ['AGPL-3.0-or-later', 'dd2a175149d12786270b62dbe9383ccff3a91625'],
+    scope: 'Application code. Check separate terms for samples, recordings and imported charts.',
+    guide: 'blob/main/README.md#contributing',
+    ask: 'Give the band a listening note',
+    detail: 'Listen for one awkward moment. In the sound feedback form, name the style, instrument and bar, then describe what a player would do differently.',
+    noCode: true,
+  },
+  {
+    repo: 'Anatomik5/chip-studio',
+    maker: 'Anatomik5',
+    title: 'Chip Studio',
+    topic: 'Learning',
+    site: 'https://anatomik5.github.io/chip-studio/app/?lang=en',
+    tagline: 'Build a processor and watch it run one instruction at a time',
+    summary: 'Flip two switches to light a lamp, then step through a tiny program. Can you finish the first lab without reaching for a mouse?',
+    license: ['MIT', '966ec620c0f5f0b4b79ccd9d0b4ce176f4eb6926'],
+    issue: 3,
+    ask: 'Try the first lab with just a keyboard',
+    detail: 'Use Tab, Enter and Space to try both switches, change language and run your first CPU. Share your browser, focus order and the steps where you got stuck.',
+    noCode: true,
+  },
+  {
+    repo: 'hearthewild/farm-stories',
+    maker: 'hearthewild',
+    title: 'Farm Stories',
+    topic: 'Tools',
+    site: 'https://hearthewild.github.io/farm-stories/',
+    tagline: 'A farm journal with a growing guide for 51 crops',
+    summary: 'Explore a sample farm, from the outline of a field to the story of one mango tree. Growers can help check the soil and climate ranges behind the planting suggestions.',
+    license: ['AGPL-3.0-or-later', '5630a4006cc0ff21600b1d55df8ec09276c1cb01'],
+    scope: 'Farm Stories software. Map tiles and outside data have separate terms.',
+    issue: 5,
+    ask: 'Check a crop you know',
+    detail: 'Compare one crop’s growing conditions with a local agricultural reference. Comment with the value you would change and a public source. Leave private farm details out.',
+    noCode: true,
+  },
+  {
+    repo: 'baipix/baipix',
+    maker: 'baipix',
+    title: 'Baipix',
+    topic: 'Art',
+    site: 'https://baipix.app/',
+    tagline: 'Draw pixel art and animate it frame by frame',
+    summary: 'Sketch an icon on a pixel grid or turn a row of drawings into a loop. Artists need a way to download one icon in several sizes at once.',
+    license: ['MIT', '0c699210d0c0522a386509fba40a15e5b431ab15'],
+    issue: 88,
+    ask: 'Export one icon at several sizes',
+    detail: 'Let an artist choose several pixel sizes and download them together in a ZIP. Check that each exported icon has the requested dimensions.',
+  },
+  {
+    repo: 'Joaquincuevas/openuhi',
+    maker: 'Joaquincuevas',
+    title: 'OpenUHI',
+    topic: 'Science',
+    site: 'https://joaquincuevas.github.io/openuhi/',
+    tagline: 'Map the hottest surfaces in your city from space',
+    summary: 'OpenUHI uses satellite images to compare surface temperatures across a city. Local knowledge helps choose the right boundary and season for a new map.',
+    license: ['MIT', '76cce6b88f2ac5a519f8fbb6bfd4100da5e21d3a'],
+    scope: 'Software only. Satellite imagery, maps and other datasets have their own terms.',
+    guide: 'blob/main/README.md#add-your-city-in-5-minutes',
+    ask: 'Add your city to the heat maps',
+    detail: 'Check the city list first. Follow the example to describe the boundary, coordinate system and local summer in one YAML file, then open a pull request.',
+  },
+  {
+    repo: 'achedon12/guestroll',
+    maker: 'achedon12',
+    title: 'Guestroll',
+    topic: 'Tools',
+    site: 'https://achedon12.github.io/guestroll/',
+    tagline: 'Collect everyone’s wedding photos with one QR code',
+    summary: 'Guests scan a code to add photos to a shared album. A Dutch speaker can help the invitations and buttons sound natural on a small screen.',
+    license: ['MIT', 'b09f75ab9567ffdcbdb0c16d782624434b295d26'],
+    issue: 106,
+    ask: 'Review the Dutch wedding invitations',
+    detail: 'Check the Dutch guest pages and emails for consistent wording. Try a 360-pixel window, fix any clipped labels and run the translation test.',
+  },
+]
+
+export const originalRequestCount = original.length
+export const requestCount = original.length + launch.length
+
 export function helpRequests(): Project[] {
-  return requests.map(({ repo, site, license, issue, ask, detail, noCode, ...project }, index) => {
+  return [...original, ...launch].map(({ repo, site, license, scope, issue, guide, ask, detail, noCode, ...project }, index) => {
+    const checked = index < original.length ? firstReview : launchReview
     const id = repo.split('/')[1].toLowerCase()
     const repository = 'https://github.com/' + repo
     const [name, revision, file = 'LICENSE'] = license
@@ -202,7 +293,7 @@ export function helpRequests(): Project[] {
       role: 'Contribution guide',
       label: ask,
       detail,
-      url: repository + '/issues/' + issue,
+      url: repository + '/' + (guide ?? 'issues/' + issue),
       added: listed,
       ...(noCode && { noCode }),
     })
@@ -212,11 +303,11 @@ export function helpRequests(): Project[] {
       listed,
       sources,
       url: site || repository,
-      image: String(100 + index),
+      image: String(index < original.length ? 100 + index : 120 + index - original.length),
       finder: 'CommonJam',
       license: {
         name,
-        scope: 'Project code. Third-party material has its own terms.',
+        scope: scope ?? 'Project code. Third-party material has its own terms.',
         url: repository + '/blob/' + revision + '/' + file,
         checked,
       },

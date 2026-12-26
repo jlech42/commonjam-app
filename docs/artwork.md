@@ -6,6 +6,8 @@ The hosted editorial feed uses original CommonJam illustrations in `public/art/f
 
 `public/art/help-picks.svg` holds the covers for image numbers 100 to 112, in a 4 by 4 sheet with the last three cells free. Each cell is a nested 100 × 100 `svg` with a comment naming its listing. The covers are original flat drawings of the idea behind each project, with no text, maker logos or copied game designs. Rows show about the middle three quarters of a cell's height and the wider previews show less, so keep the subject between 20 and 80.
 
+The nine cells in `public/art/launch-picks.svg` start at 120. The first two rows hold covers 120 to 125. Keep their order aligned with the launch requests in `lib/server/help-requests.ts`.
+
 ## Link previews
 
 Each hosted listing has a 1200 × 630 card in `public/art/share`, drawn by the same code as the card in the Share panel. After adding a listing or changing its title, maker or cover, run `node scripts/share-cards.mjs` and commit the images with `lib/share-cards.json`. The lockfile includes [Playwright](https://playwright.dev). Install its browser once with `npx playwright install chromium`, then run `npm run cards`. Inspect the generated card at phone width. A listing without a current card uses the general CommonJam image.

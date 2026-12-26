@@ -14,10 +14,9 @@ import {
 } from 'lucide-react'
 import { contribution, homeDescription, needsNoCode, type Project, projectPath, topics } from '@/lib/jam'
 import { select, latest, shortDate } from '@/lib/feed'
-import { extras } from '@/lib/features'
 import { jobs } from '@/lib/how-to-help'
 import { Link, useJam, Person } from './context'
-import { Picture, Share } from './actions'
+import { Picture, ProjectLink, Share } from './actions'
 
 const discoverySorts = ['Popular', 'Newest', 'Trending'] as const
 
@@ -62,11 +61,11 @@ function FilterBar({ count }: { count: number }) {
           <span className="result-count" role="status">
             {count} {count === 1 ? 'project' : 'projects'}
           </span>
-          {extras && !filter.help && discoverySorts.some((sort) => sort === filter.sort) && (
+          {!filter.help && (filter.sort === 'Discover' || discoverySorts.some((sort) => sort === filter.sort)) && (
             <label className="sort-by">
               Sort by
               <select
-                value={filter.sort}
+                value={filter.sort === 'Discover' ? 'Popular' : filter.sort}
                 onChange={(event) => {
                   const sort = discoverySorts.find((value) => value === event.target.value)
                   if (sort) change({ sort })
@@ -88,11 +87,13 @@ function FilterBar({ count }: { count: number }) {
 export function Entry({ p, standalone = false }: { p: Project; standalone?: boolean }) {
   const { filter, now } = useJam()
   const event = !standalone && filter.sort === 'Following' ? latest(p, now) : undefined
-  // The project is the headline. How to help is one quiet line under it.
+  const tasks = !standalone && filter.help
   const offer = standalone ? undefined : contribution(p, now)
   const invitation = offer && 'title' in offer ? offer : undefined
-  const job = standalone || invitation ? undefined : jobs(p)[0]
-  const help = invitation?.title || job?.label
+  const opportunities = standalone ? [] : jobs(p)
+  const count = opportunities.length + Number(!!invitation)
+  const job = tasks && !invitation ? opportunities[0] : undefined
+  const title = tasks ? invitation?.title || job?.label : undefined
   const project = projectPath(p.id)
   return (
     <li className="entry" data-id={p.id}>
@@ -102,13 +103,21 @@ export function Entry({ p, standalone = false }: { p: Project; standalone?: bool
       <div className="row-main">
         <h2>
           <Link className="project-title" href={project}>
-            {p.title}
+            {title || p.title}
+            {title && <span className="sr"> · {p.title}</span>}
           </Link>
         </h2>
         <p className="project-tagline">
+          {title && (
+            <>
+              <b>{p.title}</b> ·{' '}
+            </>
+          )}
           {p.tagline || p.summary}
         </p>
         <div className="meta">
+          {!standalone && needsNoCode(p, now) && <b className="badge no-code">No code</b>}
+          {job?.origin === 'idea' && <span>CommonJam’s idea</span>}
           {p.maker && (
             <span>
               By <Person name={p.maker} />
@@ -120,14 +129,10 @@ export function Entry({ p, standalone = false }: { p: Project; standalone?: bool
           {p.unavailable && <span>Unavailable</span>}
         </div>
         <GithubStats p={p} />
-        {help && (
-          <p className="help-line">
-            <Link href={project + (invitation ? '/request/' + encodeURIComponent(invitation.id) : '#help')}>
-              <span>{job?.origin === 'idea' ? 'Our idea:' : job?.origin === 'guide' ? 'You could help:' : 'Help wanted:'}</span>{' '}
-              {help}
-            </Link>
-            {needsNoCode(p, now) && <b className="badge no-code">No code</b>}
-          </p>
+        {!tasks && count > 0 && (
+          <Link className="ways-link" href={project + (invitation ? '/request/' + encodeURIComponent(invitation.id) : '#help')}>
+            {count} {count === 1 ? 'way' : 'ways'} to help <ArrowDown size={13} />
+          </Link>
         )}
         {event && (
           <p className="activity">
@@ -138,9 +143,7 @@ export function Entry({ p, standalone = false }: { p: Project; standalone?: bool
         )}
       </div>
       <div className="row-actions">
-        <Link href={project} className="directory-link" aria-label={'View project · ' + p.title}>
-          View project
-        </Link>
+        <ProjectLink p={p} visit={!tasks} />
       </div>
     </li>
   )

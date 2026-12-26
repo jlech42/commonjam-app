@@ -1,6 +1,7 @@
 import { contribution, activeInvite, needsNoCode, type Project, type Snapshot } from './jam'
 import { projectMatcher } from './explore'
 import { extras } from '@/lib/features'
+import { jobs, rank } from './how-to-help'
 export const sorts = ['Discover', 'Trending', 'Newest', 'Popular', 'New', 'Top', 'Following', 'Saved'] as const
 export type Sort = (typeof sorts)[number]
 export type Filter = {
@@ -52,13 +53,13 @@ export function latest(p: Project, now: number) {
   return { at: p.listed, body: 'Added to CommonJam', by: p.finder }
 }
 export function parseFilter(q: URLSearchParams): Filter {
-  // Old links to a sorted or saved list open the one list.
-  const sort = (extras && sorts.find((s) => s.toLowerCase() === q.get('sort'))) || 'Discover'
+  const sort = sorts.find((s) => (extras || ['Popular', 'Trending', 'Newest'].includes(s)) &&
+    s.toLowerCase() === q.get('sort')) || 'Discover'
   return {
     sort,
     topic: q.get('topic') || '',
     open: q.has('open'),
-    help: extras && q.has('help'),
+    help: q.has('help'),
     noCode: q.has('nocode'),
     window: q.get('period') || 'week',
     q: q.get('q') || '',
@@ -92,7 +93,7 @@ export function select(snapshot: Snapshot, f: Filter, now: number) {
     if (f.sort === 'Trending' && (p.githubStats?.week ?? 0) <= 0) return false
     if (f.topic && p.topic !== f.topic) return false
     if (f.open && !p.license) return false
-    if (f.help && (p.archived || p.unavailable || p.frozen || !(contribution(p, now) || p.openToIdeas))) return false
+    if (f.help && (p.archived || p.unavailable || p.frozen || !(contribution(p, now) || jobs(p).length || (extras && p.openToIdeas)))) return false
     if (f.noCode && !needsNoCode(p, now)) return false
     return matches(p)
   })
@@ -113,7 +114,8 @@ export function select(snapshot: Snapshot, f: Filter, now: number) {
       case 'New':
         return p.listed
       default:
-        return p.githubStats?.stars ?? -1
+        // Lead with what makers asked for, then the most starred.
+        return (f.help ? rank(p, now) * 1e9 : 0) + (p.githubStats?.stars ?? 0)
     }
   }
   return result.sort((a, b) => {

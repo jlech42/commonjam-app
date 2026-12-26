@@ -326,6 +326,19 @@ export function Inbox({ staff }: { staff: boolean }) {
               ))}
             </section>
           )}
+          {staff && member.staff && snapshot.health && (
+            <details className="wf-note wf-stack">
+              <summary>Catalog checks · {snapshot.health.length} to review</summary>
+              {snapshot.health.length === 0 && <p>All scheduled checks are current.</p>}
+              {snapshot.health.map((item) => (
+                <p key={item.id + item.reason + item.url}>
+                  <button className="wf-link" onClick={() => go('/project/' + encodeURIComponent(item.id))}>{item.title}</button>
+                  {' · '}<a className="wf-link" href={item.url} rel="noopener noreferrer" target="_blank">{item.reason} ↗</a>
+                  {item.checked ? ' · ' + new Date(item.checked).toUTCString() : ' · Awaiting verification'}
+                </p>
+              ))}
+            </details>
+          )}
           {staff && snapshot.launch && (
             <section className="wf-note wf-stack">
               <strong>Participation</strong>

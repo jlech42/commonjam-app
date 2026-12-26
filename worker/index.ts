@@ -9,8 +9,9 @@ const worker = {
     if (controller.cron !== '* * * * *') return
     if (env.JAM_LIVE !== '1' || env.JAM_OPEN !== '1' || env.JAM_READ_ONLY === '1') return
     const store = await openStore(new Request('https://commonjam.com/'), env)
-    const view = renderSnapshot(store, (await load(store)).s, null)
-    await refreshGithubStats(store, view.projects)
+    const { s } = await load(store)
+    const view = renderSnapshot(store, s, null)
+    await refreshGithubStats(store, view.projects, s.blocked)
   },
   fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext) {
     if (!sourceRepository && new URL(request.url).pathname === '/art/share/commonjam.jpg')

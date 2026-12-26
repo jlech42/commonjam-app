@@ -20,7 +20,7 @@ import { activeInvite, contribution, contactEmail, projectPath, type Project, ty
 import { domain, shortDate } from '@/lib/feed'
 import { extras } from '@/lib/features'
 import { Credit, Link, Person, useJam } from './context'
-import { External, CodeLink, Picture, Share, Toggle } from './actions'
+import { External, Picture, ProjectLink, Share, Toggle } from './actions'
 import { Ideas } from './ideas'
 import { InvitationPreview, offerText } from '../invitation'
 
@@ -135,7 +135,7 @@ function Evidence({ p }: { p: Project }) {
           <h2>Sources</h2>
           {/* The contribution box already links the current guide. */}
           {p.sources
-            .filter((s) => s !== guide)
+            .filter((s) => s !== guide && !(p.siteDown && s.url === p.url))
             .map((s) => (
               <div className="source" key={s.id}>
                 <External className="source-row" p={p} url={s.url} role={s.role}>
@@ -312,10 +312,10 @@ export function Detail({ p, request }: { p: Project; request?: string }) {
           <div>
             <p className="summary">{p.summary}</p>
             <div className="project-actions">
-              {!p.unavailable && !p.sources.some((s) => s.role === 'Repository' && s.url === p.url) && (
-                <External p={p} url={p.url} className="directory-link main">Project site <ArrowUpRight size={16} /></External>
+              {!p.siteDown && !p.unavailable && !p.sources.some((s) => s.role === 'Repository' && s.url === p.url) && (
+                <External p={p} url={p.url} className="directory-link contribute">Project site <ArrowUpRight size={16} /></External>
               )}
-              <CodeLink p={p} />
+              <ProjectLink p={p} code />
               <Share p={p} />
               {extras && <Toggle p={p} type="save" />}
               {extras && p.unavailable && (

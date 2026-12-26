@@ -47,18 +47,31 @@ function page(path = '/', snapshot = view, component = Feed, props = {}) {
   }, createElement(component, props)))
 }
 
-test('Every old list link opens the one list, with the highest star count first and no sorting', () => {
+test('Discover restores project sorting and keeps retired personal links on the default view', () => {
   const projects = [2, 517, 30].map((stars, i) => ({
     ...deep, id: 'project-' + i, listed: now - i, githubStats: { stars, checked: now, created: now - i, week: 9 },
   }))
-  for (const path of ['/', '/?help=1', '/?sort=popular', '/?sort=trending', '/?sort=newest', '/?sort=saved', '/?sort=following']) {
+  for (const path of ['/', '/?sort=popular', '/?sort=trending', '/?sort=newest', '/?sort=saved', '/?sort=following']) {
     const html = renderToStaticMarkup(createElement(out.exports.Site, { initial: { ...view, projects }, time: now, path }))
-    assert.doesNotMatch(html, /<select|Trending|this week|Sign in to continue|Started/)
-    assert.deepEqual([...html.matchAll(/data-id="project-(\d)"/g)].map(m => m[1]), ['1', '2', '0'], path)
+    assert.match(html, /<select/)
+    assert.match(html, /Started/)
+    assert.doesNotMatch(html, /Sign in to continue/)
+    assert.deepEqual([...html.matchAll(/data-id="project-(\d)"/g)].map(m => m[1]), ['/?sort=trending', '/?sort=newest'].includes(path) ? ['0', '1', '2'] : ['1', '2', '0'], path)
     const header = html.match(/<header class="mast">.*?<\/header>/s)[0]
-    assert.doesNotMatch(header, /<nav|<kbd|>Search</)
+    assert.match(header, /<nav.*Discover.*Contribute/s)
     assert.match(header, /aria-label="Search projects" aria-keyshortcuts="\/"/)
   }
+})
+
+test('Requests from makers come before guides, and guides before CommonJam’s ideas', () => {
+  const s = editorialState(false)
+  out.exports.addDecemberEdition(s)
+  const projects = discover(snapshot(s, null, false, now), s).projects
+    .map(p => ({ ...p, githubStats: { stars: p.id === 'open-math-agents' ? 900 : 1, checked: now, created: now } }))
+  const order = select({ ...view, projects }, parseFilter(new URLSearchParams('help=1')), now).map(p => p.id)
+  const at = id => order.indexOf(id)
+  assert.ok(at('snowball-rave') < at('tailfin') && at('tailfin') < at('open-math-agents'))
+  assert.equal(at('deep-field'), -1)
 })
 
 test('Natural-language discovery keeps useful intent, source links and maker handles', () => {
@@ -79,7 +92,7 @@ test('Ideas and requests remain opt-in and frozen projects stay out of participa
   const data = { ...view, projects }
   assert.deepEqual(ids('Where can I suggest an idea?', projects), [idea.id])
   assert.deepEqual(ids('Find projects I can contribute to', projects).sort(), [request.id, idea.id])
-  assert.deepEqual(select(data, { ...defaults, help: true }, now).map(p => p.id).sort(), [request.id, idea.id])
+  assert.deepEqual(select(data, { ...defaults, help: true }, now).map(p => p.id).sort(), [request.id])
   assert.doesNotMatch(page('/', data), /#ideas|Share an idea/)
   assert.match(page('/', data), /href="\/project\/ask\/request\/help"/)
 })
@@ -90,7 +103,8 @@ test('Discovery gives each project a single row with a maker and one main button
   assert.equal(heading?.replace(/<[^>]*>/g, ''), 'Open source. Open invitation.')
   assert.match(home, /Find a project you like\. We’ll show you how to help, with or without code\./)
   assert.equal((home.match(/data-id="deep-field"/g) || []).length, 1)
-  assert.match(home, /class="directory-link" aria-label="View project · Deep Field"/)
+  assert.ok(home.includes('href="' + deep.url + '"'))
+  assert.match(home, /Try it/)
   for (const html of [home, page('/', view, Collection), page('/', view, Profile, { handle: 'w00l23' })])
     assert.doesNotMatch(html, /Copy prompt|aria-label="Share Deep Field"/)
   assert.match(home, /href="\/people\/w00l23"/)
@@ -119,7 +133,7 @@ const guided = (id, label, fields = {}) => ({
 })
 const row = (html, id) => html.match(new RegExp('<li class="entry" data-id="' + id + '".*?</li>'))?.[0]
 
-test('Rows lead with the project, show one way to help and mark work that needs no code', () => {
+test('Only Contribute leads with the job and Discover always names the project', () => {
   const invitation = { id: 'help', kind: 'help', added: now, title: 'Record a birdsong', detail: '', terms: 'Credit', url: 'https://example.org/task' }
   const projects = [
     guided('easy', 'Fix a building on the map', { noCode: true }),
@@ -128,19 +142,21 @@ test('Rows lead with the project, show one way to help and mark work that needs 
     { ...deep, id: 'open', title: 'Idea box', owner: deep.maker, openToIdeas: true },
   ]
   const data = { ...view, projects }
-  const html = page('/', data)
+  const discovery = row(page('/', data), 'easy')
+  assert.match(discovery, /<h2><a[^>]*>Project easy<\/a>/)
+  assert.match(discovery, /1 way to help/)
+  assert.doesNotMatch(discovery, /Fix a building/)
+  const html = page('/?help=1', data)
   const easy = row(html, 'easy')
-  assert.match(easy, /<h2><a[^>]*href="\/project\/easy"[^>]*>Project easy<\/a>/)
-  assert.ok(easy.includes('<p class="project-tagline">' + deep.tagline))
-  assert.match(easy, /You could help:<\/span> Fix a building on the map/)
+  assert.match(easy, /<h2><a[^>]*href="\/project\/easy"[^>]*>Fix a building on the map<span class="sr"> · Project easy<\/span>/)
+  assert.ok(easy.includes('<b>Project easy</b> · ' + deep.tagline))
   assert.match(easy, /No code/)
-  assert.match(easy, /href="\/project\/easy#help"/)
+  assert.match(easy, /href="\/project\/easy#help"[^>]*>Contribute</)
   assert.doesNotMatch(easy, /Share|Copy prompt|github\.com|example\.org/)
   assert.doesNotMatch(row(html, 'coded'), /No code/)
-  assert.match(row(html, 'asking'), /href="\/project\/asking\/request\/help"[^>]*><span>Help wanted:<\/span> Record a birdsong/)
+  assert.match(row(html, 'asking'), /<h2><a[^>]*>Record a birdsong/)
   assert.doesNotMatch(row(html, 'asking'), /No code|Unused guide/)
-  assert.match(row(html, 'open'), /<h2><a[^>]*>Idea box<\/a>/)
-  assert.doesNotMatch(row(html, 'open'), /help-line/)
+  assert.equal(row(html, 'open'), undefined)
 })
 
 test('The No code filter appears only when useful and combines with topics', () => {
@@ -196,7 +212,7 @@ test('Every listed job has its own steps and says who asked for it', () => {
   out.exports.addDecemberEdition(s)
   const projects = discover(snapshot(s, null, false, now), s).projects
     .filter(p => p.id !== 'commonjam' && p.sources.some(source => source.role === 'Contribution guide'))
-  assert.equal(projects.length, 23)
+  assert.equal(projects.length, 29)
   const kinds = {}
   for (const p of projects) {
     const [job] = out.exports.jobs(p)
@@ -206,17 +222,17 @@ test('Every listed job has its own steps and says who asked for it', () => {
     assert.ok(!job.noCode || job.finish.kind !== 'agent', p.id)
     kinds[job.origin] = (kinds[job.origin] || 0) + 1
     const html = page('/project/' + p.id, view, Detail, { p })
-    const label = { request: 'The maker asked for this', guide: 'contribution guide', idea: 'not a request from the maker' }[job.origin]
+    const label = { request: 'The maker asked for this', guide: 'contribution guide', idea: 'An idea from CommonJam' }[job.origin]
     assert.ok(html.includes(label), p.id)
-    assert.equal(html.split('job-go').length - 1, 1, p.id)
+    assert.equal(html.split('job-go').length - 1, out.exports.jobs(p).length, p.id)
     // Only the project's own repository may receive the finished work.
     const repo = p.sources.find(source => source.role === 'Repository').url.toLowerCase()
     if (job.finish.url) assert.ok(job.finish.url.toLowerCase().startsWith(repo + '/'), p.id)
   }
-  assert.deepEqual(kinds, { request: 12, guide: 6, idea: 5 })
+  assert.deepEqual(kinds, { request: 16, guide: 8, idea: 5 })
   const saved = projects.find(p => p.id === 'speakstill')
   const edited = { ...saved, sources: saved.sources.map(source => ({ ...source, by: 'reader' })) }
-  assert.equal(out.exports.jobs(edited)[0].finish.kind, 'agent')
+  assert.equal(out.exports.jobs(edited)[0].origin, 'issue')
 })
 
 test('Saved listing text that went out of date is corrected when read, and edits are kept', () => {
@@ -247,10 +263,10 @@ test('Maintainer guides are discoverable and removed links stay removed', () => 
   const live = () => ({ ...discover(snapshot(s, null, false, now), s), live: true })
   const help = () => select(live(), { ...defaults, help: true }, now)
   const guides = help()
-  assert.equal(live().projects.length, 42)
-  assert.equal(guides.length, 24)
-  assert.deepEqual(ids('Find projects I can contribute to', live().projects), guides.map(p => p.id))
-  const html = page('/?n=60', live())
+  assert.equal(live().projects.length, 48)
+  assert.equal(guides.length, 30)
+  assert.deepEqual(ids('Find projects I can contribute to', live().projects).sort(), guides.map(p => p.id).sort())
+  const html = page('/?help=1&n=60', live())
   for (const project of guides) {
     const guide = project.sources.find(src => src.role === 'Contribution guide')
     assert.ok(html.includes(guide.label))
@@ -260,9 +276,9 @@ test('Maintainer guides are discoverable and removed links stay removed', () => 
   }
   const link = s.projects.find(p => p.id === 'tokyo-subway-simulator').sources.find(src => src.role === 'Contribution guide')
   link.role = 'Article'
-  assert.equal(help().length, 24)
+  assert.equal(help().length, 30)
   s.blocked.push(link.url)
-  assert.equal(help().length, 23)
+  assert.equal(help().length, 29)
   assert.ok(!page('/', live()).includes(link.url))
 })
 
@@ -282,8 +298,9 @@ test('An existing December database receives new picks once and respects previou
   assert.equal(s.projects.filter(p => p.id === 'open-math-agents').length, 1)
 })
 
+const launch = ['openstand', 'chip-studio', 'farm-stories', 'baipix', 'openuhi', 'guestroll']
 const requested = ['speakstill', 'neon-protocol', 'snowball-rave', 'scam-check', 'lamplit', 'papertok', 'benskin',
-  'garage', 'chessmate', 'koreaworld-rpg', 'not-starcraft-3', 'manimvox']
+  'garage', 'chessmate', 'koreaworld-rpg', 'not-starcraft-3', 'manimvox', ...launch]
 
 // A snapshot from before issue requests, no-code labels and Tailfin.
 function savedDatabase() {
@@ -299,18 +316,39 @@ function savedDatabase() {
 const publicView = s => discover(snapshot(s, null, false, now), s).projects
 const noCode = s => publicView(s).filter(p => p.sources.some(source => source.noCode)).map(p => p.id).sort()
 
-test('A saved database gains Tailfin, CommonJam and the twelve requests once and keeps later removals', () => {
+test('A saved database gains Tailfin, CommonJam and the requests once and keeps later removals', () => {
   const s = savedDatabase()
   const stored = structuredClone(s.projects)
   assert.equal(publicView(s).length, 28)
   out.exports.addDecemberEdition(s)
   assert.deepEqual(s.projects.slice(0, stored.length), stored)
   assert.deepEqual(s.projects.slice(stored.length).map(p => p.id), ['tailfin', ...requested, 'commonjam'])
-  assert.equal(publicView(s).length, 42)
+  assert.equal(publicView(s).length, 48)
   s.projects = s.projects.filter(p => p.id !== 'garage')
   const saved = JSON.parse(JSON.stringify(s))
   out.exports.addDecemberEdition(saved)
   assert.deepEqual(saved, s)
+})
+
+test('A catalog with the original twelve requests gains the launch picks only once', () => {
+  const s = editorialState(false)
+  out.exports.addDecemberEdition(s)
+  s.projects = s.projects.filter(p => !launch.includes(p.id) && p.id !== 'garage')
+  s.helpRequests = true
+  const before = structuredClone(s.projects)
+  const moderated = structuredClone(s)
+  moderated.blocked.push('https://github.com/canbmaj7/openstand')
+  moderated.redirects.baipix = 'deep-field'
+  moderated.projects.push({ ...deep, id: 'saved-farm', url: 'https://hearthewild.github.io/farm-stories/' })
+  out.exports.addDecemberEdition(moderated)
+  assert.deepEqual(moderated.projects.slice(before.length + 1).map(p => p.id), ['chip-studio', 'openuhi', 'guestroll'])
+  out.exports.addDecemberEdition(s)
+  assert.deepEqual(s.projects.slice(0, before.length), before)
+  assert.deepEqual(s.projects.slice(before.length).map(p => p.id), launch)
+  s.projects.pop()
+  const saved = structuredClone(s)
+  out.exports.addDecemberEdition(s)
+  assert.deepEqual(s, saved)
 })
 
 test('An existing catalog adds only Tailfin and respects removals and blocked repositories', () => {
@@ -362,7 +400,7 @@ test('Saved guides say they need no code only while their text is ours', () => {
   assert.equal(publicView(s).find(p => p.id === 'open-cambridge').sources.find(source => source.role === 'Contribution guide').detail,
     'Write a script that imports bus stops.')
   out.exports.addDecemberEdition(s)
-  assert.equal(noCode(s).length, 11)
+  assert.equal(noCode(s).length, 14)
 })
 
 test('CommonJam offers an unprivileged, credited no-code task and links to the application source', () => {

@@ -5,7 +5,7 @@ A useful contribution can be as small as telling us which instruction lost you. 
 ## Try it on a phone
 
 1. Open [CommonJam](https://commonjam.com) on your own phone. Stay signed out.
-2. Choose **No code** and open one project. Under **How you can help**, read what you need and the steps, and follow the link to GitHub.
+2. Choose **No code**, then open a project’s ways to help. Read what you need and the steps, and follow the link to GitHub.
 3. Go back. Did you keep your place and filters? Could you tell what the maker needed?
 4. [Share your observations](https://github.com/jlech42/commonjam-app/issues/1) or email [hello@commonjam.com](mailto:hello@commonjam.com). Include your device, browser, project, expected result and what happened. A successful run helps too. Leave private tabs, account details and invitation links out of screenshots.
 
@@ -19,6 +19,8 @@ If the issue is closed, [look for a current task](https://github.com/jlech42/com
 - For a vulnerability or exposed private data, use the [private reporting process](SECURITY.md).
 
 ## Work on code or documentation
+
+For changes to discovery, read the [product principles](PRODUCT.md). For writing or design, start with the [brand guide](BRAND.md). Both build on [what we believe](MANIFESTO.md).
 
 1. Look for an [unassigned first issue](https://github.com/jlech42/commonjam-app/issues?q=is%3Aopen%20is%3Aissue%20no%3Aassignee%20label%3A%22good%20first%20issue%22). Check the latest comments and pull requests. Say what you plan to try. For a larger change, agree on scope with a maintainer first.
 2. Fork the repository, clone your fork and create a branch with `git switch -c improve-search`. Follow the [local setup](README.md#run-locally). Use sample data.

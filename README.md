@@ -1,8 +1,10 @@
 # CommonJam
 
-**Find an open source project you can help with.** CommonJam pairs each project with its maker, source and license. You can try a keyboard shortcut, check a map against a street you know or work on a maintainer’s open issue.
+**Open source. Open invitation.**
 
-[Explore CommonJam](https://commonjam.com) · [Find a task](https://commonjam.com/?help=1) · [Help build the directory](CONTRIBUTING.md) · [Roadmap](ROADMAP.md)
+[Explore CommonJam](https://commonjam.com) to discover open source projects worth sending to a friend. See who made them and how they work. If you’d like to pitch in, you can check a map against a street you know, test a keyboard shortcut or take on an open issue.
+
+[What we believe](MANIFESTO.md) · [Product principles](PRODUCT.md) · [Brand guide](BRAND.md) · [Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md)
 
 ![The Discover feed with project illustrations, maker credits and ways to contribute](docs/images/discover.png)
 
@@ -65,7 +67,7 @@ The first command runs tests, type checking, lint and a local build. The second 
 
 ## Check how the directory works
 
-[Verify a listing or reproduce the rankings](VERIFY.md). Try predicting the order using three sample projects. You can also [review an improvement](docs/reviewing.md), [see what changed](CHANGELOG.md) or [meet the contributors](CONTRIBUTORS.md).
+[Verify a listing or reproduce the rankings](VERIFY.md). [Replay the catalog and check job sources](docs/sourcing.md#replay-a-catalog). Try predicting the order using three sample projects. You can also [review an improvement](docs/reviewing.md), [see what changed](CHANGELOG.md) or [meet the contributors](CONTRIBUTORS.md).
 
 ## Find the code
 

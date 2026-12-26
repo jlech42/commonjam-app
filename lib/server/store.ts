@@ -38,6 +38,8 @@ export interface Store {
 type RecordSet = { revision: string; s: State }
 
 export const schema = [
+  'CREATE TABLE IF NOT EXISTS jam_source_checks(scope TEXT, repo TEXT, url TEXT, status TEXT, attempted INTEGER, checked INTEGER, revision TEXT, PRIMARY KEY(scope,repo,url))',
+  'CREATE TABLE IF NOT EXISTS jam_job_versions(scope TEXT, repo TEXT, checked INTEGER, data TEXT, PRIMARY KEY(scope,repo,checked))',
   'CREATE TABLE IF NOT EXISTS jam_github_hourly(scope TEXT, hour INTEGER, repo TEXT, created INTEGER, stars INTEGER, checked INTEGER, recent INTEGER, PRIMARY KEY(scope,hour,repo))',
   'CREATE INDEX IF NOT EXISTS jam_github_history ON jam_github_hourly(scope,repo,hour)',
   'CREATE TABLE IF NOT EXISTS jam_community(scope TEXT, repo TEXT, created INTEGER, data TEXT, PRIMARY KEY(scope,repo))',

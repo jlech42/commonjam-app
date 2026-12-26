@@ -18,7 +18,12 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "typecheck": "tsc --noEmit",
     "cards": "node scripts/share-cards.mjs",
-    "check": "npm test && npm run typecheck && npm run lint && npm run build"
+    "catalog:check": "node scripts/catalog.mjs",
+    "catalog:seed": "node scripts/catalog.mjs --seed",
+    "catalog:snapshot": "node scripts/catalog.mjs --snapshot",
+    "catalog:replay": "node scripts/catalog.mjs --replay",
+    "catalog:refresh": "node scripts/catalog.mjs --refresh",
+    "check": "npm run catalog:check && npm test && npm run typecheck && npm run lint && npm run build"
   },
   "dependencies": {
     "lucide-react": "^1.31.0",
