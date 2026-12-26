@@ -4,7 +4,7 @@ import { readSnapshot } from '@/lib/server/page'
 import CommonJam from '@/components/jam/site'
 import { cardVersion } from '@/components/jam/artwork'
 import shareCards from '@/lib/share-cards.json'
-import { activeInvite, homeDescription, homeTitle, siteOrigin, type Snapshot } from '@/lib/jam'
+import { activeInvite, homeDescription, homeTitle, shareImage, siteOrigin, tagline, type Snapshot } from '@/lib/jam'
 
 export const dynamic = 'force-dynamic'
 type Props = {
@@ -12,14 +12,14 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { origin, initial, time } = await readSnapshot()
   const [route, id, part, request] = (await params).path || []
   const item = route === 'project' && initial && [...initial.projects, ...(initial.archive || [])].find((p) => p.id === (initial.redirects[id] || id))
   const site = (initial && siteOrigin(initial)) ?? origin
   let title = homeTitle
   let description = homeDescription
-  let image = '/art/share.png?v=5'
+  let image = shareImage
   if (item) {
     const invite = part === 'request' && item.invitations.find((i) => i.id === request)
     title = (invite ? invite.title : item.title) + (item.demo ? ' · CommonJam demo' : ' · CommonJam')
@@ -34,9 +34,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const version = (shareCards as Record<string, string>)[item.id]
     if (initial && siteOrigin(initial) && !invite && version === cardVersion(item))
       image = '/art/share/' + item.id + '.jpg?v=birds-' + version
-  } else if (route === 'collection' && initial?.collection?.length)
+  } else if (route === 'collection' && initial?.collection?.length) {
     title = initial.collection.length + ' open source projects · CommonJam'
-  else if (route === 'people' && id) title = decoded(id) + ' · CommonJam'
+    description = 'Explore a collection of open source projects picked by CommonJam and meet the people who made them.'
+  } else if (route === 'people' && id) {
+    title = decoded(id) + ' · CommonJam'
+    description = 'See public credits for making projects, sharing finds and adding sources on CommonJam.'
+  } else if (route === 'submissions' || route === 'review') {
+    title = (route === 'submissions' ? 'My submissions' : 'Review queue') + ' · CommonJam'
+    description = 'Sign in to CommonJam to continue.'
+  } else if (!route && (await searchParams).help !== undefined) {
+    title = 'Ways to contribute · CommonJam'
+    description = 'Find ways to help open source projects, with or without code. See what you’ll need and where to start.'
+  } else if (route && initial && !exists(initial, [route, id])) {
+    title = 'Page not found · CommonJam'
+    description = 'This page may have moved or been taken down.'
+  }
   // The hosted render may receive a loopback host from the Worker proxy.
   const url = site + image
   const hidden =
@@ -53,7 +66,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       siteName: 'CommonJam',
-      images: [{ url, width: 1200, height: 630, alt: title }],
+      images: [{ url, width: 1200, height: 630, alt: image === shareImage ? tagline : title }],
     },
     twitter: { card: 'summary_large_image', title, description, images: [url] },
   }

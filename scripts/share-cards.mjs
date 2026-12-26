@@ -16,7 +16,7 @@ try {
 const { outputFiles } = await build({
   stdin: {
     contents:
-      "export { addDecemberEdition } from './lib/server/december-edition'; export { paint } from './components/jam/card'; export { cardVersion } from './components/jam/artwork'; export { editorialState } from './lib/editorial'",
+      "export { addDecemberEdition } from './lib/server/december-edition'; export { paint } from './components/jam/card'; export { cardVersion } from './components/jam/artwork'; export { editorialState } from './lib/editorial'; export { tagline, homeDescription } from './lib/jam'",
     resolveDir: projectRoot,
   },
   bundle: true,
@@ -43,6 +43,32 @@ try {
   })
   await page.goto('http://cards.test/')
   await page.addScriptTag({ content: outputFiles[0].text })
+  await page.setViewportSize({ width: 1200, height: 630 })
+  await page.addStyleTag({ content: `
+    body { margin: 48px 54px; background: #ff533d; color: #1b1817 }
+    h1 { margin: 86px 0 32px; width: 640px; font: 800 88px/1 "Bricolage Grotesque";
+         font-variation-settings: 'opsz' 96; letter-spacing: -.01em }
+    p { margin: 0; width: 570px; font: 600 36px/1.15 "DM Sans"; text-wrap: balance }
+    aside { position: absolute; width: 478px; right: 54px; top: 120px }
+  ` })
+  await page.evaluate(async () => {
+    document.body.innerHTML = '<img src="/art/signature-ink.svg" width="334"><h1></h1><p></p><aside><img src="/art/lookout-ink.svg" width="478"></aside>'
+    document.querySelector('h1').textContent = window.cards.tagline
+    document.querySelector('p').textContent = window.cards.homeDescription
+    await Promise.all([...document.images].map(img => img.decode()))
+    await document.fonts.ready
+  })
+  await page.screenshot({ path: path.join(projectRoot, 'public/art/share.png') })
+  if (process.argv.includes('--site-only')) {
+    console.log('Drew the general CommonJam card.')
+  } else {
+    await drawListings(page)
+  }
+} finally {
+  await browser.close()
+}
+
+async function drawListings(page) {
   const ids = await page.evaluate(() => {
     const state = window.cards.editorialState()
     window.cards.addDecemberEdition(state)
@@ -65,6 +91,4 @@ try {
   for (const file of await readdir(folder)) if (!versions[path.parse(file).name]) await rm(path.join(folder, file))
   await writeFile(path.join(projectRoot, 'lib/share-cards.json'), JSON.stringify(versions, null, 2) + '\n')
   console.log('Drew ' + ids.length + ' share cards.')
-} finally {
-  await browser.close()
 }

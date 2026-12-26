@@ -17,6 +17,7 @@ const bundle = await build({
       export { snapshot } from './lib/server/model'
       export { default as Site } from './components/jam/site'
       export { Feed, Profile, Collection } from './components/jam/feed'
+      export { PanelContent } from './components/jam/panels'
       export { Detail } from './components/jam/detail'
       export { Context } from './components/jam/context'
       export { Context as WorkflowContext } from './components/workflows/shared'
@@ -48,6 +49,17 @@ function page(path = '/', snapshot = view, component = Feed, props = {}) {
     value: { path, snapshot, filter, ready: true, now },
   }, createElement(component, props)))
 }
+
+test('About invites visitors to explore even without a task and keeps beta guidance separate', () => {
+  const about = snapshot => page('/', snapshot, out.exports.PanelContent, { info: { kind: 'about' } })
+  const html = about(view)
+  assert.match(html, /Open source\. Open invitation\./)
+  assert.doesNotMatch(html, /Each project page shows a job/)
+  assert.match(html, /href="\/guide"/)
+  const beta = about({ ...view, live: false, beta: true })
+  assert.match(beta, /invitation to submit/)
+  assert.doesNotMatch(beta, /href="\/guide"/)
+})
 
 test('Only reviewers see contribution evidence, drafting status and publishing controls', () => {
   const { JobQueue, WorkflowContext } = out.exports

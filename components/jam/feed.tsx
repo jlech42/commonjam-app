@@ -174,7 +174,7 @@ export function PrivateWall({ saved = false, history = false }: { saved?: boolea
       title={history ? 'Track your submissions.' : saved ? 'Keep a project for later.' : 'See what changed.'}
       copy={
         history
-          ? 'Sign in to see your links, decisions and private reviewer notes.'
+          ? 'Sign in to check what you shared and read replies from reviewers.'
           : saved
             ? 'Bookmark a project and come back to it here. Only you can see your saved list.'
             : 'Follow a project to catch updates and requests from the maker.'
@@ -196,7 +196,7 @@ function Introduction({ projects }: { projects: Project[] }) {
   const { filter } = useJam()
   const covers = projects.filter((p) => p.image).slice(0, 3)
   const [title, description] = filter.help
-    ? ['Ways to contribute', 'Follow a project’s guide or copy a prompt for your coding agent.']
+    ? ['Ways to contribute', 'Test a keyboard shortcut, check a growing guide or fix a bug. Pick a task to see what you’ll need.']
     : filter.sort === 'Trending'
       ? ['Trending this week.', 'Ranked by GitHub stars gained over the past 7 days. Shorter periods show their start date. Updated every 5 minutes.']
       : filter.sort === 'Newest'
@@ -373,11 +373,11 @@ export function Profile({ handle }: { handle: string }) {
         <span className="avatar">{handle[0]?.toUpperCase()}</span>
         <div>
           <h1>{handle}</h1>
-          {snapshot.trial && made.length > 0 && !made.some((p) => p.owner === handle) && (
-            <p>Public credit from project sources. This profile is unclaimed.</p>
+          {made.length > 0 && !made.some((p) => p.owner === handle) && (
+            <p>A maker credit doesn’t mean the maker has joined CommonJam.</p>
           )}
           <p>
-            {made.length} made · {found.length} found · {added.length} enriched
+            {made.length} made · {found.length} found{added.length > 0 && <> · Added sources to {added.length}</>}
           </p>
         </div>
       </header>
@@ -399,7 +399,7 @@ export function Profile({ handle }: { handle: string }) {
       {!made.length && !found.length && !added.length && (
         <Empty
           title="No public credits yet."
-          copy="Projects appear here after review. "
+          copy="Projects appear here after review."
           icon={<Info size={30} />}
           action={
             <Link className="solid" href="/">

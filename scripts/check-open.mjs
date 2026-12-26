@@ -186,17 +186,30 @@ try {
       assert.ok(!readFileSync(resolve(client, file), 'utf8').includes('jlech42/commonjam-app'), file)
     }
   }
-  for (const path of ['/guide', '/terms']) {
+  for (const path of ['/guide', '/terms', '/privacy']) {
     const page = await worker.dispatchFetch(origin + path)
     assert.equal(page.status, 200)
     const content = await page.text()
-    assert.equal(content.includes('jlech42/commonjam-app'), sourcePublic, path)
+    assert.ok(!content.includes('tokyo-subway-simulator'), 'Catalog embedded in ' + path)
+    assert.equal(content.includes('jlech42/commonjam-app'), sourcePublic && path !== '/privacy', path)
+    const title = path[1].toUpperCase() + path.slice(2) + ' · CommonJam'
+    assert.ok(content.includes('<title>' + title + '</title>'), path)
+    assert.ok(content.includes('property="og:title" content="' + title + '"'), path)
+    for (const [, id] of content.matchAll(/href="#([^"]+)"/g)) {
+      assert.ok(content.includes('id="' + id + '"'), path + '#' + id)
+    }
     if (path === '/guide') {
       assert.ok(content.includes('id="check"') && content.includes('Check a listing'))
+      assert.ok(content.includes('id="community"') && content.includes('href="/?help=1&amp;nocode=1"'))
       for (const doc of ['VERIFY.md', 'CONTRIBUTORS.md', 'CHANGELOG.md'])
         assert.equal(content.includes('/blob/main/' + doc), sourcePublic, doc)
     }
   }
+  const missingPage = await worker.dispatchFetch(origin + '/missing-page')
+  assert.equal(missingPage.status, 404)
+  const missingContent = await missingPage.text()
+  assert.match(missingContent, /<title>Page not found · CommonJam<\/title>/)
+  assert.match(missingContent, /Discover projects/)
   assert.ok(guest.archive.some((p) => p.id === 'tangshi-gpt' && p.archived))
   assert.deepEqual(guest.collection, [])
   const archived = guest.archive[0].id

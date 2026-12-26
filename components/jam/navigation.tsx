@@ -22,7 +22,7 @@ import {
   User,
   X,
 } from 'lucide-react'
-import { sourceRepository } from '@/lib/jam'
+import { sourceRepository, tagline } from '@/lib/jam'
 import { extras } from '@/lib/features'
 import { Link, profile, useJam } from './context'
 
@@ -256,7 +256,7 @@ export function Footer() {
               alt="CommonJam"
             />
           </Link>
-          <p>Open source worth sharing.</p>
+          <p>{tagline}</p>
         </div>
         <nav aria-label="More about CommonJam">
           <button onClick={() => panel({ kind: 'about' })}>About</button>

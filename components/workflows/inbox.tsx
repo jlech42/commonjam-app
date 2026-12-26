@@ -1,4 +1,5 @@
 import { JobQueue } from './job-review'
+import { extras } from '@/lib/features'
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, ChevronDown, Inbox as Tray } from 'lucide-react'
 import type { Project, Proposal, Receipt, Snapshot } from '@/lib/jam'
@@ -300,12 +301,12 @@ export function Inbox({ staff }: { staff: boolean }) {
           <p>
             {staff
               ? 'Harmful links and impersonation first, then oldest to newest.'
-              : 'Projects, sources and notes from reviewers. Only you and the review team can see these.'}
+              : 'Check the status of your submissions and reports. Only you and the review team can see this history.'}
           </p>
         </div>
         {!staff && member && (
           <button className="wf-primary" onClick={() => open({ kind: 'submit' })}>
-            Submit a project
+            Share a project
           </button>
         )}
       </div>
@@ -317,7 +318,7 @@ export function Inbox({ staff }: { staff: boolean }) {
         <p className="wf-note">Only reviewers have access to this page.</p>
       ) : (
         <>
-          {!staff && snapshot.projects.some(p => !p.archived && (p.ideas?.length || p.owner === member.handle)) && (
+          {extras && !staff && snapshot.projects.some(p => !p.archived && (p.ideas?.length || p.owner === member.handle)) && (
             <section className="wf-note wf-stack" id="my-ideas">
               <strong>Projects &amp; ideas</strong>
               {snapshot.projects.filter(p => !p.archived && (p.ideas?.length || p.owner === member.handle)).map(p => (
@@ -432,7 +433,7 @@ export function Inbox({ staff }: { staff: boolean }) {
                   Clear filters
                 </button>
               ) : (
-                !staff && <p>Found something worth sharing? You only need a link to start.</p>
+                !staff && <p>Made or found something worth sharing? Start with a link to the project.</p>
               )}
             </div>
           )}
