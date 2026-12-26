@@ -4,7 +4,7 @@
 
 Someone should be able to find a project, try it and leave happy. If they want to help, the next step should be easy to find. Use that order when designing a page, reviewing a listing or changing how discovery works.
 
-> **Where we are today.** The [main feed](components/jam/feed.tsx) can lead with a task. [Ranking](GOVERNANCE.md#how-ranking-works) favors maker requests, and [some older listings](lib/server/discovery.ts) stay out of discovery without an invitation. The principles below describe the direction we want. [Governance](GOVERNANCE.md) documents the current rules.
+> **Where we are today.** [Discover](components/jam/feed.tsx) leads with projects. Contribute prioritizes maker requests. Closing a job leaves the project in Discover. [Some older listings](lib/server/discovery.ts) remain outside the reviewed collection. [Governance](GOVERNANCE.md) documents the current rules.
 
 ## Start with the project
 
@@ -28,7 +28,7 @@ For each invitation, say what someone needs, what a useful result looks like and
 
 ## Keep information current and reproducible
 
-Today the [background checks](ARCHITECTURE.md#what-changes-in-the-background) refresh selected GitHub data. Editors also [write task instructions by hand](lib/how-to-help.ts). A fresh star count tells us nothing about whether those instructions still apply.
+The [background checks](ARCHITECTURE.md#what-changes-in-the-background) refresh GitHub activity, check approved websites and compare source revisions. Editors [write task instructions](lib/how-to-help.ts) for featured jobs. Other eligible issues use shared steps. [Replay the catalog](docs/sourcing.md#replay-a-catalog) to check both kinds of work.
 
 Check each kind of information against its own source and keep the time of the last successful check. A visitor opening a page shouldn’t have to trigger a refresh.
 
