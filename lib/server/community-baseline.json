@@ -24,7 +24,7 @@
     "issues": []
   },
   "eiselxxx/school-remembers": {
-    "checked": 1798304640586,
+    "checked": 1798313497025,
     "contributors": 1,
     "commit": {
       "sha": "6d0264d88f335e3a6fa1ed90d2b7a5e1f9bd5703",
@@ -35,10 +35,11 @@
       "AGENTS.md",
       "CONTRIBUTING.md"
     ],
-    "issues": []
+    "issues": [],
+    "contributorsChecked": 1798313497025
   },
   "felixpy/tailfin": {
-    "checked": 1798307940703,
+    "checked": 1798313474981,
     "contributors": 8,
     "commit": {
       "sha": "905a6323d50ffa571c5c6c0ee0d68885c08521a6",
@@ -49,7 +50,8 @@
       "AGENTS.md",
       "CONTRIBUTING.md"
     ],
-    "issues": []
+    "issues": [],
+    "contributorsChecked": 1798313474981
   },
   "gacaca6/right-by-mistake": {
     "checked": 1798304643030,
@@ -74,7 +76,7 @@
     "issues": []
   },
   "laplacianai/manimvox": {
-    "checked": 1798304640026,
+    "checked": 1798313488035,
     "contributors": 2,
     "commit": {
       "sha": "93b401bb0690caef6c016816058fb468ec413058",
@@ -103,10 +105,15 @@
         "number": 22,
         "title": "`manimvox poster`: save a still frame of a rendered episode"
       }
-    ]
+    ],
+    "contributorsChecked": 1798313488035,
+    "featured": {
+      "number": 22,
+      "revision": "50bb3a4826090bb3cf6a9ffd2e63e4dd8dd4f5b224dfdca37389a854807f0797"
+    }
   },
   "levisek/family-chronicle": {
-    "checked": 1798304641776,
+    "checked": 1798313498861,
     "contributors": 2,
     "commit": {
       "sha": "a5d6b88adcdd03fee20a5b117a5cb8e58b2ca96e",
@@ -117,10 +124,11 @@
       "AGENTS.md",
       "CLAUDE.md"
     ],
-    "issues": []
+    "issues": [],
+    "contributorsChecked": 1798313498861
   },
   "nokoff/not-starcraft-3": {
-    "checked": 1798304638674,
+    "checked": 1798313487479,
     "contributors": 1,
     "commit": {
       "sha": "edfeb60b52150699613b26d64d305a59da533e62",
@@ -157,10 +165,15 @@
         "number": 10,
         "title": "Animate the Atlas Walker, Siege Wyrm and Sanctum Strider"
       }
-    ]
+    ],
+    "contributorsChecked": 1798313487479,
+    "featured": {
+      "number": 12,
+      "revision": "53357240e9b30c0cb3553d8d514d756281129d120b4a043603a13e9e30123006"
+    }
   },
   "ps23102004/water-vs-concrete": {
-    "checked": 1798304642081,
+    "checked": 1798313499414,
     "contributors": 1,
     "commit": {
       "sha": "0cec35ceafc3b90f7ba87c8925072da56a7e7ef0",
@@ -168,10 +181,11 @@
       "title": "docs: public README, MIT licence, remove internal workflow files"
     },
     "docs": [],
-    "issues": []
+    "issues": [],
+    "contributorsChecked": 1798313499414
   },
   "ruhrabin/neon-protocol": {
-    "checked": 1798304631507,
+    "checked": 1798313477047,
     "contributors": 1,
     "docs": [
       "CONTRIBUTING.md"
@@ -201,7 +215,12 @@
         "number": 4,
         "title": "Add `head` and `tail` to NeonOS"
       }
-    ]
+    ],
+    "contributorsChecked": 1798313477047,
+    "featured": {
+      "number": 7,
+      "revision": "cbdf41143932765bdabca7c1645eb9f36c5e0c2ab72594f41e87e63cfd368bfe"
+    }
   },
   "starknightt/balloon-ride": {
     "checked": 1798304643176,
@@ -215,12 +234,12 @@
     "issues": []
   },
   "benskin-games/benskin": {
-    "checked": 1798304635368,
+    "checked": 1798313483028,
     "contributors": 3,
     "commit": {
-      "sha": "a0ea6b0b39911c13ea8ae347f9789bd29e38a6a3",
-      "at": 1798303826000,
-      "title": "fix: the game starts again on a chip that takes only small pictures (#526)"
+      "sha": "5b1a156bcb5dd2f1996988dacc2503cacbc3b49e",
+      "at": 1798312703000,
+      "title": "feat: ride through the whole country without a dark picture (#528)"
     },
     "docs": [
       "AGENTS.md",
@@ -230,10 +249,6 @@
       {
         "number": 204,
         "title": "Build the game for macOS in the daily workflow"
-      },
-      {
-        "number": 203,
-        "title": "Make a gamepad shake with the road"
       },
       {
         "number": 201,
@@ -250,16 +265,25 @@
       {
         "number": 193,
         "title": "Keep every setting in the same kind of store"
+      },
+      {
+        "number": 192,
+        "title": "Write a guide for people who want to help"
       }
-    ]
+    ],
+    "contributorsChecked": 1798313483028,
+    "featured": {
+      "number": 186,
+      "revision": "b48d94fb670ecb32af125cb0d52e4a34eadcde62772752e7294515de7a35cb03"
+    }
   },
   "burhanazeem/open-cambridge": {
-    "checked": 1798304628226,
+    "checked": 1798313472564,
     "contributors": 15,
     "commit": {
-      "sha": "7901569970540190f8400ef709b8e9f1fea74f82",
-      "at": 1798302632000,
-      "title": "Feature Find a Tree, credit contributors and clarify model assumptions (#135)"
+      "sha": "e1b4ccf597bef61b6880290fc1ce286bb0eca5ab",
+      "at": 1798313215000,
+      "title": "Give street trees finer bark with an offline MapSynth pattern (#140)"
     },
     "docs": [
       "AGENTS.md",
@@ -267,17 +291,14 @@
     ],
     "issues": [
       {
-        "number": 41,
-        "title": "[Project] Help check 444 Cambridge addresses, starting with City Hall"
-      },
-      {
         "number": 23,
         "title": "Can someone reopen the same Central Square comparison on a phone?"
       }
-    ]
+    ],
+    "contributorsChecked": 1798313472564
   },
   "chaitanya580/chessmate": {
-    "checked": 1798304636926,
+    "checked": 1798313485247,
     "contributors": 4,
     "commit": {
       "sha": "91df8e2524de18dc7b15a7b9ac2bdc6bedca5c91",
@@ -291,10 +312,6 @@
       {
         "number": 11,
         "title": "Support explanations in other languages, starting with Hindi"
-      },
-      {
-        "number": 8,
-        "title": "Add tests for the post-game summary"
       },
       {
         "number": 7,
@@ -311,8 +328,17 @@
       {
         "number": 4,
         "title": "Explain rook moves to an open file"
+      },
+      {
+        "number": 3,
+        "title": "Explain when a pawn becomes a passed pawn"
       }
-    ]
+    ],
+    "contributorsChecked": 1798313485247,
+    "featured": {
+      "number": 3,
+      "revision": "e1c357df3a675efcf708ccf3e69b9b77ff099c6b97b56896b460d43cab5ceaec"
+    }
   },
   "dev-christianmendes/earthset-nasa-challenge": {
     "checked": 1798304646809,
@@ -340,7 +366,7 @@
     "issues": []
   },
   "earthciv/earthciv": {
-    "checked": 1798304624785,
+    "checked": 1798313472661,
     "contributors": 6,
     "commit": {
       "sha": "1ca4b923c75ffc4c7f80b1e31d9b44131a625c44",
@@ -351,7 +377,8 @@
       "AGENTS.md",
       "CLAUDE.md"
     ],
-    "issues": []
+    "issues": [],
+    "contributorsChecked": 1798313472661
   },
   "gdamdam/mpump": {
     "checked": 1798304623087,
@@ -365,7 +392,7 @@
     "issues": []
   },
   "jlech42/builtbyhumans": {
-    "checked": 1798304629912,
+    "checked": 1798313474909,
     "contributors": 1,
     "commit": {
       "sha": "769c59cb65a21c9c7448b8e0c0d8b668df375507",
@@ -377,7 +404,8 @@
       "CONTRIBUTING.md",
       "CLAUDE.md"
     ],
-    "issues": []
+    "issues": [],
+    "contributorsChecked": 1798313474909
   },
   "justingaillard/calibre-3d": {
     "checked": 1798304644398,
@@ -391,7 +419,7 @@
     "issues": []
   },
   "krishpachimattal-art/scam-check": {
-    "checked": 1798304633038,
+    "checked": 1798313479060,
     "contributors": 1,
     "commit": {
       "sha": "b6e5729a5373f8066bd0ffc4086a4c603aca9e9f",
@@ -422,15 +450,21 @@
         "number": 1,
         "title": "Add a company that scammers imitate in your country"
       }
-    ]
+    ],
+    "contributorsChecked": 1798313479060,
+    "featured": {
+      "number": 2,
+      "revision": "0cea0ed300afbf73e14a36d136d7238f973259d74fac251020ccf1d32955d76a"
+    }
   },
   "lefttosolve2/open-math-agents": {
-    "checked": 1798304638980,
+    "checked": 1798313476007,
     "docs": [
       "AGENTS.md",
       "CONTRIBUTING.md"
     ],
-    "issues": []
+    "issues": [],
+    "contributorsChecked": 1798313476007
   },
   "lizb-droid/sophies-adventures": {
     "checked": 1798304646123,
@@ -444,7 +478,7 @@
     "issues": []
   },
   "locke-explorations/lamplit": {
-    "checked": 1798304633141,
+    "checked": 1798313480954,
     "contributors": 2,
     "commit": {
       "sha": "ed4cf2b7e546492e3f386b293a60f66c82af50c5",
@@ -475,15 +509,20 @@
         "number": 2,
         "title": "Try a cartridge on a Game Boy Color made by Nintendo"
       }
-    ]
+    ],
+    "contributorsChecked": 1798313480954,
+    "featured": {
+      "number": 2,
+      "revision": "93d278f79e99f515a828e9ce222630b348bed96acd002a94be827e1fe0844837"
+    }
   },
   "mugar123/papertok": {
-    "checked": 1798304634782,
+    "checked": 1798313480991,
     "contributors": 7,
     "commit": {
-      "sha": "82da41778fc9daf29ff2ae4504abe97567ddfd97",
-      "at": 1798303942000,
-      "title": "perf: release the paper lookup deadline when the batch finishes (#742)"
+      "sha": "55e0d188f84323962d868f9d6b81a9560d5256e9",
+      "at": 1798312666000,
+      "title": "test: wait for the Reader byline before the last paragraph (#752)"
     },
     "docs": [
       "AGENTS.md",
@@ -495,14 +534,6 @@
         "title": "Add multi-topic \"AND\" filter support for paper discovery"
       },
       {
-        "number": 4,
-        "title": "Improve keyboard and screen-reader support in search"
-      },
-      {
-        "number": 3,
-        "title": "Document common local setup and troubleshooting steps"
-      },
-      {
         "number": 2,
         "title": "Add a code of conduct"
       },
@@ -510,10 +541,12 @@
         "number": 1,
         "title": "Add structured GitHub issue templates"
       }
-    ]
+    ],
+    "contributorsChecked": 1798313480991,
+    "unavailableIssue": 4
   },
   "oneplus7profan-jpg/tokyo-subway-simulator": {
-    "checked": 1798304639972,
+    "checked": 1798313495865,
     "contributors": 1,
     "commit": {
       "sha": "be49cd7e4594af7cb030ff44ded49802a2fedd07",
@@ -523,7 +556,8 @@
     "docs": [
       "CONTRIBUTING.md"
     ],
-    "issues": []
+    "issues": [],
+    "contributorsChecked": 1798313495865
   },
   "pisan-labs/pluck-lab": {
     "checked": 1798304623171,
@@ -537,7 +571,7 @@
     "issues": []
   },
   "radwahamada1/nile-street": {
-    "checked": 1798304641461,
+    "checked": 1798313497709,
     "contributors": 1,
     "commit": {
       "sha": "d3c8576808b7db1d58b60a87dbad0a367d923b8d",
@@ -545,7 +579,8 @@
       "title": "Fit very wide screens, hide the Spotify button on phones, add download steps and MIT licence"
     },
     "docs": [],
-    "issues": []
+    "issues": [],
+    "contributorsChecked": 1798313497709
   },
   "snowmaker/howthebayworks": {
     "checked": 1798304627508,
@@ -569,7 +604,7 @@
     "issues": []
   },
   "speakstill/speakstill": {
-    "checked": 1798304630037,
+    "checked": 1798313476850,
     "contributors": 2,
     "commit": {
       "sha": "ffc0dec6c5352b6e214309d0203ec12ee9da7aac",
@@ -592,7 +627,12 @@
         "number": 1,
         "title": "Review the Spanish translation"
       }
-    ]
+    ],
+    "contributorsChecked": 1798313476850,
+    "featured": {
+      "number": 3,
+      "revision": "add913c205390cfdfb89d9dbeee3407fa0a8abc8655b087e0dace709a7533329"
+    }
   },
   "spite/codevember-2026": {
     "checked": 1798304643556,
@@ -606,7 +646,7 @@
     "issues": []
   },
   "teodstr/garage": {
-    "checked": 1798304636345,
+    "checked": 1798313483120,
     "contributors": 1,
     "commit": {
       "sha": "480159a0c2ea0d18f2e614d14c6c8520607e8d42",
@@ -641,7 +681,12 @@
         "number": 13,
         "title": "Country: add Colombia to funding, support and legal setup"
       }
-    ]
+    ],
+    "contributorsChecked": 1798313483120,
+    "featured": {
+      "number": 18,
+      "revision": "d03c0506e914befa31734206f160920074cce74e0e81c03b46520827b3683785"
+    }
   },
   "timborovkov/economics-atlas": {
     "checked": 1798304645034,
@@ -677,22 +722,23 @@
     "issues": []
   },
   "william-wei-zhu/opencities": {
-    "checked": 1798304628378,
+    "checked": 1798313472533,
     "contributors": 27,
     "commit": {
-      "sha": "f2d4e22180a6dcf5a1d85767eec04e795dba89ea",
-      "at": 1798304180000,
-      "title": "Let the large map files live on Cloudflare R2"
+      "sha": "ecf8418613549943f5531e1c99591b5f899840e8",
+      "at": 1798313252000,
+      "title": "Let Rafael merge buildings and cities"
     },
     "docs": [
       "AGENTS.md",
       "CONTRIBUTING.md",
       "CLAUDE.md"
     ],
-    "issues": []
+    "issues": [],
+    "contributorsChecked": 1798313472533
   },
   "wovjip/snowball-rave": {
-    "checked": 1798304631529,
+    "checked": 1798313478916,
     "contributors": 1,
     "commit": {
       "sha": "4af69d924e92706aef6ba627baeb6bb2ca115310",
@@ -715,15 +761,20 @@
         "number": 3,
         "title": "Best score (high score)"
       }
-    ]
+    ],
+    "contributorsChecked": 1798313478916,
+    "featured": {
+      "number": 5,
+      "revision": "faa709ed7bbd005b7cbb01bd2e86de52db0c8ee82365b531fa57364b9b61a47c"
+    }
   },
   "yj-yu/koreaworld-rpg": {
-    "checked": 1798304638014,
+    "checked": 1798313485647,
     "contributors": 8,
     "commit": {
-      "sha": "d81fd889f4b5637fb5c28c3dc32329675b1075ab",
-      "at": 1798301506000,
-      "title": "Guard flights over Gangnam and Pyongyang against buffers left for the clean up"
+      "sha": "a70e92b06014cd0ecf95a80ab31ba3b7a22fc7cd",
+      "at": 1798311951000,
+      "title": "Check all three Sihwa entrance wall sections and the 43 walking surfaces"
     },
     "docs": [
       "AGENTS.md",
@@ -743,7 +794,12 @@
         "number": 63,
         "title": "Asset wishlist: props, landmarks and textures open for contribution"
       }
-    ]
+    ],
+    "contributorsChecked": 1798313485647,
+    "featured": {
+      "number": 66,
+      "revision": "6f608fc65b0908f4fbc6e2a7e0eac1ac812bda5775084ccf51932d25c3b9ae94"
+    }
   },
   "zhushen12580/tangshi-gpt": {
     "checked": 1798304644644,
@@ -755,5 +811,193 @@
     },
     "docs": [],
     "issues": []
+  },
+  "canbmaj7/openstand": {
+    "checked": 1798313489568,
+    "contributors": 6,
+    "commit": {
+      "sha": "dd2a175149d12786270b62dbe9383ccff3a91625",
+      "at": 1798306590000,
+      "title": "Recorded vibraphone, and an organ with a turning speaker (#270)"
+    },
+    "docs": [
+      "CONTRIBUTING.md"
+    ],
+    "issues": [],
+    "contributorsChecked": 1798313489568
+  },
+  "anatomik5/chip-studio": {
+    "checked": 1798313490364,
+    "contributors": 2,
+    "commit": {
+      "sha": "fdc367c606833bdea14e6acd28838ce8634cc5eb",
+      "at": 1797878974000,
+      "title": "docs: credit Ankit Porwal and match the RAM latency label (#2)"
+    },
+    "docs": [
+      "CONTRIBUTING.md"
+    ],
+    "issues": [
+      {
+        "number": 3,
+        "title": "Test the first lab with keyboard-only navigation"
+      }
+    ],
+    "contributorsChecked": 1798313490364,
+    "featured": {
+      "number": 3,
+      "revision": "06cc2bd515b07450bbd09fdecea7c4603935d8001d04a7656ef1d5b01650f0a0"
+    }
+  },
+  "hearthewild/farm-stories": {
+    "checked": 1798313491561,
+    "commit": {
+      "sha": "5630a4006cc0ff21600b1d55df8ec09276c1cb01",
+      "at": 1798033352000,
+      "title": "Version 1.0 (919) on every platform"
+    },
+    "docs": [
+      "CONTRIBUTING.md"
+    ],
+    "issues": [
+      {
+        "number": 44,
+        "title": "Find a farm's boundary by survey number in more states"
+      },
+      {
+        "number": 6,
+        "title": "Farm Stories in Kannada, Malayalam, Tamil, Hindi and more: set up translations first"
+      },
+      {
+        "number": 5,
+        "title": "Check the crop table for a crop you know"
+      },
+      {
+        "number": 4,
+        "title": "Try the Linux packages on a real PC"
+      }
+    ],
+    "contributorsChecked": 1798313491561,
+    "featured": {
+      "number": 5,
+      "revision": "a95fa3090fb4504a4c69d192f0cc0ff19543a30077d9874456e672ea544b3d1f"
+    }
+  },
+  "baipix/baipix": {
+    "checked": 1798313492460,
+    "contributors": 16,
+    "commit": {
+      "sha": "ae230ee24645d3da0a347496588ec56d13d180b7",
+      "at": 1797961072000,
+      "title": "Changelog: thank mykola-lp for the Lottie export (#1016)"
+    },
+    "docs": [
+      "CONTRIBUTING.md"
+    ],
+    "issues": [
+      {
+        "number": 742,
+        "title": "Website: get found by search engines and AI tools (SEO, GEO)"
+      },
+      {
+        "number": 592,
+        "title": "Polish translation"
+      },
+      {
+        "number": 90,
+        "title": "Figma plugin: draw in Baipix inside Figma"
+      },
+      {
+        "number": 88,
+        "title": "Export several sizes at once"
+      }
+    ],
+    "contributorsChecked": 1798313492460,
+    "featured": {
+      "number": 88,
+      "revision": "81acf1e3a0bc91162cf409d9ec7a920eb15b5edf957aed2cb5934185014643f5"
+    }
+  },
+  "joaquincuevas/openuhi": {
+    "checked": 1798313493581,
+    "contributors": 18,
+    "commit": {
+      "sha": "76cce6b88f2ac5a519f8fbb6bfd4100da5e21d3a",
+      "at": 1798307824000,
+      "title": "docs: agregar 4 contribuidores a All Contributors"
+    },
+    "docs": [
+      "CONTRIBUTING.md"
+    ],
+    "issues": [
+      {
+        "number": 133,
+        "title": "Static map: the title and the colour bar are in Spanish on an English site"
+      },
+      {
+        "number": 97,
+        "title": "Add an FAQ page · Docs: página de preguntas frecuentes (FAQ)"
+      },
+      {
+        "number": 94,
+        "title": "Add a light CartoDB Positron basemap · Mapa interactivo: fondo claro CartoDB Positron"
+      },
+      {
+        "number": 93,
+        "title": "Add a data credits line to the static map · Mapa estático: línea de créditos de datos"
+      },
+      {
+        "number": 81,
+        "title": "Add the citation section to README.pt-BR · Docs: sección \"Como citar\" en README.pt-BR"
+      },
+      {
+        "number": 77,
+        "title": "Test that Period rejects reversed dates · Tests: `Period` rechaza fechas invertidas"
+      }
+    ],
+    "contributorsChecked": 1798313493581
+  },
+  "achedon12/guestroll": {
+    "checked": 1798313494684,
+    "contributors": 9,
+    "commit": {
+      "sha": "b09f75ab9567ffdcbdb0c16d782624434b295d26",
+      "at": 1797972151000,
+      "title": "feat: download event statistics as a CSV on the Stats tab (#113)"
+    },
+    "docs": [
+      "CONTRIBUTING.md"
+    ],
+    "issues": [
+      {
+        "number": 106,
+        "title": "Review the Dutch translation"
+      },
+      {
+        "number": 105,
+        "title": "Review the Portuguese translation"
+      },
+      {
+        "number": 90,
+        "title": "TrueNAS SCALE: install as a custom app"
+      },
+      {
+        "number": 89,
+        "title": "A CasaOS app"
+      },
+      {
+        "number": 88,
+        "title": "An Unraid template"
+      },
+      {
+        "number": 86,
+        "title": "Automated accessibility checks (axe) on the guest pages"
+      }
+    ],
+    "contributorsChecked": 1798313494684,
+    "featured": {
+      "number": 106,
+      "revision": "1c10701497619f61f3607f7fd0751462e42fa0f01e99a4b6d79fdc9713d63bbb"
+    }
   }
 }

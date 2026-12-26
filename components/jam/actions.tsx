@@ -94,11 +94,11 @@ export function External({
     </a>
   )
 }
-export function ProjectLink({ p, code = false }: { p: Project; code?: boolean }) {
+export function ProjectLink({ p, code = false, visit = false }: { p: Project; code?: boolean; visit?: boolean }) {
   const { now } = useJam()
   const guide = !code && contribution(p, now)
   // The project page explains the job, so nobody lands on GitHub without knowing what to do.
-  if (!code && (guide || (!p.archived && jobs(p).length)))
+  if (!visit && !code && (guide || (!p.archived && jobs(p).length)))
     return (
       <Link
         href={projectPath(p.id) + (guide && 'title' in guide ? '/request/' + encodeURIComponent(guide.id) : '#help')}
@@ -108,7 +108,7 @@ export function ProjectLink({ p, code = false }: { p: Project; code?: boolean })
         Contribute
       </Link>
     )
-  if (extras && !code && p.openToIdeas && !p.archived && !p.frozen && !p.unavailable)
+  if (extras && !visit && !code && p.openToIdeas && !p.archived && !p.frozen && !p.unavailable)
     return (
       <Link href={projectPath(p.id) + '#ideas'} className="directory-link contribute" aria-label={'Share an idea · ' + p.title}>
         Share an idea
@@ -118,6 +118,12 @@ export function ProjectLink({ p, code = false }: { p: Project; code?: boolean })
     p.sources.find((s) => s.role === 'Repository' && p.license && licenseForRepo(p.license.url, s.url)) ||
     p.sources.find((s) => s.role === 'Repository')
   if (!source || p.unavailable) return null
+  if (visit && !p.siteDown && p.url && p.url !== source.url && p.verb !== 'View code')
+    return (
+      <External p={p} url={p.url} className="directory-link contribute" label={'Try it · ' + p.title + ' (new tab)'}>
+        Try it <ArrowUpRight size={16} />
+      </External>
+    )
   return (
     <External
       p={p}

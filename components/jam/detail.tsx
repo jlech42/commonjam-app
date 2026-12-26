@@ -135,7 +135,7 @@ function Evidence({ p }: { p: Project }) {
           <h2>Sources</h2>
           {/* The contribution box already links the current guide. */}
           {p.sources
-            .filter((s) => s !== guide)
+            .filter((s) => s !== guide && !(p.siteDown && s.url === p.url))
             .map((s) => (
               <div className="source" key={s.id}>
                 <External className="source-row" p={p} url={s.url} role={s.role}>
@@ -312,7 +312,7 @@ export function Detail({ p, request }: { p: Project; request?: string }) {
             {p.tagline && <p className="lede">{p.tagline}</p>}
             <p className="summary">{p.summary}</p>
             <div className="project-actions">
-              {!p.unavailable && !p.sources.some((s) => s.role === 'Repository' && s.url === p.url) && (
+              {!p.siteDown && !p.unavailable && !p.sources.some((s) => s.role === 'Repository' && s.url === p.url) && (
                 <External p={p} url={p.url} className="directory-link">Project site <ArrowUpRight size={16} /></External>
               )}
               <ProjectLink p={p} code />

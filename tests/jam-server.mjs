@@ -1083,16 +1083,16 @@ test('The December collection upgrades existing live records once and preserves 
   assert.equal(before.projects.length, 39)
   env.JAM_OPEN = '1'
   const edition = await guest()
-  assert.equal(edition.projects.length, 24)
+  assert.equal(edition.projects.length, 30)
   assert.equal(edition.archive.length, 48)
   const combined = [...edition.projects, ...edition.archive]
-  assert.equal(new Set(combined.map(p => p.id)).size, 72)
+  assert.equal(new Set(combined.map(p => p.id)).size, 78)
   for (const p of before.projects) assert.ok(combined.some(item => item.id === p.id && item.finder === p.finder))
   const restored = edition.projects.find(p => p.id === earth.id)
   assert.equal(restored.listed, earth.listed)
   assert.equal(restored.image, earth.image)
   const picks = edition.projects.filter(p => Number(p.image) >= 90 && p.id !== 'commonjam')
-  assert.equal(picks.length, 17)
+  assert.equal(picks.length, 23)
   assert.ok(picks.every(p => p.license && !p.ai && !p.owner))
   const added = edition.projects.filter(p => p.id !== 'commonjam' && !picks.includes(p) && (p.id === earth.id || !before.projects.some(q => q.id === p.id)))
   assert.equal(added.length, 6)
@@ -1117,7 +1117,7 @@ test('The December collection upgrades existing live records once and preserves 
   delete earlier.helpRequests
   store(earlier)
   const upgraded = await guest()
-  assert.equal(upgraded.projects.length, 24)
+  assert.equal(upgraded.projects.length, 30)
   assert.deepEqual(upgraded.projects.filter(p => Number(p.image) >= 95), edition.projects.filter(p => Number(p.image) >= 95))
   store(saved)
 

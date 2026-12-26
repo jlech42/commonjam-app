@@ -1,3 +1,4 @@
+import { issueRevision } from './source-plan'
 import type { Project } from '../jam'
 
 type Issue = { number: number; title: string; labels: string[]; claimed: boolean }
@@ -83,16 +84,21 @@ export async function fetchCommunity(
   checked: number,
   headers: Headers,
   featured?: number,
-  cached?: { contributorsChecked: number; contributors?: number }
+  cached?: { contributorsChecked: number; contributors?: number },
+  read: typeof fetch = fetch
 ) {
   // Only request fixed paths at the already checked public GitHub repository.
   async function get<T>(path: string) {
     try {
-      const response = await fetch('https://api.github.com/repos/' + repo + '/' + path, {
+      const response = await read('https://api.github.com/repos/' + repo + '/' + path, {
         headers,
         redirect: 'manual',
         signal: AbortSignal.timeout(8000),
       })
+      if (response.status === 404 && path.startsWith('issues/')) {
+        await response.body?.cancel()
+        return { state: 'missing' } as T
+      }
       if (!response.ok) {
         console.warn({ event: 'github-community-request', repo, endpoint: path.split('?')[0], status: response.status })
         await response.body?.cancel()
@@ -144,8 +150,10 @@ export async function fetchCommunity(
     const issue =
       (Array.isArray(issues) && issues.find((i) => i.number === featured)) ||
       (await get<GithubIssue>('issues/' + featured))
-    if (issue?.number !== featured || issue.state !== 'open' || issue.pull_request || taken(issue))
+    if (!issue) throw new Error('Incomplete featured issue')
+    if (issue.number !== featured || issue.state !== 'open' || issue.pull_request || taken(issue))
       data.unavailableIssue = featured
+    else if (issue.title) data.featured = { number: featured, revision: await issueRevision(issue) }
   }
   return data
 }

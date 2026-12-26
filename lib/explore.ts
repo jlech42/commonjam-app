@@ -1,3 +1,4 @@
+import { jobs } from './how-to-help'
 import { activeInvite, contribution, needsNoCode, type Project } from './jam'
 import { sameUrl } from './url'
 
@@ -54,11 +55,11 @@ export function projectMatcher(query: string, now: number) {
     if (open && !p.license) return false
     if (noCode && !needsNoCode(p, now)) return false
     if (ideas && !acceptsIdeas) return false
-    if (ask && (p.archived || p.unavailable || (!acceptsIdeas && !contribution(p, now)))) return false
+    if (ask && (p.archived || p.unavailable || (!acceptsIdeas && !contribution(p, now) && !jobs(p).length))) return false
     const text = normalize([
       p.title, p.tagline, p.summary, p.maker, p.finder, p.topic, p.availability, p.ai, ...p.tools,
       p.license?.name, activeInvite(p, now)?.title,
-      ...p.sources.flatMap((s) => [s.label, s.detail]), ...links.map((href) => {
+      ...p.sources.flatMap((s) => [s.label, s.detail]), ...jobs(p).map(j => j.label), ...links.map((href) => {
         try { return new URL(href).hostname.replace(/^www\./, '') } catch { return '' }
       }),
     ].join(' '))

@@ -20,7 +20,7 @@ CommonJam runs a React application and its API in one Cloudflare Worker. Vinext 
 
 ## What changes in the background
 
-A scheduled event runs every minute. It checks groups of repositories on separate schedules for stars, issues and contributor counts. Pages read the latest stored results. Review [the calculations](lib/server/github-stats.ts), [issue selection](lib/server/github-community.ts) and [ranking rules](GOVERNANCE.md#how-ranking-works) together.
+A scheduled event runs every minute. It checks groups of repositories on separate schedules for stars, issues and contributor counts. [Source checks](lib/server/source-checks.ts) compare approved evidence with current files and check reviewed websites. Changed job inputs are versioned separately from project records. Pages read the latest stored results. [Replay the catalog](docs/sourcing.md#replay-a-catalog) without access to production. Review [the calculations](lib/server/github-stats.ts), [issue selection](lib/server/github-community.ts) and [ranking rules](GOVERNANCE.md#how-ranking-works) together.
 
 [Initial listings](lib/editorial.ts) and [catalog upgrades](lib/server/december-edition.ts) seed new installations and update existing ones. A correction to an existing live listing goes through review. Preserve prior removals, merges and blocks when testing upgrades.
 

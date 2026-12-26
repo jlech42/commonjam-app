@@ -12,6 +12,7 @@ export function cardVersion(p: Pick<Project, 'title' | 'maker' | 'finder' | 'ima
 // Both feed tiles and downloaded share cards use the same sprite coordinates.
 export function tile(image: string | undefined) {
   const index = Number(image)
+  if (index >= 120) return { file: 'launch-picks.svg', name: ' launch-picks', size: 3, cell: index - 120 }
   if (index >= 100) return { file: 'help-picks.svg', name: ' help-picks', size: 4, cell: index - 100 }
   if (index >= 90) return { file: 'github-picks.svg', name: ' github-picks', size: 3, cell: index - 90 }
   if (index >= 70) return { file: 'december.svg', name: index === 70 ? ' december subway' : ' december', size: 4, cell: index - 70 }

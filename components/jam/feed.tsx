@@ -14,7 +14,6 @@ import {
 } from 'lucide-react'
 import { contribution, homeDescription, needsNoCode, type Project, projectPath, topics } from '@/lib/jam'
 import { select, latest, shortDate } from '@/lib/feed'
-import { extras } from '@/lib/features'
 import { jobs } from '@/lib/how-to-help'
 import { Link, useJam, Person } from './context'
 import { Picture, ProjectLink, Share } from './actions'
@@ -62,11 +61,11 @@ function FilterBar({ count }: { count: number }) {
           <span className="result-count" role="status">
             {count} {count === 1 ? 'project' : 'projects'}
           </span>
-          {extras && !filter.help && discoverySorts.some((sort) => sort === filter.sort) && (
+          {!filter.help && (filter.sort === 'Discover' || discoverySorts.some((sort) => sort === filter.sort)) && (
             <label className="sort-by">
               Sort by
               <select
-                value={filter.sort}
+                value={filter.sort === 'Discover' ? 'Popular' : filter.sort}
                 onChange={(event) => {
                   const sort = discoverySorts.find((value) => value === event.target.value)
                   if (sort) change({ sort })
@@ -88,11 +87,13 @@ function FilterBar({ count }: { count: number }) {
 export function Entry({ p, standalone = false }: { p: Project; standalone?: boolean }) {
   const { filter, now } = useJam()
   const event = !standalone && filter.sort === 'Following' ? latest(p, now) : undefined
-  // The list leads with the job. Collections and profiles lead with the project.
+  const tasks = !standalone && filter.help
   const offer = standalone ? undefined : contribution(p, now)
   const invitation = offer && 'title' in offer ? offer : undefined
-  const job = standalone || invitation ? undefined : jobs(p)[0]
-  const title = invitation?.title || job?.label
+  const opportunities = standalone ? [] : jobs(p)
+  const count = opportunities.length + Number(!!invitation)
+  const job = tasks && !invitation ? opportunities[0] : undefined
+  const title = tasks ? invitation?.title || job?.label : undefined
   const project = projectPath(p.id)
   return (
     <li className="entry" data-id={p.id}>
@@ -128,6 +129,11 @@ export function Entry({ p, standalone = false }: { p: Project; standalone?: bool
           {p.unavailable && <span>Unavailable</span>}
         </div>
         <GithubStats p={p} />
+        {!tasks && count > 0 && (
+          <Link className="ways-link" href={project + (invitation ? '/request/' + encodeURIComponent(invitation.id) : '#help')}>
+            {count} {count === 1 ? 'way' : 'ways'} to help <ArrowDown size={13} />
+          </Link>
+        )}
         {event && (
           <p className="activity">
             <Link href={project + (event.request ? '/request/' + event.request : '#updates')}>
@@ -137,8 +143,7 @@ export function Entry({ p, standalone = false }: { p: Project; standalone?: bool
         )}
       </div>
       <div className="row-actions">
-        <ProjectLink p={p} />
-        {!title && <ProjectLink p={p} code />}
+        <ProjectLink p={p} visit={!tasks} />
       </div>
     </li>
   )

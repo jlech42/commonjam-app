@@ -10,11 +10,16 @@ const bundle = await build({
   stdin: {
     contents: `
       export * from './lib/server/github-stats'
+      export * from './lib/server/source-checks'
+      export { helpRequests } from './lib/server/help-requests'
+      export { jobs } from './lib/how-to-help'
+      export { default as evidence } from './lib/server/catalog-evidence.json'
       export { schema } from './lib/server/store'
       export * from './lib/server/github-community'
       export { githubProjects } from './lib/server/github-projects'
       export { Context } from './components/jam/context'
       export { GithubStats } from './components/jam/github-stats'
+      export { default as launch } from './lib/server/github-launch.json'
       export { default as baseline } from './lib/server/github-baseline.json'
     `,
     resolveDir: process.cwd(),
@@ -44,7 +49,7 @@ const display = (githubStats) =>
     createElement(
       Context.Provider,
       { value: { now } },
-      createElement(GithubStats, { p: { githubStats, sources: [] } })
+      createElement(GithubStats, { detail: true, p: { githubStats, sources: [] } })
     )
   )
 
@@ -116,12 +121,13 @@ test('Only approved GitHub sources matching a license receive their public basel
 
 test('Tailfin has its own initial GitHub reading and contribution docs', async () => {
   const project = githubProjects().find(p => p.id === 'tailfin')
-  const store = { env: { JAM_OPEN: '1' }, now: Date.UTC(2026, 11, 26, 19) }
+  const reading = out.exports.launch.repositories.find(r => r.repo === repoName(project))
+  const store = { env: { JAM_OPEN: '1' }, now: Date.parse(reading.checkedAt) }
   const earlier = await withGithubStats({ ...store, now: Date.UTC(2026, 11, 26, 18) }, { projects: [{ ...project }] })
   assert.equal(earlier.projects[0].githubStats, undefined)
   const { projects: [p] } = await withGithubStats(store, { projects: [project] })
   assert.equal(repoName(p), 'felixpy/tailfin')
-  assert.equal(p.githubStats.stars, 659)
+  assert.equal(p.githubStats.stars, reading.stars)
   assert.equal(p.githubStats.week, undefined)
   assert.ok(p.community.docs.includes('CONTRIBUTING.md'))
 })
@@ -157,6 +163,10 @@ test('The refresh retries failures without counting stale, redirected, private o
   }
   let recovering = false
   t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (new URL(url).hostname !== 'api.github.com') {
+      assert.equal(new Headers(options.headers).has('Authorization'), false)
+      return new Response('ok')
+    }
     const repo = new URL(url).pathname.slice('/repos/'.length)
     if (repo.split('/').length > 2) return Response.json([])
     seen.push({ url, repo, redirect: options.redirect })
@@ -269,6 +279,7 @@ test('Five-minute reads, quarter-hour activity and hourly contributor counts use
   const repo = repoName(project)
   let stars = 2, reads = 0, contributorReads = 0, commitReads = 0, pages = 0
   t.mock.method(globalThis, 'fetch', async (url, opts) => {
+    if (new URL(url).hostname !== 'api.github.com') return new Response('ok')
     const path = new URL(url).pathname.split('/')[4]
     if (!path) {
       reads++
@@ -293,7 +304,7 @@ test('Five-minute reads, quarter-hour activity and hourly contributor counts use
   assert.equal(first.githubStats.estimated, true)
   assert.equal(first.githubStats.week, 1)
   assert.match(display(first.githubStats), /est\./)
-  assert.match(display(first.githubStats), /Updated just now/)
+  assert.match(display(first.githubStats), /Stars checked just now/)
   await check(4 / 60)
   assert.equal(reads, 1)
   stars = 5
@@ -353,10 +364,10 @@ test('A repository too large for contributor counts still publishes commits and 
   assert.deepEqual(data.docs, ['CONTRIBUTING.md'])
 })
 
-test('All 23 projects refresh in each window within the per-run GitHub request budget', async t => {
+test('All 30 projects refresh in each window within the per-run GitHub request budget', async t => {
   const store = localStore(t)
   const template = githubProjects()[0]
-  const projects = Array.from({ length: 23 }, (_, i) => {
+  const projects = Array.from({ length: 30 }, (_, i) => {
     const root = 'https://github.com/example/project-' + i
     return { ...template, id: 'project-' + i, sources: [{ role: 'Repository', url: root }],
       license: { ...template.license, url: root + '/blob/main/LICENSE' } }
@@ -366,7 +377,8 @@ test('All 23 projects refresh in each window within the per-run GitHub request b
   t.mock.method(globalThis, 'fetch', async url => {
     requests++
     const [, , owner, name, kind = 'stars'] = new URL(url).pathname.split('/')
-    const key = name + '/' + kind
+    const key = name + '/' + kind + (new URL(url).pathname.split('/')[5] || '')
+    if (kind === 'readme' || key.endsWith('contentsLICENSE')) return Response.json({ sha: 'a'.repeat(40) })
     calls.set(key, (calls.get(key) ?? 0) + 1)
     if (kind === 'stars') return Response.json({
       full_name: owner + '/' + name, private: false,
@@ -378,10 +390,13 @@ test('All 23 projects refresh in each window within the per-run GitHub request b
     requests = 0
     store.now = now + minute * 60000
     await out.exports.refreshGithubStats(store, projects)
-    assert.ok(requests <= 41)
+    assert.ok(requests <= 47)
     if (minute % 5 !== 4) continue
     for (const { id } of projects) {
       assert.equal(calls.get(id + '/stars'), Math.floor(minute / 5) + 1)
+      // Five repositories per minute. Check each activity window at its own
+      // boundary, since 30 listings need six ticks for the first pass.
+      if (minute % 15 !== 14) continue
       for (const endpoint of ['commits', 'issues', 'contents'])
         assert.equal(calls.get(id + '/' + endpoint), Math.floor(minute / 15) + 1)
       assert.equal(calls.get(id + '/contributors'), 1)
@@ -397,4 +412,105 @@ test('An open pull request that says it covers a request takes it off the list',
   assert.deepEqual(started(pull(null, 'Add a guide, fixes: mugar123/papertok#3')), [3])
   assert.deepEqual(started(pull('Resolves https://github.com/mugar123/papertok/issues/45')), [45])
   assert.deepEqual(started(pull('Fixes other/repo#4 and see #5'), { title: 'Closes #6', body: '' }), [])
+})
+
+test('A changed or stale issue retires only its job and never appears twice', async t => {
+  const store = localStore(t)
+  const { helpRequests, jobs, refreshGithubStats, evidence } = out.exports
+  const project = helpRequests().find(p => p.id === 'chip-studio')
+  const repo = repoName(project)
+  const checked = evidence[repo].checked
+  const issue = n => ({ number: n, title: 'Task ' + n, state: 'open', body: 'private draft',
+    labels: [{ name: 'help wanted' }], assignees: [] })
+  let archived = false
+  t.mock.method(globalThis, 'fetch', async url => {
+    if (new URL(url).hostname !== 'api.github.com') return new Response('OK')
+    const path = url.split(repo)[1]
+    if (!path) return Response.json({ full_name: repo, private: false, archived,
+      created_at: '2026-12-21T17:03:45Z', stargazers_count: 1 })
+    if (path.startsWith('/issues?')) return Response.json([issue(3), issue(4)])
+    const file = evidence[repo].checks.find(c => '/' + c.path === path)
+    return Response.json(file ? { sha: file.revision } : [])
+  })
+  const view = (member = null) => withGithubStats(store, { projects: [structuredClone(project)], live: true, member })
+  store.now = checked + 1000
+  await refreshGithubStats(store, [project])
+  const guest = await view()
+  assert.equal(guest.health, undefined)
+  assert.equal(guest.projects.length, 1)
+  assert.deepEqual(jobs(guest.projects[0]).map(j => j.label), ['Task 4'])
+  assert.equal(jobs(guest.projects[0])[0].origin, 'issue')
+  assert.ok((await view({ staff: true })).health.some(item => item.reason === 'Issue changed'))
+  store.now += 16 * 60000
+  await refreshGithubStats(store, [project])
+  const versions = (await store.db.prepare('SELECT * FROM jam_job_versions').bind().all()).results
+  assert.equal(versions.length, 1)
+  assert.doesNotMatch(versions[0].data, /private draft/)
+  store.now += 3600001
+  assert.deepEqual(jobs((await view()).projects[0]), [])
+  archived = true
+  await refreshGithubStats(store, [project])
+  assert.deepEqual(jobs((await view()).projects[0]), [])
+  assert.ok((await view({ staff: true })).health.some(item => item.reason.includes('archived')))
+})
+
+test('Only reviewed sites receive anonymous checks. Stale reads, outages and changes preserve the project', async t => {
+  const store = localStore(t)
+  const { helpRequests, jobs, refreshSources, evidence, observations } = out.exports
+  const p = helpRequests().find(p => p.id === 'openstand')
+  const repo = repoName(p)
+  const files = evidence[repo].checks
+  const guide = files.find(c => c.kind === 'guide')
+  const calls = []
+  const headers = new Headers({ Authorization: 'test' })
+  let failure = 0
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push(url)
+    const file = files.find(c => c.path && url.endsWith('/' + c.path))
+    assert.equal(options.redirect, 'manual')
+    assert.equal(new Headers(options.headers).has('authorization'), !!file)
+    if (!file) {
+      assert.equal(url, p.url)
+      return new Response(null, { status: failure === 404 ? 404 : 200 })
+    }
+    if (file === guide && failure === 503) return new Response(null, { status: 503 })
+    return Response.json({ sha: file === guide && failure === 1 ? '0'.repeat(40) : file.revision })
+  })
+  const run = async (project = p, blocked = []) => {
+    calls.length = 0
+    await refreshSources(store, new Map([[repo, project]]), headers, blocked)
+    const copy = structuredClone(project)
+    const view = { projects: [copy], health: [], live: true }
+    out.exports.applyChecks(view, copy, repo, await observations(store), store.now, blocked)
+    return { copy, health: view.health }
+  }
+  assert.equal(jobs((await run()).copy).length, 1)
+  assert.equal(calls.length, files.length)
+  const first = store.now
+  store.now += 5 * 3600000
+  await run()
+  assert.equal(calls.length, 0)
+  store.now += 3600000
+  failure = 503
+  const retry = await run()
+  assert.equal(retry.copy.guideChecked, first)
+  assert.equal(jobs(retry.copy).length, 1)
+  assert.ok(retry.health.some(item => item.reason.includes('Retrying')))
+  assert.equal(calls.length, 3)
+  failure = 1
+  store.now += 15 * 60000
+  const changed = await run()
+  assert.equal(calls.length, 1)
+  assert.equal(jobs(changed.copy).length, 0)
+  assert.ok(changed.health.some(item => item.reason.includes('Changed')))
+  failure = 404
+  store.now = first + day
+  const broken = await run()
+  assert.ok(broken.copy.siteDown)
+  assert.equal(jobs(broken.copy).length, 0)
+  store.now += day
+  failure = 0
+  await run({ ...p, url: 'https://other.example.org/test' }, [p.url])
+  assert.ok(calls.every(url => url.startsWith('https://api.github.com/repos/')))
+  assert.equal(jobs((await run()).copy).length, 1)
 })

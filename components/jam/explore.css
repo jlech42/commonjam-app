@@ -531,9 +531,22 @@
   padding: 14px;
 }
 .job-others { border-top: var(--edge); margin-top: 22px; }
-.job-others li + li { margin-top: 8px; }
+.job-others > details { margin-top: 14px; }
 .repo-news a { font-weight: 650; line-height: 1.35 }
 .repo-news p { color:var(--muted); margin-top:6px; font-size:.86rem }
 @media (max-width:43rem) {
   .job-go { width: 100%; justify-content: center; }
 }
+
+.ways-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 650;
+  margin-top: 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.job-others summary { cursor: pointer; font-weight: 650; }
+.job-others .job { box-shadow: none; padding: 14px; margin: 10px 0; }
