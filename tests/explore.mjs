@@ -86,7 +86,9 @@ test('Ideas and requests remain opt-in and frozen projects stay out of participa
 
 test('Discovery gives each project a single row with a maker and one main button', () => {
   const home = page()
-  assert.match(home, /Discover something worth building together/)
+  const heading = home.match(/<h1\b[^>]*>(.*?)<\/h1>/)?.[1]
+  assert.equal(heading?.replace(/<[^>]*>/g, ''), 'Open source. Open invitation.')
+  assert.match(home, /Find a project you like\. We’ll show you how to help, with or without code\./)
   assert.equal((home.match(/data-id="deep-field"/g) || []).length, 1)
   assert.match(home, /class="directory-link" aria-label="View project · Deep Field"/)
   for (const html of [home, page('/', view, Collection), page('/', view, Profile, { handle: 'w00l23' })])

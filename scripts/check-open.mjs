@@ -140,7 +140,8 @@ try {
   const guide = await worker.dispatchFetch(origin + '/beta-guide', { redirect: 'manual' })
   assert.equal(guide.headers.get('location'), origin + '/guide')
   assert.match(home.headers.get('content-security-policy'), /frame-src 'none'/)
-  assert.ok(html.includes('Discover something worth building together.') && html.includes('Help wanted:'))
+  assert.match(html, /<h1[^>]*>Open source\. Open <span[^>]*>invitation\.<\/span><\/h1>/)
+  assert.ok(html.includes('Open source. Open invitation.') && html.includes('Help wanted:'))
   assert.doesNotMatch(html, /<iframe|<video|art\/live\//)
   assert.equal(
     guest.projects.filter((p) => p.sources.some((s) => s.role === 'Contribution guide')).length,
@@ -351,7 +352,7 @@ try {
   assert.ok(refreshed.archive.every(p => !p.githubStats))
   const trending = await (await worker.dispatchFetch(origin + '/?sort=trending')).text()
   // Links to the old sorted lists still open the one list.
-  assert.ok(trending.includes('Discover something worth building together.') && trending.includes('1,234'))
+  assert.ok(trending.includes('Open source. Open invitation.') && trending.includes('1,234'))
   assert.doesNotMatch(trending, /Trending|this week/)
   assert.doesNotMatch(trending, /test-secret|test-access-token/)
   console.log('Five-minute GitHub snapshots and old sort links passed.')

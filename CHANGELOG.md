@@ -6,6 +6,7 @@ This log covers changes people can see or verify. For a correction, follow the [
 
 ### Finding a contribution
 
+- The homepage now welcomes people who want to contribute with or without code.
 - One list replaces Discover and Contribute. Projects come first, in order of stars, with one way to help under each. Each project page shows what a task needs, the steps and one button to finish it. It also says whether the maker asked for the task.
 - Requests leave the list when an open pull request says it covers them. Descriptions of Tokyo Subway Simulator, Evening on the Nile, Benskin and PaperTok, and ManimVox’s license note, are corrected.
 - Sorting, weekly star changes, saves, follows, claims and suggestions to makers are hidden. Saved data is kept.

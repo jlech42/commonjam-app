@@ -12,7 +12,7 @@ import {
   Search,
   X,
 } from 'lucide-react'
-import { contribution, needsNoCode, type Project, projectPath, topics } from '@/lib/jam'
+import { contribution, homeDescription, needsNoCode, type Project, projectPath, topics } from '@/lib/jam'
 import { select, latest, shortDate } from '@/lib/feed'
 import { extras } from '@/lib/features'
 import { jobs } from '@/lib/how-to-help'
@@ -199,7 +199,7 @@ function Introduction({ projects }: { projects: Project[] }) {
       ? ['Trending this week.', 'Ranked by GitHub stars gained over the past 7 days. Shorter periods show their start date. Updated every 5 minutes.']
       : filter.sort === 'Newest'
         ? ['Newest projects.', 'Browse by the date each GitHub repository was created.']
-        : ['Discover something worth building together.', 'Open source projects that could use your help.']
+        : [<>Open source. Open <span className="invitation">invitation.</span></>, homeDescription]
   return (
     <section className="introduction" aria-labelledby="intro-title">
       <div className="intro-copy">
