@@ -79,7 +79,7 @@ export default function Privacy() {
           title: 'Who helps run the site',
           body: (
             <p>
-              Cloudflare hosts the site and its database and measures page visits. Resend delivers sign-in emails. If you choose GitHub,
+              Cloudflare hosts the site and its database and measures page visits. We use Cloudflare Workers AI to draft contribution descriptions from short excerpts of public GitHub pages. Reviewers decide what to publish. Resend delivers sign-in emails. If you choose GitHub,
               we read your email addresses to find your verified primary address. We use that address for
               your CommonJam account and discard the GitHub access token. We don’t sell your data.
             </p>

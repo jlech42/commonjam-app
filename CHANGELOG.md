@@ -4,6 +4,8 @@ This log covers changes people can see or verify. For a correction, follow the [
 
 ## Upcoming
 
+- Automated drafting now requests structured output and stops after 50 attempts per UTC day. Reviewers can still write descriptions manually.
+
 - The directory keeps projects visible when their last invitation disappears. Five editor-created suggestions have been retired.
 - Reviewers can [discover contributions](docs/sourcing.md#discover-and-review-contributions) in GitHub issues, discussions, guides and roadmaps, edit AI-assisted drafts, and withdraw a job when the work changes.
 
