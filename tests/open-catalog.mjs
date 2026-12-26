@@ -5,6 +5,7 @@ import { build } from 'esbuild'
 const bundle = await build({
   stdin: {
     contents: `
+      export { addDecemberEdition } from './lib/server/december-edition'
       export { editorialState } from './lib/editorial'
       export { openCatalog } from './lib/open-catalog'
       export { licenses } from './lib/jam'
@@ -19,7 +20,7 @@ const bundle = await build({
   write: false,
   bundle: true,
 })
-const { editorialState, openCatalog, licenses, githubRoot, normalizeUrl, snapshot, discover, withoutUnasked } =
+const { addDecemberEdition, editorialState, openCatalog, licenses, githubRoot, normalizeUrl, snapshot, discover, withoutUnasked } =
   await import('data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
 
 test('Launch reviews point to the listed repository and revision-specific license evidence', () => {
@@ -85,4 +86,23 @@ test('Projects whose makers never asked for help stay out of discovery until the
   assert.deepEqual(listed(edit(() => ({ invitations: [{ ...request, closed: now }] }))), [])
   // Other listings are never hidden for lacking a guide.
   assert.deepEqual(listed({ ...all, projects: [{ ...all.projects[0], id: 'new-find' }] }), ['new-find'])
+})
+
+test('Private builds preserve Tailfin without seeding or exposing CommonJam, including after rollback', () => {
+  const state = editorialState(false)
+  addDecemberEdition(state)
+  assert.ok(state.projects.some(p => p.id === 'tailfin'))
+  assert.ok(!state.projects.some(p => p.id === 'commonjam'))
+  assert.equal(state.commonJamListed, undefined, 'Keep the one-time addition available for publication')
+  // Simulate a database saved by a preview while the source links were enabled.
+  const prior = structuredClone(state.projects.find(p => p.id === 'tailfin'))
+  prior.id = 'commonjam'
+  prior.sources[0].id = 'commonjam-repo'
+  state.projects.push(prior)
+  state.commonJamListed = true
+  state.collection = ['tailfin', 'commonjam']
+  const view = discover(snapshot(state, null, false, Date.now()), state)
+  assert.ok(![...view.projects, ...view.archive].some(p => p.id === 'commonjam'))
+  assert.deepEqual(view.collection, ['tailfin'])
+  assert.ok(state.projects.some(p => p.id === 'commonjam'), 'Rollback must preserve stored records')
 })

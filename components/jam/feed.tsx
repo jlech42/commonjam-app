@@ -202,7 +202,7 @@ function Introduction({ projects }: { projects: Project[] }) {
   const [title, description] = filter.help
     ? ['Ways to contribute', 'Follow a project’s guide or copy a prompt for your coding agent.']
     : filter.sort === 'Trending'
-      ? ['Trending this week.', 'Ranked by GitHub stars gained over the past 7 days. Shorter periods show their start date. Updated hourly.']
+      ? ['Trending this week.', 'Ranked by GitHub stars gained over the past 7 days. Shorter periods show their start date. Updated every 5 minutes.']
       : filter.sort === 'Newest'
         ? ['Newest projects.', 'Browse by the date each GitHub repository was created.']
         : ['Discover something worth building together.', 'Explore open source projects ranked by total GitHub stars.']

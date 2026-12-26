@@ -19,13 +19,14 @@ const { waysToHelp, agentPrompt, githubProjects, helpRequests, licenses } = awai
 const picks = githubProjects()
 const [city, bay] = picks
 
-test('The five repository picks have revision-specific license links and distinct first tasks', () => {
+test('The repository picks have revision-specific license links and distinct first tasks', () => {
   const tasks = [
     'roof shape',
     'game link',
     'Cambridge street corner',
     'keyboard navigation',
     'Golden Gate Bridge',
+    'sharing a flyby',
   ]
   assert.equal(picks.length, tasks.length)
   for (const [i, p] of picks.entries()) {

@@ -253,7 +253,7 @@ export default function CommonJam({
         }
       }
     }, 0)
-    const update = window.setInterval(check, 5 * 60000)
+    const update = window.setInterval(check, 60000)
     const initialRestore = history.scrollRestoration
     history.scrollRestoration = 'manual'
     window.addEventListener('popstate', onPop)

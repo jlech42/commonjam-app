@@ -9,13 +9,14 @@ import { fileURLToPath } from 'node:url'
 import { convertV4MiniflareOptions, Miniflare } from 'miniflare'
 
 const origin = 'https://commonjam.com'
+const sourcePublic = process.env.COMMONJAM_SOURCE_PUBLIC === '1'
 const root = fileURLToPath(new URL('../dist/server/', import.meta.url))
 const config = JSON.parse(readFileSync(resolve(root, 'wrangler.json'), 'utf8'))
 assert.equal(config.name, 'commonjam')
 assert.equal(config.vars.JAM_LIVE, '1')
 assert.equal(config.vars.JAM_OPEN, '1')
 assert.equal(config.vars.JAM_ANALYTICS, '0')
-assert.deepEqual(config.triggers.crons, ['*/2 * * * *'])
+assert.deepEqual(config.triggers.crons, ['* * * * *'])
 const repositories = new Set()
 const mailbox = new Map()
 let challengeHash, verified = false, primaryEmail = 'SmokeReader@example.test'
@@ -112,7 +113,7 @@ try {
   const guest = (await api()).data
   assert.equal(guest.live, true)
   assert.equal(guest.member, null)
-  assert.equal(guest.projects.length, 23)
+  assert.equal(guest.projects.length, sourcePublic ? 24 : 23)
   assert.equal(guest.archive.length, 48)
   assert.ok(
     guest.projects.every(
@@ -129,6 +130,7 @@ try {
     'school-remembers',
     'earthciv',
     'evening-on-the-nile',
+    'tailfin',
   ]) {
     assert.ok(guest.projects.some((p) => p.id === id && !p.owner && !p.openToIdeas && !p.invitations.length))
   }
@@ -142,16 +144,39 @@ try {
   assert.doesNotMatch(html, /<iframe|<video|art\/live\//)
   assert.equal(
     guest.projects.filter((p) => p.sources.some((s) => s.role === 'Contribution guide')).length,
-    23
+    guest.projects.length
   )
-  assert.equal(guest.projects.filter((p) => p.sources.some((s) => s.noCode)).length, 12)
+  assert.equal(guest.projects.filter((p) => p.sources.some((s) => s.noCode)).length, sourcePublic ? 13 : 12)
   assert.ok(guest.projects.some((p) => p.id === 'lamplit' && p.sources.some((s) => s.url.endsWith('/issues/2'))))
-  assert.ok(html.includes('/project/commonjam#help') && html.includes('Help build CommonJam'))
   const self = await worker.dispatchFetch(origin + '/project/commonjam')
-  assert.equal(self.status, 200)
-  const selfPage = await self.text()
-  assert.ok(selfPage.includes('AGPL-3.0-only') && selfPage.includes('id="help"'))
-  assert.ok(selfPage.includes('CONTRIBUTING.md#try-it-on-a-phone'))
+  assert.equal(self.status, sourcePublic ? 200 : 404)
+  const card = await worker.dispatchFetch(origin + '/art/share/commonjam.jpg')
+  assert.equal(card.status, sourcePublic ? 200 : 404)
+  if (sourcePublic) {
+    assert.ok(html.includes('/project/commonjam#help') && html.includes('Help build CommonJam'))
+    const selfPage = await self.text()
+    assert.ok(selfPage.includes('AGPL-3.0-only') && selfPage.includes('id="help"'))
+    assert.ok(selfPage.includes('CONTRIBUTING.md#try-it-on-a-phone'))
+  } else {
+    assert.ok(![...guest.projects, ...guest.archive].some(p => p.id === 'commonjam'))
+    assert.doesNotMatch(JSON.stringify(guest), /jlech42\/commonjam-app/)
+    assert.doesNotMatch(html, /commonjam-app|Help build CommonJam|project\/commonjam/)
+    const client = resolve(root, '../client')
+    for (const file of readdirSync(client, { recursive: true }).filter(name => name.endsWith('.js'))) {
+      assert.ok(!readFileSync(resolve(client, file), 'utf8').includes('jlech42/commonjam-app'), file)
+    }
+  }
+  for (const path of ['/guide', '/terms']) {
+    const page = await worker.dispatchFetch(origin + path)
+    assert.equal(page.status, 200)
+    const content = await page.text()
+    assert.equal(content.includes('jlech42/commonjam-app'), sourcePublic, path)
+    if (path === '/guide') {
+      assert.ok(content.includes('id="check"') && content.includes('Check a listing'))
+      for (const doc of ['VERIFY.md', 'CONTRIBUTORS.md', 'CHANGELOG.md'])
+        assert.equal(content.includes('/blob/main/' + doc), sourcePublic, doc)
+    }
+  }
   assert.ok(guest.projects.every((p) => p.sources.some((s) => s.role === 'Contribution guide')))
   assert.ok(guest.archive.some((p) => p.id === 'tangshi-gpt' && p.archived))
   assert.deepEqual(guest.collection, [])
@@ -160,7 +185,12 @@ try {
   assert.equal(legacy.status, 200)
   assert.ok((await legacy.text()).includes('noindex'))
   const sitemap = await (await worker.dispatchFetch(origin + '/sitemap.xml')).text()
-  assert.ok(sitemap.includes('/project/papertok') && sitemap.includes('/project/commonjam') && !sitemap.includes('/project/deep-field') && !sitemap.includes('/project/' + archived))
+  assert.ok(sitemap.includes('/project/papertok') && !sitemap.includes('/project/deep-field') && !sitemap.includes('/project/' + archived))
+  assert.equal(sitemap.includes('/project/commonjam'), sourcePublic)
+  assert.ok(sitemap.includes('/project/tailfin'))
+  const tailfin = await (await worker.dispatchFetch(origin + '/project/tailfin')).text()
+  assert.ok(tailfin.includes('/art/share/tailfin.jpg') && tailfin.includes('Share a flyby'))
+  assert.ok(tailfin.includes('https://github.com/felixpy/tailfin/blob/main/CONTRIBUTING.md'))
 
   assert.equal(repositories.size, 0, 'Rendering must not contact repositories')
   assert.equal(guest.github, true)
@@ -301,7 +331,7 @@ try {
   assert.equal(joined.data.member.handle, 'newreader')
   assert.equal(joined.data.member.staff, false)
   // Drive the compiled scheduled handler with a simulated public GitHub API.
-  // The newly approved project must join the same job as the original 23.
+  // The newly approved project must join the same job as the original collection.
   assert.equal(repositories.size, 0)
   const service = await worker.getWorker()
   const scheduled = () => service.scheduled({ cron: config.triggers.crons[0], scheduledTime: new Date() })
@@ -309,8 +339,10 @@ try {
     const tick = await scheduled()
     assert.equal(tick.outcome, 'ok')
   }
-  assert.equal(repositories.size, 24)
-  assert.ok(repositories.has('firstmaker/river') && repositories.has('jlech42/commonjam-app') && !repositories.has('spawnite/arcade'))
+  assert.equal(repositories.size, guest.projects.length + 1)
+  assert.equal(repositories.has('jlech42/commonjam-app'), sourcePublic)
+  assert.ok(repositories.has('felixpy/tailfin'))
+  assert.ok(repositories.has('firstmaker/river') && !repositories.has('spawnite/arcade'))
   const refreshed = (await api()).data
   const lamplit = refreshed.projects.find((p) => p.id === 'lamplit')
   assert.ok(!lamplit.sources.some((s) => s.url.endsWith('/issues/2')))
@@ -320,7 +352,7 @@ try {
   const trending = await (await worker.dispatchFetch(origin + '/?sort=trending')).text()
   assert.ok(trending.includes('Trending this week.') && trending.includes('+1,234'))
   assert.doesNotMatch(trending, /test-secret|test-access-token/)
-  console.log('Hourly GitHub snapshots and trending pages passed.')
+  console.log('Five-minute GitHub snapshots and trending pages passed.')
   console.log('Open collection, archive, sign-in, attribution, review, ideas, metrics and deletion passed.')
 } finally {
   await worker.dispose()

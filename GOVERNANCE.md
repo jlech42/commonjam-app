@@ -8,6 +8,8 @@ Open an [issue](https://github.com/jlech42/commonjam-app/issues) to propose a ch
 
 Anyone can help triage issues, test fixes or review a proposal. After contributing consistently, ask the maintainer about responsibility for a specific area. We look for sound judgment, constructive reviews and care with attribution and personal data. Agree on the scope publicly before any access change. Production access is a separate decision.
 
+See the [review handbook](docs/reviewing.md) for how to recommend a decision and the [verification guide](VERIFY.md) for ways to check it.
+
 ## What appears in the directory
 
 A reviewer checks the public repository, maker credit, open source license and its scope. A project can have a software license while its photos, models or data have other terms. A demo is optional. Check for duplicates and link back to the maker’s instructions. A listing or GitHub handle cannot establish control of a project.
@@ -21,7 +23,7 @@ Reviewers look for a maker’s request, contribution guide or explicit invitatio
 - **Trending** uses positive star growth over seven days. When an hourly comparison is missing, a labeled estimate can count recent stars that are still present, or a shorter period can show its start date. New repositories start at zero. Readings 48 hours old leave Trending.
 - Ties use listing time, then the project ID. Filters narrow the results. **Contribute** shows ways to help. **No code** selects guides explicitly marked as usable without coding.
 
-The [feed logic](lib/feed.ts) and [GitHub activity calculations](lib/server/github-stats.ts) are available for review. The scheduled Worker checks stars hourly and community activity every four hours in small batches. Stars measure attention. They cannot tell you how welcoming a maintainer will be.
+The [feed logic](lib/feed.ts) and [GitHub activity calculations](lib/server/github-stats.ts) are available for review. The scheduled Worker checks stars every five minutes, activity and available issues every fifteen minutes, and contributor counts hourly. Checks run in batches. Failed requests can delay a reading. Stars measure attention. They cannot tell you how welcoming a maintainer will be.
 
 ## Moderation and appeals
 

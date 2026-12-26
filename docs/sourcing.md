@@ -1,6 +1,6 @@
-# Finding projects for the beta
+# Finding and checking projects
 
-Run from the repository root with Node 22.13+ and the locked dependencies installed.
+Run from the repository root with Node 24 and the locked dependencies installed.
 
 ```sh
 mkdir -p work
@@ -15,12 +15,14 @@ For nominations from Reddit, X, other websites or your own research, put one des
 node --experimental-strip-types scripts/source.mjs --input work/leads.tsv --out work/nominations.csv
 ```
 
-Combine `--input` with either network flag to include all sources. Without network flags the workflow is offline. By default the script compares with the real projects in `lib/editorial.ts`. Once publishing begins, use a fresh signed-out public snapshot to include projects added through review.
+Combine `--input` with either network flag to include all sources. Without network flags the workflow is offline. By default the script compares with the real projects in `lib/editorial.ts`. For the current directory, use a fresh signed-out snapshot to include projects added through review. Check archived projects separately before submitting a duplicate.
 
 ```sh
-curl --fail --silent --show-error https://beta.commonjam.com/api/jam -o work/public.json
+curl --fail --silent --show-error https://commonjam.com/api/jam -o work/public.json
 node --experimental-strip-types scripts/source.mjs --hn --github --catalogue work/public.json --out work/next.csv
 ```
+
+For a single listing, follow [the browser walkthrough](../VERIFY.md#check-one-request-without-installing-anything).
 
 ## Reviewing a batch
 

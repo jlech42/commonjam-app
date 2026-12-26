@@ -17,7 +17,7 @@ To verify a first contribution, open `/project/commonjam#help` and check the sou
 
 ## What a fork needs
 
-The included GitHub workflow runs checks only. The hosted-mode configurations reproduce CommonJam’s host checks with placeholder database and mail settings. They do not provision infrastructure. Never deploy the test output.
+Pull requests and forks run checks only. The [release workflow](../.github/workflows/deploy.yml) can publish from the official repository’s main branch after checks pass. See [the release procedure](reviewing.md#releasing-the-site). The hosted-mode configurations reproduce CommonJam’s host checks with placeholder database and mail settings. They do not provision infrastructure. Never deploy the test output.
 
 For an independent service, configure your own Worker name, domain, D1 binding and sender. Update [Vite bindings](../vite.config.ts), [host checks](../worker/preview.ts), [public addresses and source link](../lib/jam.ts), page metadata, sign-in callbacks, support inbox, legal pages and branding. Review the analytics script and remove the original operator’s endpoint. Use your own verified domain and credentials. Do not reuse CommonJam’s OAuth app, data or accounts.
 

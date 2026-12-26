@@ -7,6 +7,8 @@ import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
 const bundled = await build({
+  // Exercise the publication path independently of the private hosted default.
+  define: { __COMMONJAM_SOURCE_PUBLIC__: 'true' },
   bundle: true,
   entryPoints: ['app/api/jam/route.ts'],
   external: ['cloudflare:workers'],
@@ -1081,16 +1083,16 @@ test('The December collection upgrades existing live records once and preserves 
   assert.equal(before.projects.length, 39)
   env.JAM_OPEN = '1'
   const edition = await guest()
-  assert.equal(edition.projects.length, 23)
+  assert.equal(edition.projects.length, 24)
   assert.equal(edition.archive.length, 48)
   const combined = [...edition.projects, ...edition.archive]
-  assert.equal(new Set(combined.map(p => p.id)).size, 71)
+  assert.equal(new Set(combined.map(p => p.id)).size, 72)
   for (const p of before.projects) assert.ok(combined.some(item => item.id === p.id && item.finder === p.finder))
   const restored = edition.projects.find(p => p.id === earth.id)
   assert.equal(restored.listed, earth.listed)
   assert.equal(restored.image, earth.image)
   const picks = edition.projects.filter(p => Number(p.image) >= 90 && p.id !== 'commonjam')
-  assert.equal(picks.length, 16)
+  assert.equal(picks.length, 17)
   assert.ok(picks.every(p => p.license && !p.ai && !p.owner))
   const added = edition.projects.filter(p => p.id !== 'commonjam' && !picks.includes(p) && (p.id === earth.id || !before.projects.some(q => q.id === p.id)))
   assert.equal(added.length, 6)
@@ -1109,14 +1111,14 @@ test('The December collection upgrades existing live records once and preserves 
   const store = value => sql.prepare("UPDATE jam_pages SET value=? WHERE scope='live' AND n=0").run(JSON.stringify(value))
   const earlier = { ...saved, december2026: true, githubPicks: true, projects: [
     ...saved.projects.filter(p => p.id !== earth.id),
-    ...edition.projects.filter(p => Number(p.image) < 100 && (p.id === earth.id || !before.projects.some(q => q.id === p.id))),
+    ...edition.projects.filter(p => Number(p.image) < 95 && (p.id === earth.id || !before.projects.some(q => q.id === p.id))),
   ] }
   delete earlier.commonJamListed
   delete earlier.helpRequests
   store(earlier)
   const upgraded = await guest()
-  assert.equal(upgraded.projects.length, 23)
-  assert.deepEqual(upgraded.projects.filter(p => Number(p.image) >= 100 && p.id !== 'commonjam'), picks.filter(p => Number(p.image) >= 100))
+  assert.equal(upgraded.projects.length, 24)
+  assert.deepEqual(upgraded.projects.filter(p => Number(p.image) >= 95), edition.projects.filter(p => Number(p.image) >= 95))
   store(saved)
 
   // A copy of the old state with prior moderation and an independently listed destination.

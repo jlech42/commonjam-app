@@ -21,12 +21,15 @@ export function repoName(p: Project) {
   return source ? githubRoot(source.url).slice('https://github.com/'.length).toLowerCase() : ''
 }
 
-const initial: Reading[] = [baseline, launch].flatMap(batch => batch.repositories.map(({ repo, createdAt, stars }) => ({
-  repo,
-  created: Date.parse(createdAt),
-  checked: Date.parse(batch.checkedAt),
-  stars,
-})))
+type SnapshotRow = { repo: string; createdAt: string; stars: number; checkedAt?: string }
+const initial: Reading[] = [baseline, launch].flatMap(batch =>
+  batch.repositories.map((row: SnapshotRow) => ({
+    repo: row.repo,
+    created: Date.parse(row.createdAt),
+    checked: Date.parse(row.checkedAt ?? batch.checkedAt),
+    stars: row.stars,
+  }))
+)
 
 export function projectStats(history: Reading[], now: number): Project['githubStats'] {
   const latest = history.filter((r) => r.checked <= now).sort((a, b) => b.checked - a.checked)[0]
@@ -217,26 +220,48 @@ export async function refreshGithubStats(store: Store, projects: Project[]) {
   const headers = githubHeaders(store)
   const sources = new Map(projects.map((p) => [repoName(p), p]))
   const repos = [...sources.keys()].filter(Boolean).sort()
+  const minute = Math.floor(now / 60000)
+  const starWindow = Math.floor(minute / 5) * 300000
+  const activityWindow = Math.floor(minute / 15) * 900000
   const { results } = await db.prepare(
-    'SELECT repo FROM jam_github_hourly WHERE scope=? AND hour=?'
-  ).bind(scope, slot).all<{ repo: string }>()
-  const done = new Set(results.map(r => r.repo))
-  // Rotate failures behind unchecked projects. 30 passes per hour, five repos per pass.
-  const offset = Math.floor((now % HOUR) / 120000) * 5 % (repos.length || 1)
-  const pending = [...repos.slice(offset), ...repos.slice(0, offset)].filter(repo => !done.has(repo)).slice(0, 5)
-  if (!pending.length) return
+    'SELECT repo,created,checked,stars,recent FROM jam_github_hourly WHERE scope=? AND hour=?'
+  ).bind(scope, slot).all<Reading>()
+  const current = new Map(results.map(r => [r.repo, r]))
+  // Stagger the work inside each window and rotate failed repositories behind the others.
+  const offset = (minute % 5) * 8 % (repos.length || 1)
+  const ordered = [...repos.slice(offset), ...repos.slice(0, offset)]
+  const pending = ordered.filter(repo => (current.get(repo)?.checked ?? 0) < starWindow).slice(0, 8)
   const prior = await db.prepare(
     'SELECT repo,created FROM jam_github_hourly WHERE scope=? AND hour=?'
   ).bind(scope, slot - 168).all<{ repo: string; created: number }>()
   const history = new Map(prior.results.map(r => [r.repo, r.created]))
   const activity = await db.prepare(
-    "SELECT repo,created FROM jam_community WHERE scope=? AND json_extract(data,'$.checked')>?"
-  ).bind(scope, now - 4 * HOUR).all<{ repo: string; created: number }>()
-  const fresh = new Map(activity.results.map(r => [r.repo, r.created]))
+    `SELECT repo,created,json_extract(data,'$.checked') AS checked,
+      json_extract(data,'$.contributorsChecked') AS contributorsChecked,
+      json_extract(data,'$.contributors') AS contributors FROM jam_community WHERE scope=?`
+  ).bind(scope).all<{ repo: string; created: number; checked: number; contributorsChecked: number | null; contributors: number | null }>()
+  const previous = new Map(activity.results.map(r => [r.repo, r]))
   const writes: D1PreparedStatement[] = []
-  // Five metadata reads, up to 25 community reads and ten backfill pages.
-  let pages = 10
+  // Eight metadata requests, up to 25 community requests and eight backfill pages.
+  let pages = 8
   const failures: string[] = []
+  async function updateCommunity(repo: string, created: number) {
+    const old = previous.get(repo)
+    const cached = old?.created === created && old.contributorsChecked && hour(old.contributorsChecked) === slot
+      ? { contributorsChecked: old.contributorsChecked, contributors: old.contributors ?? undefined }
+      : undefined
+    const guide = sources.get(repo)?.sources.find(s => s.role === 'Contribution guide')
+    const issue = guide?.url.match(/^https:\/\/github\.com\/([\w-]+\/[\w.-]+)\/issues\/(\d+)$/i)
+    const featured = issue?.[1].toLowerCase() === repo ? Number(issue[2]) : undefined
+    const community = await fetchCommunity(repo, now, headers, featured, cached).catch(() => undefined)
+    if (community) {
+      writes.push(db.prepare(
+        `INSERT INTO jam_community(scope,repo,created,data) VALUES(?,?,?,?)
+          ON CONFLICT(scope,repo) DO UPDATE SET created=excluded.created,data=excluded.data
+          WHERE json_extract(excluded.data,'$.checked')>json_extract(jam_community.data,'$.checked')`
+      ).bind(scope, repo, created, JSON.stringify(community)))
+    } else failures.push(repo + ':community')
+  }
   for (const repo of pending) {
     const row = await readRepository(repo, store, headers).catch(() => undefined)
     if (!row) {
@@ -244,25 +269,19 @@ export async function refreshGithubStats(store: Store, projects: Project[]) {
       continue
     }
     const needed = Math.ceil(row.stars / 100)
-    let recent: number | null = null
-    if (history.get(repo) !== row.created && row.created <= now - 7 * DAY && needed <= pages) {
+    const last = current.get(repo)
+    const sameRepo = last && last.created === row.created
+    let recent = sameRepo && last.stars === row.stars ? last.recent ?? null : null
+    if (!sameRepo && history.get(repo) !== row.created && row.created <= now - 7 * DAY && needed <= pages) {
       pages -= needed
       recent = await recentStars(row, headers).catch(() => null)
       if (recent === null) console.warn({ event: 'github-backfill-unavailable', repo })
     }
-    if (fresh.get(repo) !== row.created) {
-      const guide = sources.get(repo)?.sources.find(s => s.role === 'Contribution guide')
-      const issue = guide?.url.match(/^https:\/\/github\.com\/([\w-]+\/[\w.-]+)\/issues\/(\d+)$/i)
-      const featured = issue?.[1].toLowerCase() === repo ? Number(issue[2]) : undefined
-      const community = await fetchCommunity(repo, now, headers, featured).catch(() => undefined)
-      if (community) {
-        writes.push(db.prepare(
-          'INSERT OR REPLACE INTO jam_community(scope,repo,created,data) VALUES(?,?,?,?)'
-        ).bind(scope, repo, row.created, JSON.stringify(community)))
-      } else failures.push(repo + ':community')
-    }
+    current.set(repo, row)
     writes.push(
-      db.prepare('INSERT OR REPLACE INTO jam_github_hourly(scope,hour,repo,created,stars,checked,recent) VALUES(?,?,?,?,?,?,?)')
+      db.prepare(`INSERT INTO jam_github_hourly(scope,hour,repo,created,stars,checked,recent) VALUES(?,?,?,?,?,?,?)
+        ON CONFLICT(scope,hour,repo) DO UPDATE SET created=excluded.created,stars=excluded.stars,
+        checked=excluded.checked,recent=excluded.recent WHERE excluded.checked>jam_github_hourly.checked`)
         .bind(scope, slot, repo, row.created, row.stars, now, recent),
       db.prepare(`INSERT INTO jam_github_stars(scope,day,repo,created,stars,checked) VALUES(?,?,?,?,?,?)
         ON CONFLICT(scope,day,repo) DO UPDATE SET created=excluded.created, stars=excluded.stars,
@@ -270,8 +289,21 @@ export async function refreshGithubStats(store: Store, projects: Project[]) {
         .bind(scope, day(now), repo, row.created, row.stars, now)
     )
   }
-  writes.push(db.prepare('DELETE FROM jam_github_stars WHERE scope=? AND day<?').bind(scope, day(now) - 16))
-  writes.push(db.prepare('DELETE FROM jam_github_hourly WHERE scope=? AND hour<?').bind(scope, slot - 384))
-  await db.batch(writes)
-  if (failures.length) console.error({ event: 'github-refresh', failures, attempted: pending.length })
+  if (writes.length) {
+    if (minute % 60 === 0) {
+      writes.push(db.prepare('DELETE FROM jam_github_stars WHERE scope=? AND day<?').bind(scope, day(now) - 16))
+      writes.push(db.prepare('DELETE FROM jam_github_hourly WHERE scope=? AND hour<?').bind(scope, slot - 384))
+    }
+    // Publish stars before any slow contributor or issue lookups.
+    await db.batch(writes)
+    writes.length = 0
+  }
+  const due = ordered.filter(repo => {
+    const row = current.get(repo)
+    const old = previous.get(repo)
+    return row && (old?.created !== row.created || old.checked < activityWindow || !old.contributorsChecked)
+  }).slice(0, 5)
+  for (const repo of due) await updateCommunity(repo, current.get(repo)!.created)
+  if (writes.length) await db.batch(writes)
+  if (failures.length) console.error({ event: 'github-refresh', failures, attempted: pending.length + due.length })
 }

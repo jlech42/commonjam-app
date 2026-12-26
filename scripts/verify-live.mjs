@@ -25,12 +25,25 @@ async function verify() {
   assert.ok(scripts.size, 'Missing website scripts')
   for (const script of scripts) assert.equal((await get(origin + script)).status, 200, script)
   assert.doesNotMatch(html, /<meta name="robots" content="noindex/)
-  for (const page of ['/guide', '/terms', '/privacy']) assert.equal((await get(origin + page)).status, 200, page)
+  for (const page of ['/guide', '/terms', '/privacy']) {
+    const response = await get(origin + page)
+    assert.equal(response.status, 200, page)
+    const body = await response.text()
+    if (page === '/guide') assert.ok(body.includes('id="check"'), 'Missing listing review guide')
+    if (page !== '/privacy') assert.equal(body.includes('jlech42/commonjam-app'), process.env.COMMONJAM_SOURCE_PUBLIC === '1', page)
+  }
   assert.equal((await get(origin + '/project/no-such-project')).status, 404)
   assert.match(await (await get(origin + '/sitemap.xml')).text(), /commonjam\.com\/project\//)
   const data = await (await get(origin + '/api/jam')).json()
   assert.ok(data.live && !data.trial && !data.demo && !data.beta && !data.local)
   assert.equal(data.member, null)
+  if (process.env.COMMONJAM_SOURCE_PUBLIC !== '1') {
+    assert.doesNotMatch(html, /jlech42\/commonjam-app|Help build CommonJam|project\/commonjam/)
+    assert.doesNotMatch(JSON.stringify(data), /jlech42\/commonjam-app/)
+    assert.ok(![...data.projects, ...data.archive].some(p => p.id === 'commonjam'))
+    assert.equal((await get(origin + '/project/commonjam')).status, 404)
+    assert.equal((await get(origin + '/art/share/commonjam.jpg')).status, 404)
+  }
   for (const sort of ['popular', 'trending', 'newest']) {
     const feed = await get(origin + '/?sort=' + sort)
     assert.equal(feed.status, 200)

@@ -85,4 +85,25 @@
     <path fill="#fa6136" d="M79 37h10v5H79z"/>
     <path fill="#ea6b43" d="M0 84l100-16v6L0 90z"/>
   </svg>
+  <!-- Tailfin -->
+  <svg x="200" y="100" width="100" height="100">
+    <path fill="#55ccef" d="M0 0h100v100H0z"/>
+    <circle cx="76" cy="29" r="17" fill="#ffe063"/>
+    <path fill="#fff8de" d="M0 21h9a7 7 0 0113-1h9l6 4H0zm75 18h12a8 8 0 0113-5v8H70z"/>
+    <path fill="#6486d8" d="M0 68l21-17 19 13 12-11 7 5 23-14 18 13v43H0z"/>
+    <path fill="#353578" d="M0 48l9-7 15 20 8-6 23 25 26-21 6 4 13-15v52H0z"/>
+    <path fill="#fff9e6" d="M0 48l9-7 15 20-10-6-4 3-3-8-7 7zm21 16 11-9 14 15-13-8-3 5-2-5zm43 9 17-14 6 4 13-15v17l-5-3-9 9-5-6z"/>
+    <path fill="#12999e" d="M0 60l27 16 14-4 19 11 40-14v31H0z"/>
+    <path fill="#123e60" d="M0 71l52 20 48-16v25H0z"/>
+    <path d="M-2 61Q16 57 38 49M-2 67Q20 61 39 51" stroke="#fffae4" stroke-width="1.6" fill="none"/>
+    <g transform="rotate(-20 50 46)">
+      <path fill="#bd2b37" d="M49 44L31 21h8l24 22zM25 46l-5-13h6l12 13z"/>
+      <path fill="#ff572f" d="M21 44l34-4q4-5 12-3l9 4q8 1 8 6-1 5-18 6-27 0-45-9"/>
+      <path fill="#192952" d="M55 42q4-6 12-4l7 4zm-29 5q43 4 58-1v2q-6 6-27 5z"/>
+      <path d="M26 44q26 3 55 0" stroke="#fff6d9" stroke-width="1.5" fill="none"/>
+      <path fill="#ff562b" d="M48 47h17L37 71h-9zM29 44h7l-13 9h-6z"/>
+      <path fill="#fff4d6" d="M33 65h11l-4 3H30zm3-38h9l-3-3h-9z"/>
+      <path fill="#bd2b37" d="M37 71l28-24v3L39 71z"/>
+    </g>
+  </svg>
 </svg>

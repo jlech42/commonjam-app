@@ -113,9 +113,21 @@ test('Only approved GitHub sources matching a license receive their public basel
   assert.equal(view.projects[1].githubStats, undefined)
 })
 
+test('Tailfin has its own initial GitHub reading and contribution docs', async () => {
+  const project = githubProjects().find(p => p.id === 'tailfin')
+  const store = { env: { JAM_OPEN: '1' }, now: Date.UTC(2026, 11, 26, 19) }
+  const earlier = await withGithubStats({ ...store, now: Date.UTC(2026, 11, 26, 18) }, { projects: [{ ...project }] })
+  assert.equal(earlier.projects[0].githubStats, undefined)
+  const { projects: [p] } = await withGithubStats(store, { projects: [project] })
+  assert.equal(repoName(p), 'felixpy/tailfin')
+  assert.equal(p.githubStats.stars, 659)
+  assert.equal(p.githubStats.week, undefined)
+  assert.ok(p.community.docs.includes('CONTRIBUTING.md'))
+})
+
 test('The refresh retries failures without counting stale, redirected, private or invalid responses', async (t) => {
   const { refreshGithubStats } = out.exports
-  const projects = githubProjects()
+  const projects = githubProjects().slice(0, 5)
   const repos = projects.map(repoName)
   const seen = []
   const written = new Map()
@@ -130,7 +142,7 @@ test('The refresh retries failures without counting stale, redirected, private o
             return {
               query,
               params,
-              all: () => ({ results: [...written.keys()].map((repo) => ({ repo })) }),
+              all: () => ({ results: [...written.keys()].map((repo) => ({ repo, checked: now, created })) }),
             }
           },
         }
@@ -229,7 +241,7 @@ test('Respect blocked links, unavailable featured issues and stale issue lists',
   assert.deepEqual(project.community.issues, [])
 })
 
-test('Hourly reads, four-hour community checks, partial history and measured weeks use distinct clocks', async t => {
+function localStore(t) {
   const sql = new DatabaseSync(':memory:')
   t.after(() => sql.close())
   for (const statement of out.exports.schema) sql.exec(statement)
@@ -246,10 +258,15 @@ test('Hourly reads, four-hour community checks, partial history and measured wee
       batch: writes => writes.map(w => w.run()),
     },
   }
+  return store
+}
+
+test('Five-minute reads, quarter-hour activity and hourly contributor counts use distinct clocks', async t => {
+  const store = localStore(t)
   const hour = day / 24
   const project = githubProjects()[0]
   const repo = repoName(project)
-  let stars = 2, reads = 0, communityReads = 0, pages = 0
+  let stars = 2, reads = 0, contributorReads = 0, commitReads = 0, pages = 0
   t.mock.method(globalThis, 'fetch', async (url, opts) => {
     const path = new URL(url).pathname.split('/')[4]
     if (!path) {
@@ -261,10 +278,8 @@ test('Hourly reads, four-hour community checks, partial history and measured wee
       assert.equal(opts.headers.get('Accept'), 'application/vnd.github.star+json')
       return Response.json([now - day, now - 9 * day].map(at => ({ starred_at: new Date(at).toISOString() })))
     }
-    if (path === 'contributors') {
-      communityReads++
-      if (communityReads === 2) return new Response(null, { status: 503 })
-    }
+    if (path === 'contributors') contributorReads++
+    if (path === 'commits' && ++commitReads === 3) return new Response(null, { status: 503 })
     return Response.json([])
   })
   async function check(hours) {
@@ -278,25 +293,97 @@ test('Hourly reads, four-hour community checks, partial history and measured wee
   assert.equal(first.githubStats.week, 1)
   assert.match(display(first.githubStats), /est\./)
   assert.match(display(first.githubStats), /Updated just now/)
-  await check(0.5)
+  await check(4 / 60)
   assert.equal(reads, 1)
   stars = 5
-  const next = await check(1)
+  const next = await check(5 / 60)
   assert.equal(reads, 2)
-  assert.equal(communityReads, 1)
   assert.equal(next.githubStats.stars, 5)
   assert.equal(next.githubStats.estimated, undefined)
-  assert.equal(next.githubStats.since, now)
-  assert.equal(next.githubStats.week, 3)
-  assert.match(display(next.githubStats), /since Feb 17/)
-  assert.equal((await check(4)).community.checked, now)
-  assert.equal(communityReads, 2)
-  assert.equal((await check(5)).community.checked, now + 5 * hour)
+  assert.equal(next.community.checked, now)
+  assert.equal(pages, 1)
+  const quarter = await check(0.25)
+  assert.equal(quarter.community.checked, now + hour / 4)
+  assert.equal(quarter.community.contributorsChecked, now)
+  assert.equal(contributorReads, 1)
+  assert.equal(commitReads, 2)
+  assert.equal((await check(0.5)).community.checked, quarter.community.checked)
+  const recovered = await check(31 / 60)
+  assert.equal(recovered.community.checked, now + 31 * 60000)
+  assert.equal(reads, 4, 'community retry should not re-fetch stars')
+  assert.equal(contributorReads, 1)
+  assert.equal(pages, 1, 'backfill must not run every five minutes')
+  stars = 8
+  const hourly = await check(1.5)
+  assert.equal(hourly.community.contributorsChecked, now + 1.5 * hour)
+  assert.equal(contributorReads, 2)
+  assert.equal(hourly.githubStats.since, now + hour / 2)
+  assert.equal(hourly.githubStats.week, 3)
+  assert.match(display(hourly.githubStats), /since Feb 17/)
   stars = 12
   const week = await check(168)
-  assert.equal(week.githubStats.week, 10)
+  assert.equal(week.githubStats.week, 7)
   assert.equal(week.githubStats.since, undefined)
   assert.equal(week.githubStats.estimated, undefined)
-  assert.equal(pages, 4)
-  assert.equal((await check(169)).githubStats.week, 7)
+  assert.equal(pages, 2)
+  assert.equal((await check(169)).githubStats.week, 4)
+})
+
+test('A repository too large for contributor counts still publishes commits and guides', async t => {
+  let timeout = false
+  t.mock.method(globalThis, 'fetch', async url => {
+    if (timeout && url.includes('/contributors?')) throw new DOMException('Too slow', 'TimeoutError')
+    if (url.includes('/contributors?')) return Response.json({
+      message: 'The history or contributor list is too large to list contributors for this repository via the API.',
+    }, { status: 403 })
+    if (url.endsWith('/contents')) return Response.json([{ name: 'CONTRIBUTING.md' }])
+    if (url.includes('/commits?')) return Response.json([{
+      sha: 'b'.repeat(40), author: { type: 'User' },
+      commit: { author: { date: new Date(now).toISOString() }, message: 'Improve search' },
+    }])
+    return Response.json([])
+  })
+  const data = await out.exports.fetchCommunity('public/large', now, new Headers())
+  assert.equal(data.contributors, undefined)
+  assert.equal(data.commit.title, 'Improve search')
+  timeout = true
+  const slow = await out.exports.fetchCommunity('public/large', now, new Headers())
+  assert.deepEqual(slow, data)
+  assert.deepEqual(data.docs, ['CONTRIBUTING.md'])
+})
+
+test('All 23 projects refresh in each window within the per-run GitHub request budget', async t => {
+  const store = localStore(t)
+  const template = githubProjects()[0]
+  const projects = Array.from({ length: 23 }, (_, i) => {
+    const root = 'https://github.com/example/project-' + i
+    return { ...template, id: 'project-' + i, sources: [{ role: 'Repository', url: root }],
+      license: { ...template.license, url: root + '/blob/main/LICENSE' } }
+  })
+  const calls = new Map()
+  let requests = 0
+  t.mock.method(globalThis, 'fetch', async url => {
+    requests++
+    const [, , owner, name, kind = 'stars'] = new URL(url).pathname.split('/')
+    const key = name + '/' + kind
+    calls.set(key, (calls.get(key) ?? 0) + 1)
+    if (kind === 'stars') return Response.json({
+      full_name: owner + '/' + name, private: false,
+      created_at: new Date(now - day).toISOString(), stargazers_count: 1,
+    })
+    return Response.json([])
+  })
+  for (let minute = 0; minute < 60; minute++) {
+    requests = 0
+    store.now = now + minute * 60000
+    await out.exports.refreshGithubStats(store, projects)
+    assert.ok(requests <= 41)
+    if (minute % 5 !== 4) continue
+    for (const { id } of projects) {
+      assert.equal(calls.get(id + '/stars'), Math.floor(minute / 5) + 1)
+      for (const endpoint of ['commits', 'issues', 'contents'])
+        assert.equal(calls.get(id + '/' + endpoint), Math.floor(minute / 15) + 1)
+      assert.equal(calls.get(id + '/contributors'), 1)
+    }
+  }
 })

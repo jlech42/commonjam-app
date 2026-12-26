@@ -23,6 +23,12 @@ export default defineConfig(async ({ command }) => {
   const { cloudflare } = await import('@cloudflare/vite-plugin')
 
   return {
+    // Local examples include our listing. Hosted builds require an explicit opt-in.
+    define: {
+      __COMMONJAM_SOURCE_PUBLIC__: JSON.stringify(
+        (!hostedLive && !hostedBeta && !hostedTrial) || process.env.COMMONJAM_SOURCE_PUBLIC === '1',
+      ),
+    },
     server: {
       ...(isCodexSeatbeltSandbox ? { watch: { useFsEvents: false, usePolling: true } } : {}),
     },
@@ -66,7 +72,7 @@ export default defineConfig(async ({ command }) => {
                   { pattern: 'commonjam.com', custom_domain: true },
                   { pattern: 'www.commonjam.com', custom_domain: true },
                 ],
-                triggers: { crons: ['*/2 * * * *'] },
+                triggers: { crons: ['* * * * *'] },
                 d1_databases: [{ binding: 'DB', database_name: 'commonjam-live', database_id: localDatabase }],
                 assets: { binding: 'ASSETS', run_worker_first: true },
                 observability: { enabled: true, logs: { enabled: true, invocation_logs: false } },

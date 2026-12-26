@@ -37,6 +37,20 @@
     ],
     "issues": []
   },
+  "felixpy/tailfin": {
+    "checked": 1798307940703,
+    "contributors": 8,
+    "commit": {
+      "sha": "905a6323d50ffa571c5c6c0ee0d68885c08521a6",
+      "at": 1798267534000,
+      "title": "feat(liveries): show GitHub and X handles on branded A350 liveries (#36)"
+    },
+    "docs": [
+      "AGENTS.md",
+      "CONTRIBUTING.md"
+    ],
+    "issues": []
+  },
   "gacaca6/right-by-mistake": {
     "checked": 1798304643030,
     "contributors": 1,

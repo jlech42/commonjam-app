@@ -20,7 +20,7 @@ const { outputFiles } = await build({
     resolveDir: projectRoot,
   },
   bundle: true,
-  define: { 'process.env.NODE_ENV': '"production"' },
+  define: { __COMMONJAM_SOURCE_PUBLIC__: 'true', 'process.env.NODE_ENV': '"production"' },
   format: 'iife',
   globalName: 'cards',
   jsx: 'automatic',

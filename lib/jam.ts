@@ -1,4 +1,11 @@
-export const sourceRepository = 'https://github.com/jlech42/commonjam-app'
+// Set at build time for both server and browser. An unset flag keeps the
+// repository out of hosted pages and the directory until publication.
+declare const __COMMONJAM_SOURCE_PUBLIC__: boolean
+export const sourceRepository =
+  typeof __COMMONJAM_SOURCE_PUBLIC__ !== 'undefined' && __COMMONJAM_SOURCE_PUBLIC__
+    ? 'https://github.com/jlech42/commonjam-app'
+    : ''
+
 export const contactEmail = 'hello@commonjam.com'
 
 // Public address of each hosted site. Local previews use their own host.
@@ -109,6 +116,7 @@ export interface Project {
   community?: {
     checked: number
     contributors?: number
+    contributorsChecked?: number
     docs?: string[]
     issues?: { number: number; title: string }[]
     commit?: { sha: string; title: string; at: number }

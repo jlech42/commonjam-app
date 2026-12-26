@@ -27,6 +27,7 @@ import { Link, profile, useJam } from './context'
 
 function HelpBuild({ menu = false }: { menu?: boolean }) {
   const { snapshot: { projects } } = useJam()
+  if (!sourceRepository) return null
   const listing = projects.find(p => p.id === 'commonjam' && !p.frozen && !p.unavailable &&
     p.sources.some(s => s.role === 'Repository' && s.url === sourceRepository))
   if (!listing) return null
@@ -255,7 +256,7 @@ export function Footer() {
         <nav aria-label="More about CommonJam">
           <button onClick={() => panel({ kind: 'about' })}>About</button>
           <HelpBuild />
-          <a href={sourceRepository}>Source code <ArrowUpRight aria-hidden size={15} /></a>
+          {sourceRepository && <a href={sourceRepository}>Source code <ArrowUpRight aria-hidden size={15} /></a>}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- The guide lives outside the feed router. */}
           {beta && <a href="/beta-guide">Beta guide &amp; privacy</a>}
           {live && ['Guide', 'Terms', 'Privacy'].map((name) => (
