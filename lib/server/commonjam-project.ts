@@ -23,7 +23,7 @@ export function commonJamProject(): Project {
         role: 'Contribution guide',
         url: sourceRepository + '/blob/main/CONTRIBUTING.md#try-it-on-a-phone',
         label: 'Find a task on your phone',
-        detail: 'Choose Contribute, then No code. Open a project’s instructions and go back. Tell us where you got stuck or whether you kept your place.',
+        detail: 'Choose No code, then Contribute on a project. Read its instructions and go back. Tell us where you got stuck or whether you kept your place.',
         noCode: true,
         added: listed,
       },

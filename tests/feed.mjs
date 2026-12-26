@@ -11,6 +11,7 @@ const bundle = await build({
   format: 'esm',
   write: false,
   bundle: true,
+  alias: { '@/lib/features': './tests/extras-on.ts' },
 })
 const { seed, select, parseFilter, filterPath, week, DAY } = await import(
   'data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64')
@@ -22,8 +23,8 @@ const defaults = () => parseFilter(new URLSearchParams())
 const ids = (filter, items = projects, member, at = now) =>
   select({ projects: items, member }, { ...defaults(), ...filter }, at).map((p) => p.id)
 
-test('Discover defaults to Popular and keeps the home URL clean', () => {
-  assert.equal(defaults().sort, 'Popular')
+test('Discover is the default, leads with the most starred and keeps the home URL clean', () => {
+  assert.equal(defaults().sort, 'Discover')
   assert.equal(filterPath(defaults()), '/')
   const fresh = { ...projects[0], listed: now, votes: 0 }
   const popular = { ...projects[1], listed: now - DAY, githubStats: { created: now, stars: 400, week: 400 } }
@@ -107,6 +108,5 @@ test('search recognizes makers, tools and original URLs, and filters survive cop
   const copied = (filter) => parseFilter(new URL(filterPath(filter), 'https://example.org').searchParams)
   assert.deepEqual(copied(f), f)
   assert.deepEqual(copied({ ...f, noCode: true }), { ...f, noCode: true })
-  assert.equal(copied({ ...f, help: false, noCode: true }).noCode, false)
-  assert.equal(parseFilter(new URLSearchParams('nocode=1')).noCode, false)
+  assert.equal(copied({ ...f, help: false, noCode: true }).noCode, true)
 })

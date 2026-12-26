@@ -32,3 +32,9 @@ For a single listing, follow [the browser walkthrough](../VERIFY.md#check-one-re
 4. Submit selected work through the normal CommonJam workflow. For **Check existing listing**, compare with the linked project and propose a new source if useful. Leave unresolved leads in the CSV with a note.
 
 Use a fresh output filename each run. The script refuses to overwrite review notes. If a provider fails or returns incomplete results, it reports the problem to stderr and exits with code 2. Other available results are still exported. A complete network failure with no manual leads produces no file. Exit code 1 indicates input or local errors. Run `node --experimental-strip-types --test tests/sourcing.mjs` for offline checks.
+
+## Writing the steps for a task
+
+Give every listed task an entry in [lib/how-to-help.ts](../lib/how-to-help.ts), keyed by its request or guide link. Say what someone needs, three steps and one way to finish: a prompt for a coding agent, a starter reply or the page where the work happens. Take the steps from the maker’s own text.
+
+Set `origin` to `request` when the maker posted it, `guide` when the project’s guide or form describes it and `idea` when CommonJam made it up. A task without an entry gets general steps.

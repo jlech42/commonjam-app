@@ -1,6 +1,7 @@
 import { Star, TrendingUp } from 'lucide-react'
 import type { Project } from '@/lib/jam'
 import { age, DAY, shortDate } from '@/lib/feed'
+import { extras } from '@/lib/features'
 import { useJam } from './context'
 
 const month = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
@@ -20,16 +21,18 @@ export function GithubStats({ p, detail = false }: { p: Project; detail?: boolea
   const title = count + ' GitHub ' + (stars === 1 ? 'star' : 'stars') + ' as of ' + shortDate(checked, true)
   return (
     <div className="github-stats">
-      <time dateTime={new Date(created).toISOString()} title={'GitHub repository created ' + start}>
-        {nested ? 'Repo started' : 'Started'}{' '}
-        {detail || now - created < 31 * DAY ? start : month.format(created)}
-      </time>
+      {extras && (
+        <time dateTime={new Date(created).toISOString()} title={'GitHub repository created ' + start}>
+          {nested ? 'Repo started' : 'Started'}{' '}
+          {detail || now - created < 31 * DAY ? start : month.format(created)}
+        </time>
+      )}
       <span title={title}>
         <Star size={14} fill="var(--butter)" aria-hidden="true" />
         {count}
         <span className="sr"> GitHub {stars === 1 ? 'star' : 'stars'}</span>
       </span>
-      {!!p.community?.contributors && (
+      {extras && !!p.community?.contributors && (
         <span title="Contributors listed by GitHub">
           {number.format(p.community.contributors)}
           {p.community.contributors === 100 ? '+' : ''}{' '}
@@ -38,10 +41,10 @@ export function GithubStats({ p, detail = false }: { p: Project; detail?: boolea
       )}
       {now - checked >= 2 * DAY ? (
         <span>as of {shortDate(checked, true)}</span>
-      ) : (
+      ) : extras && (
         <span title={'GitHub stars checked ' + new Date(checked).toUTCString()}>{updated}</span>
       )}
-      {week !== undefined && (week !== 0 || detail) && (
+      {extras && week !== undefined && (week !== 0 || detail) && (
         <span
           className={week > 0 ? 'gain' : undefined}
           title={

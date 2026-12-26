@@ -1,5 +1,7 @@
 import { contribution, activeInvite, needsNoCode, type Project, type Snapshot } from './jam'
 import { projectMatcher } from './explore'
+import { extras } from '@/lib/features'
+import { rank } from './how-to-help'
 export const sorts = ['Discover', 'Trending', 'Newest', 'Popular', 'New', 'Top', 'Following', 'Saved'] as const
 export type Sort = (typeof sorts)[number]
 export type Filter = {
@@ -7,7 +9,6 @@ export type Filter = {
   topic: string
   open: boolean
   help: boolean
-  // Narrows the Contribute view, so it means nothing without help.
   noCode: boolean
   window: string
   q: string
@@ -52,13 +53,14 @@ export function latest(p: Project, now: number) {
   return { at: p.listed, body: 'Added to CommonJam', by: p.finder }
 }
 export function parseFilter(q: URLSearchParams): Filter {
-  const sort = sorts.find((s) => s.toLowerCase() === q.get('sort')) ?? 'Discover'
+  // Old links to a sorted or saved list open the one list.
+  const sort = (extras && sorts.find((s) => s.toLowerCase() === q.get('sort'))) || 'Discover'
   return {
-    sort: sort === 'Discover' && !q.has('help') ? 'Popular' : sort,
+    sort,
     topic: q.get('topic') || '',
     open: q.has('open'),
-    help: q.has('help'),
-    noCode: q.has('help') && q.has('nocode'),
+    help: extras && q.has('help'),
+    noCode: q.has('nocode'),
     window: q.get('period') || 'week',
     q: q.get('q') || '',
     count: Math.max(20, Number(q.get('n')) || 20),
@@ -66,11 +68,11 @@ export function parseFilter(q: URLSearchParams): Filter {
 }
 export function filterPath(f: Filter) {
   const q = new URLSearchParams()
-  if (f.sort !== 'Discover' && (f.sort !== 'Popular' || f.help)) q.set('sort', f.sort.toLowerCase())
+  if (f.sort !== 'Discover') q.set('sort', f.sort.toLowerCase())
   if (f.topic) q.set('topic', f.topic)
   if (f.open) q.set('open', '1')
   if (f.help) q.set('help', '1')
-  if (f.help && f.noCode) q.set('nocode', '1')
+  if (f.noCode) q.set('nocode', '1')
   if (f.q) q.set('q', f.q)
   if (f.sort === 'Top' && f.window !== 'week') q.set('period', f.window)
   if (f.count > 20) q.set('n', String(f.count))
@@ -92,7 +94,7 @@ export function select(snapshot: Snapshot, f: Filter, now: number) {
     if (f.topic && p.topic !== f.topic) return false
     if (f.open && !p.license) return false
     if (f.help && (p.archived || p.unavailable || p.frozen || !(contribution(p, now) || p.openToIdeas))) return false
-    if (f.help && f.noCode && !needsNoCode(p, now)) return false
+    if (f.noCode && !needsNoCode(p, now)) return false
     return matches(p)
   })
   const rating = (p: Project) => {
@@ -109,8 +111,11 @@ export function select(snapshot: Snapshot, f: Filter, now: number) {
         return latest(p, now).at
       case 'Saved':
         return member!.saved.indexOf(p.id)
-      default:
+      case 'New':
         return p.listed
+      default:
+        // Lead with what makers asked for, then the most starred.
+        return rank(p, now) * 1e9 + (p.githubStats?.stars ?? 0)
     }
   }
   return result.sort((a, b) => {

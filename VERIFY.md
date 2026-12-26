@@ -4,16 +4,16 @@ Why did a project appear first? Did its maker ask for help? You can check a list
 
 ## Check one request without installing anything
 
-1. Open [Contribute](https://commonjam.com/?help=1) while signed out. Pick a task and copy the public CommonJam project link.
-2. Follow the task to its original issue or contribution guide. Compare the repository owner, requested work and expected result. For an issue, check whether someone has already taken it. A general invitation to contribute can support several possible tasks. Check whether CommonJam makes clear who proposed this particular one.
+1. Open [CommonJam](https://commonjam.com) while signed out. Pick a task and copy the public CommonJam project link.
+2. Follow the task to its original issue or contribution guide. Compare the repository owner, requested work and expected result. For an issue, check whether someone has already taken it. A general invitation to contribute can support several possible tasks. Each project page says whether the maker asked, the guide describes it or CommonJam suggested it. Check that this is right.
 3. If you chose **No code**, identify a result you could send back without writing code. For example, a keyboard test could record where focus landed after closing a dialog.
 4. Follow the license link. Check which files it covers and whether the task involves separately credited artwork or data.
 
-If something is out of date, choose **Suggest a correction** on the project page. For a removal request, choose **Report a problem**. Include the public project link, the maker’s instructions, the date you checked and the exact wording you would change. A task can close after our last check.
+If something is out of date, or you want a listing removed, choose **Report a problem** on the project page. Include the public project link, the maker’s instructions, the date you checked and the exact wording you would change. A task can close after our last check.
 
 ## Predict the order, then run the test
 
-These three sample projects come from `tests/feed.mjs`. Which would you expect to see first in each view?
+These three sample projects come from `tests/feed.mjs`. Popular, Trending and Newest are hidden on the site for now, but the code and test remain. Which would you expect to see first in each view?
 
 | Project | Total stars | Change over seven days | Repository age |
 | --- | ---: | ---: | --- |
@@ -40,7 +40,7 @@ node --experimental-strip-types --test tests/open-catalog.mjs tests/github-stats
 | Question | Where to look | What to check |
 | --- | --- | --- |
 | Can we trace a listing to its source? | `tests/open-catalog.mjs` | The recorded repository matches the license link, which points to a specific revision. A person still needs to read its terms. |
-| What happens when an issue is claimed or a reading is stale? | `tests/github-stats.mjs` | Claimed issues drop out of automatic suggestions. Old readings cannot create a spurious gain. |
+| What happens when an issue is claimed or a reading is stale? | `tests/github-stats.mjs` | Issues that are assigned, or that an open pull request says it covers, drop out. Old readings cannot create a spurious gain. |
 | Can a project description instruct a coding assistant? | `tests/agent-prompt.mjs` | The copied prompt excludes unverified links and instructions supplied in listing text. |
 | Can a visitor read private review notes? | `tests/jam-server.mjs` | The test with fictional moderation evidence checks that it stays out of the public response. |
 

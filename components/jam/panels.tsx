@@ -365,14 +365,14 @@ export function PanelContent({ info }: { info: Exclude<Panel, { kind: 'workflow'
           </h2>
         </div>
         <p>CommonJam is a directory of interesting open source projects. Find something you like and share its page with a friend.</p>
-        <p>Choose Contribute for a specific way to help. Some projects need a correction, a test on your phone, or a suggestion from someone new.</p>
+        <p>Each project page shows a job, what you need and what to do. Some projects need a correction, a test on your phone, or a suggestion from someone new.</p>
         <p>Share your own work or a find. We check the public repository, maker credit and license before publishing.</p>
         <details>
           <summary>Privacy and participation</summary>
           <p>
             {snapshot.trial
-              ? 'Each browser has its own copy. Saves, reports and submissions stay in this browser. Anyone using the same browser profile can see those changes. Clear site storage to start over.'
-              : 'Browse, open work, report problems and share links without signing in. Your handle and approved contributions are public. Your email, saved projects and follows stay private. External destinations set their own terms.'}
+              ? 'Each browser has its own copy. Reports and submissions stay in this browser. Anyone using the same browser profile can see those changes. Clear site storage to start over.'
+              : 'Browse, open work, report problems and share links without signing in. Your handle and approved contributions are public. Your email stays private. External destinations set their own terms.'}
           </p>
         </details>
         {snapshot.demo && (

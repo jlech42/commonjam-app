@@ -23,6 +23,7 @@ import {
   X,
 } from 'lucide-react'
 import { sourceRepository } from '@/lib/jam'
+import { extras } from '@/lib/features'
 import { Link, profile, useJam } from './context'
 
 function HelpBuild({ menu = false }: { menu?: boolean }) {
@@ -75,7 +76,7 @@ export function Header({ onSearch }: { onSearch: () => void }) {
     }
   }, [menu])
   const pending = receipts.filter((s) => s.status === 'pending').length
-  const unread = member ? projects.filter(p => p.owner === member.handle).reduce((n, p) => n + (p.ideas?.filter(i => i.status === 'sent').length ?? 0), 0) : 0
+  const unread = extras && member ? projects.filter(p => p.owner === member.handle).reduce((n, p) => n + (p.ideas?.filter(i => i.status === 'sent').length ?? 0), 0) : 0
   return (
     <header className="mast">
       <div className="wrap bar">
@@ -89,15 +90,17 @@ export function Header({ onSearch }: { onSearch: () => void }) {
             height="140"
           />
         </Link>
-        <nav aria-label="Project feeds" className="tabs">
-          <Link
-            href="/"
-            aria-current={inFeed && !filter.help && filter.sort !== 'Saved' && filter.sort !== 'Following' ? 'page' : undefined}
-          >
-            Discover
-          </Link>
-          <Link href="/?help=1" aria-current={inFeed && filter.help ? 'page' : undefined}>Contribute</Link>
-        </nav>
+        {extras && (
+          <nav aria-label="Project feeds" className="tabs">
+            <Link
+              href="/"
+              aria-current={inFeed && !filter.help && filter.sort !== 'Saved' && filter.sort !== 'Following' ? 'page' : undefined}
+            >
+              Discover
+            </Link>
+            <Link href="/?help=1" aria-current={inFeed && filter.help ? 'page' : undefined}>Contribute</Link>
+          </nav>
+        )}
         <div className="utilities">
           <button
             className="icon search-trigger"
@@ -149,16 +152,20 @@ export function Header({ onSearch }: { onSearch: () => void }) {
                     Sign in <ArrowRight className="end" />
                   </button>
                 )}
-                <Link href="/?sort=saved">
-                  <Bookmark />
-                  Saved projects
-                </Link>
-                <Link href="/?sort=following"><Bell /> Following</Link>
+                {extras && (
+                  <>
+                    <Link href="/?sort=saved">
+                      <Bookmark />
+                      Saved projects
+                    </Link>
+                    <Link href="/?sort=following"><Bell /> Following</Link>
+                  </>
+                )}
                 <Link href="/submissions">
                   <Send />
                   My submissions
                 </Link>
-                {member && projects.some(p => !p.archived && (p.ideas?.length || p.owner === member.handle)) && (
+                {extras && member && projects.some(p => !p.archived && (p.ideas?.length || p.owner === member.handle)) && (
                   <Link href="/submissions#my-ideas">
                     <Mail /> Projects &amp; ideas {unread > 0 && <b className="end">{unread} new</b>}
                   </Link>
