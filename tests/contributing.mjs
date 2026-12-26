@@ -8,7 +8,7 @@ const read = file => readFileSync(file, 'utf8')
 test('Contributor documentation, screenshots and local links are present', () => {
   for (const file of [
     'README.md', 'CONTRIBUTING.md', 'GOVERNANCE.md', 'AGENTS.md', 'CODE_OF_CONDUCT.md',
-    'SECURITY.md', 'NOTICES.md', 'ROADMAP.md',
+    'SECURITY.md', 'NOTICES.md', 'ROADMAP.md', 'MANIFESTO.md', 'BRAND.md', 'PRODUCT.md',
     'VERIFY.md', 'ARCHITECTURE.md', 'CHANGELOG.md', 'CONTRIBUTORS.md',
     ...readdirSync('docs').filter(f => f.endsWith('.md')).map(f => 'docs/' + f),
   ]) {
