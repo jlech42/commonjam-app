@@ -4,6 +4,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes. Check that a t
 
 This is the development and release repository. Use [the architecture guide](ARCHITECTURE.md) to locate a change and [the review checklist](docs/reviewing.md) to check it. Merges to the official main branch can deploy automatically. Keep changes on a topic branch until a maintainer approves the release.
 
+Read the [product principles](PRODUCT.md) before changing discovery or ways to help, and the [brand guide](BRAND.md) before writing copy or changing the visual identity. Distinguish intended behavior from the [current rules](GOVERNANCE.md).
+
 ## Working locally
 
 - Use Node 24 and `npm ci`. Use `npm run dev` on loopback only. Local accounts and the reviewer queue are shared test data.

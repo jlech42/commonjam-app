@@ -20,6 +20,8 @@ If the issue is closed, [look for a current task](https://github.com/jlech42/com
 
 ## Work on code or documentation
 
+For changes to discovery, read the [product principles](PRODUCT.md). For writing or design, start with the [brand guide](BRAND.md). Both build on [what we believe](MANIFESTO.md).
+
 1. Look for an [unassigned first issue](https://github.com/jlech42/commonjam-app/issues?q=is%3Aopen%20is%3Aissue%20no%3Aassignee%20label%3A%22good%20first%20issue%22). Check the latest comments and pull requests. Say what you plan to try. For a larger change, agree on scope with a maintainer first.
 2. Fork the repository, clone your fork and create a branch with `git switch -c improve-search`. Follow the [local setup](README.md#run-locally). Use sample data.
 3. Make one focused change. Reproduce bugs first and add a regression test. For UI work, try a narrow viewport and a keyboard. Share before and after screenshots without personal data.
