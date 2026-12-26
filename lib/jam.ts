@@ -116,6 +116,8 @@ export interface Project {
   topic: Topic
   listed: number
   published?: number
+  siteDown?: boolean
+  guideChecked?: number
   community?: {
     checked: number
     contributors?: number
@@ -124,6 +126,7 @@ export interface Project {
     issues?: { number: number; title: string }[]
     commit?: { sha: string; title: string; at: number }
     unavailableIssue?: number
+    featured?: { number: number; revision: string }
   }
   githubStats?: { created: number; stars: number; checked: number; week?: number; previousWeek?: number; estimated?: boolean; since?: number }
   ai: string
@@ -205,6 +208,7 @@ export interface Receipt {
   effect?: string
 }
 export interface Snapshot {
+  health?: { id: string; title: string; reason: string; url: string; checked?: number }[]
   archive?: Project[]
   launch?: { opens: number; requests: number; ideas: number; useful: number; follows: number; saves: number; projects: number }
   projects: Project[]

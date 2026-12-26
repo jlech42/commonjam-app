@@ -90,25 +90,46 @@ function Finish({ p, job }: { p: Project; job: Job }) {
   )
 }
 
-function origin(p: Project, job: Job) {
+function origin(job: Job) {
+  if (job.origin === 'issue') return 'Open GitHub issue'
   if (job.origin === 'request') return 'The maker asked for this on GitHub'
   if (job.origin === 'guide') return 'From the project’s contribution guide'
-  return 'An idea from CommonJam, not a request from the maker'
+  return 'An idea from CommonJam'
 }
 
 export function JobBox({ p }: { p: Project }) {
   const [job, ...others] = jobs(p)
   if (!job) return null
+  return <section id="help" tabIndex={-1} aria-label="Ways to help">
+    <JobDetails p={p} job={job} key={job.url} />
+    {others.length > 0 && (
+      <div className="job-others">
+        <h3>Other ways to help</h3>
+        {others.map((item) => (
+          <details key={item.url + item.label}>
+            <summary>{item.label}</summary>
+            <JobDetails p={p} job={item} secondary />
+          </details>
+        ))}
+      </div>
+    )}
+  </section>
+}
+
+function JobDetails({ p, job, secondary = false }: { p: Project; job: Job; secondary?: boolean }) {
+  const fromGuide = p.sources.some(s => s.role === 'Contribution guide' && s.url === job.url)
+  const checked = fromGuide ? p.guideChecked : p.community?.checked
   const source = job.url && /\/issues\/\d+$/.test(job.url) ? 'Read the request' : 'Read the guide'
   const finish = job.finish
   const opensSource = finish.kind !== 'agent' && (!finish.url || finish.url === job.url)
   return (
-    <section className="job" id="help" tabIndex={-1} aria-labelledby="job-title">
+    <section className="job">
       <p className="job-origin">
-        {origin(p, job)}
+        {origin(job)}
+        {checked && <time dateTime={new Date(checked).toISOString()}>Checked {new Date(checked).toUTCString().slice(5, 22)} UTC</time>}
         {job.noCode && <b className="badge no-code">No code</b>}
       </p>
-      <h2 id="job-title">{job.label}</h2>
+      {!secondary && <h2>{job.label}</h2>}
       <h3>What you need</h3>
       <ul className="job-needs">
         {job.needs.map((need) => (
@@ -155,20 +176,6 @@ export function JobBox({ p }: { p: Project }) {
           </span>
         )}
       </div>
-      {others.length > 0 && (
-        <div className="job-others">
-          <h3>Other ways to help</h3>
-          <ul>
-            {others.map((item) => (
-              <li key={item.text}>
-                <External p={p} role="Offer" url={item.url!} className="text-link">
-                  {item.label} ↗
-                </External>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
     </section>
   )
 }

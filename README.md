@@ -65,7 +65,7 @@ The first command runs tests, type checking, lint and a local build. The second 
 
 ## Check how the directory works
 
-[Verify a listing or reproduce the rankings](VERIFY.md). Try predicting the order using three sample projects. You can also [review an improvement](docs/reviewing.md), [see what changed](CHANGELOG.md) or [meet the contributors](CONTRIBUTORS.md).
+[Verify a listing or reproduce the rankings](VERIFY.md). [Replay the catalog and check job sources](docs/sourcing.md#replay-a-catalog). Try predicting the order using three sample projects. You can also [review an improvement](docs/reviewing.md), [see what changed](CHANGELOG.md) or [meet the contributors](CONTRIBUTORS.md).
 
 ## Find the code
 

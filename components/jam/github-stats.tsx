@@ -1,7 +1,6 @@
 import { Star, TrendingUp } from 'lucide-react'
 import type { Project } from '@/lib/jam'
 import { age, DAY, shortDate } from '@/lib/feed'
-import { extras } from '@/lib/features'
 import { useJam } from './context'
 
 const month = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
@@ -13,7 +12,7 @@ export function GithubStats({ p, detail = false }: { p: Project; detail?: boolea
   if (!p.githubStats) return null
   const { created, stars, checked, week, previousWeek, estimated, since } = p.githubStats
   const elapsed = age(checked, now)
-  const updated = elapsed === 'now' ? 'Updated just now' : 'Updated ' + elapsed + ' ago'
+  const updated = elapsed === 'now' ? 'Stars checked just now' : 'Stars checked ' + elapsed + ' ago'
   const rising = week !== undefined && week > 0 && previousWeek !== undefined && week > previousWeek
   const start = shortDate(created, true)
   const nested = p.sources.some((s) => s.role === 'Repository' && /\/(tree|blob)\//.test(s.url))
@@ -21,30 +20,31 @@ export function GithubStats({ p, detail = false }: { p: Project; detail?: boolea
   const title = count + ' GitHub ' + (stars === 1 ? 'star' : 'stars') + ' as of ' + shortDate(checked, true)
   return (
     <div className="github-stats">
-      {extras && (
-        <time dateTime={new Date(created).toISOString()} title={'GitHub repository created ' + start}>
-          {nested ? 'Repo started' : 'Started'}{' '}
-          {detail || now - created < 31 * DAY ? start : month.format(created)}
-        </time>
-      )}
+      <time dateTime={new Date(created).toISOString()} title={'GitHub repository created ' + start}>
+        {nested ? 'Repo started' : 'Started'}{' '}
+        {detail || now - created < 31 * DAY ? start : month.format(created)}
+      </time>
       <span title={title}>
         <Star size={14} fill="var(--butter)" aria-hidden="true" />
         {count}
         <span className="sr"> GitHub {stars === 1 ? 'star' : 'stars'}</span>
       </span>
-      {extras && !!p.community?.contributors && (
+      {!!p.community?.contributors && (
         <span title="Contributors listed by GitHub">
           {number.format(p.community.contributors)}
           {p.community.contributors === 100 ? '+' : ''}{' '}
           {p.community.contributors === 1 ? 'contributor' : 'contributors'}
         </span>
       )}
+      {p.community?.commit && (
+        <span title={p.community.commit.title}>Recent commit {shortDate(p.community.commit.at, now - p.community.commit.at > 180 * DAY)}</span>
+      )}
       {now - checked >= 2 * DAY ? (
         <span>as of {shortDate(checked, true)}</span>
-      ) : extras && (
+      ) : detail && (
         <span title={'GitHub stars checked ' + new Date(checked).toUTCString()}>{updated}</span>
       )}
-      {extras && week !== undefined && (week !== 0 || detail) && (
+      {week !== undefined && (week !== 0 || detail) && (
         <span
           className={week > 0 ? 'gain' : undefined}
           title={

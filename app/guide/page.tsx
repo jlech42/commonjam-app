@@ -17,14 +17,14 @@ export default function Guide() {
           body: (
             <>
               <p>
-                Browse by topic or search. Each project in the list leads with a job someone can do.
-                Choose <strong>Contribute</strong> to see what you need and the steps, then finish on GitHub.
+                <strong>Discover</strong> shows projects by popularity, creation date or recent growth.
+                Open a project to learn what it does, try it and explore its ways to help.
                 You don’t need a CommonJam account.
               </p>
               <p>
-                Each job says where it came from: a request the maker posted on GitHub, the project’s own
-                contribution guide or an idea from CommonJam. Makers’ requests come first. After that,
-                projects are in order of their GitHub stars.
+                Choose <strong>Contribute</strong> to start with a task. Maker requests come first,
+                followed by project guides and open GitHub issues, then CommonJam ideas.
+                Each job links to its source. Choose <strong>No code</strong> to find work like testing a keyboard shortcut.
               </p>
               <p>
                 We check GitHub regularly and take down a request when it closes, when the maker gives it to someone

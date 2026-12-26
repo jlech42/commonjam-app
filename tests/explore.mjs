@@ -47,16 +47,18 @@ function page(path = '/', snapshot = view, component = Feed, props = {}) {
   }, createElement(component, props)))
 }
 
-test('Every old list link opens the one list, with the highest star count first and no sorting', () => {
+test('Discover restores project sorting and keeps retired personal links on the default view', () => {
   const projects = [2, 517, 30].map((stars, i) => ({
     ...deep, id: 'project-' + i, listed: now - i, githubStats: { stars, checked: now, created: now - i, week: 9 },
   }))
-  for (const path of ['/', '/?help=1', '/?sort=popular', '/?sort=trending', '/?sort=newest', '/?sort=saved', '/?sort=following']) {
+  for (const path of ['/', '/?sort=popular', '/?sort=trending', '/?sort=newest', '/?sort=saved', '/?sort=following']) {
     const html = renderToStaticMarkup(createElement(out.exports.Site, { initial: { ...view, projects }, time: now, path }))
-    assert.doesNotMatch(html, /<select|Trending|this week|Sign in to continue|Started/)
-    assert.deepEqual([...html.matchAll(/data-id="project-(\d)"/g)].map(m => m[1]), ['1', '2', '0'], path)
+    assert.match(html, /<select/)
+    assert.match(html, /Started/)
+    assert.doesNotMatch(html, /Sign in to continue/)
+    assert.deepEqual([...html.matchAll(/data-id="project-(\d)"/g)].map(m => m[1]), ['/?sort=trending', '/?sort=newest'].includes(path) ? ['0', '1', '2'] : ['1', '2', '0'], path)
     const header = html.match(/<header class="mast">.*?<\/header>/s)[0]
-    assert.doesNotMatch(header, /<nav|<kbd|>Search</)
+    assert.match(header, /<nav.*Discover.*Contribute/s)
     assert.match(header, /aria-label="Search projects" aria-keyshortcuts="\/"/)
   }
 })
@@ -66,10 +68,10 @@ test('Requests from makers come before guides, and guides before CommonJam’s i
   out.exports.addDecemberEdition(s)
   const projects = discover(snapshot(s, null, false, now), s).projects
     .map(p => ({ ...p, githubStats: { stars: p.id === 'open-math-agents' ? 900 : 1, checked: now, created: now } }))
-  const order = select({ ...view, projects }, parseFilter(new URLSearchParams()), now).map(p => p.id)
+  const order = select({ ...view, projects }, parseFilter(new URLSearchParams('help=1')), now).map(p => p.id)
   const at = id => order.indexOf(id)
   assert.ok(at('snowball-rave') < at('tailfin') && at('tailfin') < at('open-math-agents'))
-  assert.ok(at('open-math-agents') < at('deep-field'))
+  assert.equal(at('deep-field'), -1)
 })
 
 test('Natural-language discovery keeps useful intent, source links and maker handles', () => {
@@ -90,7 +92,7 @@ test('Ideas and requests remain opt-in and frozen projects stay out of participa
   const data = { ...view, projects }
   assert.deepEqual(ids('Where can I suggest an idea?', projects), [idea.id])
   assert.deepEqual(ids('Find projects I can contribute to', projects).sort(), [request.id, idea.id])
-  assert.deepEqual(select(data, { ...defaults, help: true }, now).map(p => p.id).sort(), [request.id, idea.id])
+  assert.deepEqual(select(data, { ...defaults, help: true }, now).map(p => p.id).sort(), [request.id])
   assert.doesNotMatch(page('/', data), /#ideas|Share an idea/)
   assert.match(page('/', data), /href="\/project\/ask\/request\/help"/)
 })
@@ -101,7 +103,8 @@ test('Discovery gives each project a single row with a maker and one main button
   assert.equal(heading?.replace(/<[^>]*>/g, ''), 'Open source. Open invitation.')
   assert.match(home, /Find a project you like\. We’ll show you how to help, with or without code\./)
   assert.equal((home.match(/data-id="deep-field"/g) || []).length, 1)
-  assert.match(home, /href="https:\/\/github.com\/w00l23\/deep-field"/)
+  assert.ok(home.includes('href="' + deep.url + '"'))
+  assert.match(home, /Try it/)
   for (const html of [home, page('/', view, Collection), page('/', view, Profile, { handle: 'w00l23' })])
     assert.doesNotMatch(html, /Copy prompt|aria-label="Share Deep Field"/)
   assert.match(home, /href="\/people\/w00l23"/)
@@ -130,7 +133,7 @@ const guided = (id, label, fields = {}) => ({
 })
 const row = (html, id) => html.match(new RegExp('<li class="entry" data-id="' + id + '".*?</li>'))?.[0]
 
-test('Rows lead with the job, name the project and mark work that needs no code', () => {
+test('Only Contribute leads with the job and Discover always names the project', () => {
   const invitation = { id: 'help', kind: 'help', added: now, title: 'Record a birdsong', detail: '', terms: 'Credit', url: 'https://example.org/task' }
   const projects = [
     guided('easy', 'Fix a building on the map', { noCode: true }),
@@ -139,7 +142,11 @@ test('Rows lead with the job, name the project and mark work that needs no code'
     { ...deep, id: 'open', title: 'Idea box', owner: deep.maker, openToIdeas: true },
   ]
   const data = { ...view, projects }
-  const html = page('/', data)
+  const discovery = row(page('/', data), 'easy')
+  assert.match(discovery, /<h2><a[^>]*>Project easy<\/a>/)
+  assert.match(discovery, /1 way to help/)
+  assert.doesNotMatch(discovery, /Fix a building/)
+  const html = page('/?help=1', data)
   const easy = row(html, 'easy')
   assert.match(easy, /<h2><a[^>]*href="\/project\/easy"[^>]*>Fix a building on the map<span class="sr"> · Project easy<\/span>/)
   assert.ok(easy.includes('<b>Project easy</b> · ' + deep.tagline))
@@ -149,8 +156,7 @@ test('Rows lead with the job, name the project and mark work that needs no code'
   assert.doesNotMatch(row(html, 'coded'), /No code/)
   assert.match(row(html, 'asking'), /<h2><a[^>]*>Record a birdsong/)
   assert.doesNotMatch(row(html, 'asking'), /No code|Unused guide/)
-  assert.match(row(html, 'open'), /<h2><a[^>]*>Idea box<\/a>/)
-  assert.match(row(html, 'open'), /View code/)
+  assert.equal(row(html, 'open'), undefined)
 })
 
 test('The No code filter appears only when useful and combines with topics', () => {
@@ -206,7 +212,7 @@ test('Every listed job has its own steps and says who asked for it', () => {
   out.exports.addDecemberEdition(s)
   const projects = discover(snapshot(s, null, false, now), s).projects
     .filter(p => p.id !== 'commonjam' && p.sources.some(source => source.role === 'Contribution guide'))
-  assert.equal(projects.length, 23)
+  assert.equal(projects.length, 29)
   const kinds = {}
   for (const p of projects) {
     const [job] = out.exports.jobs(p)
@@ -216,17 +222,17 @@ test('Every listed job has its own steps and says who asked for it', () => {
     assert.ok(!job.noCode || job.finish.kind !== 'agent', p.id)
     kinds[job.origin] = (kinds[job.origin] || 0) + 1
     const html = page('/project/' + p.id, view, Detail, { p })
-    const label = { request: 'The maker asked for this', guide: 'contribution guide', idea: 'not a request from the maker' }[job.origin]
+    const label = { request: 'The maker asked for this', guide: 'contribution guide', idea: 'An idea from CommonJam' }[job.origin]
     assert.ok(html.includes(label), p.id)
-    assert.equal(html.split('job-go').length - 1, 1, p.id)
+    assert.equal(html.split('job-go').length - 1, out.exports.jobs(p).length, p.id)
     // Only the project's own repository may receive the finished work.
     const repo = p.sources.find(source => source.role === 'Repository').url.toLowerCase()
     if (job.finish.url) assert.ok(job.finish.url.toLowerCase().startsWith(repo + '/'), p.id)
   }
-  assert.deepEqual(kinds, { request: 12, guide: 6, idea: 5 })
+  assert.deepEqual(kinds, { request: 16, guide: 8, idea: 5 })
   const saved = projects.find(p => p.id === 'speakstill')
   const edited = { ...saved, sources: saved.sources.map(source => ({ ...source, by: 'reader' })) }
-  assert.equal(out.exports.jobs(edited)[0].finish.kind, 'agent')
+  assert.equal(out.exports.jobs(edited)[0].origin, 'issue')
 })
 
 test('Saved listing text that went out of date is corrected when read, and edits are kept', () => {
@@ -259,8 +265,8 @@ test('Maintainer guides are discoverable and removed links stay removed', () => 
   const guides = help()
   assert.equal(live().projects.length, 48)
   assert.equal(guides.length, 30)
-  assert.deepEqual(ids('Find projects I can contribute to', live().projects), guides.map(p => p.id))
-  const html = page('/?n=60', live())
+  assert.deepEqual(ids('Find projects I can contribute to', live().projects).sort(), guides.map(p => p.id).sort())
+  const html = page('/?help=1&n=60', live())
   for (const project of guides) {
     const guide = project.sources.find(src => src.role === 'Contribution guide')
     assert.ok(html.includes(guide.label))

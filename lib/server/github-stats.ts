@@ -1,3 +1,5 @@
+import { applyChecks, observations, refreshSources } from './source-checks'
+import { recipeVersion } from '../how-to-help'
 import type { Project, Snapshot } from '@/lib/jam'
 import communityBaseline from './community-baseline.json'
 import { fetchCommunity } from './github-community'
@@ -105,6 +107,11 @@ export async function withGithubStats(
       console.warn('GitHub activity history unavailable')
     }
   }
+  const checks = await observations(store).catch(() => {
+    console.warn('Source checks unavailable')
+    return new Map()
+  })
+  if (view.member?.staff) view.health = []
   initial.forEach(add)
   for (const p of view.projects) {
     const repo = repoName(p)
@@ -128,10 +135,13 @@ export async function withGithubStats(
         ? current.data
         : undefined
       : seedCommunity.get(repo)
-    if (!info || info.checked > store.now) continue
+    if (!info || info.checked > store.now) {
+      applyChecks(view, p, repo, checks, store.now, blocked)
+      continue
+    }
     const root = 'https://github.com/' + repo
     const allowed = (url: string) => !blocked.some((b) => sameUrl(b, url))
-    const fresh = store.now - info.checked < 2 * DAY
+    const fresh = store.now - info.checked < HOUR
     p.community = {
       ...info,
       issues: fresh ? info.issues?.filter((i) => allowed(root + '/issues/' + i.number)) : [],
@@ -140,10 +150,10 @@ export async function withGithubStats(
       ),
       commit: info.commit && allowed(root + '/commit/' + info.commit.sha) ? info.commit : undefined,
     }
+    applyChecks(view, p, repo, checks, store.now, blocked)
     if (info.unavailableIssue)
-      p.sources = p.sources.filter(
-        (s) => s.role !== 'Contribution guide' || !sameUrl(s.url, root + '/issues/' + info.unavailableIssue)
-      )
+      p.sources = p.sources.filter(s =>
+        s.role !== 'Contribution guide' || !sameUrl(s.url, root + '/issues/' + info.unavailableIssue))
   }
   return view
 }
@@ -164,14 +174,18 @@ async function readRepository(repo: string, store: Store, headers: Headers) {
   })
   if (!res.ok) {
     await res.body?.cancel()
+    if ([301, 302, 307, 308, 404, 410].includes(res.status)) return 'unavailable'
     return
   }
   const data = await res.json<{
     full_name: string
     private: boolean
+    archived?: boolean
+    disabled?: boolean
     created_at: string
     stargazers_count: number
   }>()
+  if (data.archived || data.disabled || data.private) return 'unavailable'
   const created = Date.parse(data.created_at)
   const stars = data.stargazers_count
   if (
@@ -213,7 +227,7 @@ async function recentStars(row: Reading, headers: Headers) {
   return recent
 }
 
-export async function refreshGithubStats(store: Store, projects: Project[]) {
+export async function refreshGithubStats(store: Store, projects: Project[], blocked: string[] = []) {
   if (store.scope !== 'live' || store.readOnly || store.env.JAM_OPEN !== '1') return
   const { db, scope, now } = store
   const slot = hour(now)
@@ -260,11 +274,24 @@ export async function refreshGithubStats(store: Store, projects: Project[]) {
           ON CONFLICT(scope,repo) DO UPDATE SET created=excluded.created,data=excluded.data
           WHERE json_extract(excluded.data,'$.checked')>json_extract(jam_community.data,'$.checked')`
       ).bind(scope, repo, created, JSON.stringify(community)))
+      const data = JSON.stringify({ created, recipeVersion, guide: guide?.url, featured: community.featured,
+        unavailable: community.unavailableIssue, issues: community.issues, docs: community.docs })
+      writes.push(db.prepare(
+        'INSERT OR IGNORE INTO jam_job_versions(scope,repo,checked,data) SELECT ?,?,?,? ' +
+        'WHERE NOT EXISTS (SELECT 1 FROM (SELECT checked,data FROM jam_job_versions WHERE scope=? AND repo=? ORDER BY checked DESC LIMIT 1) WHERE checked>=? OR data=?)'
+      ).bind(scope, repo, now, data, scope, repo, now, data))
     } else failures.push(repo + ':community')
   }
   for (const repo of pending) {
     const row = await readRepository(repo, store, headers).catch(() => undefined)
-    if (!row) {
+    if (row) {
+      writes.push(db.prepare(
+        'INSERT INTO jam_source_checks(scope,repo,url,status,attempted,checked,revision) VALUES(?,?,?,?,?,?,?) ' +
+        'ON CONFLICT(scope,repo,url) DO UPDATE SET status=excluded.status,attempted=excluded.attempted,' +
+        'checked=excluded.checked,revision=excluded.revision WHERE excluded.attempted>jam_source_checks.attempted'
+      ).bind(scope, repo, 'https://github.com/' + repo, row === 'unavailable' ? row : 'ok', now, now, ''))
+    }
+    if (!row || row === 'unavailable') {
       failures.push(repo + ':stars')
       continue
     }
@@ -291,6 +318,8 @@ export async function refreshGithubStats(store: Store, projects: Project[]) {
   }
   if (writes.length) {
     if (minute % 60 === 0) {
+      writes.push(db.prepare('DELETE FROM jam_job_versions WHERE scope=? AND checked<?').bind(scope, now - 30 * DAY))
+      writes.push(db.prepare('DELETE FROM jam_source_checks WHERE scope=? AND attempted<?').bind(scope, now - 30 * DAY))
       writes.push(db.prepare('DELETE FROM jam_github_stars WHERE scope=? AND day<?').bind(scope, day(now) - 16))
       writes.push(db.prepare('DELETE FROM jam_github_hourly WHERE scope=? AND hour<?').bind(scope, slot - 384))
     }
@@ -305,5 +334,8 @@ export async function refreshGithubStats(store: Store, projects: Project[]) {
   }).slice(0, 5)
   for (const repo of due) await updateCommunity(repo, current.get(repo)!.created)
   if (writes.length) await db.batch(writes)
+  // Only check source files after a successful public repository lookup.
+  const verified = new Map([...sources].filter(([repo]) => current.has(repo)))
+  await refreshSources(store, verified, headers, blocked)
   if (failures.length) console.error({ event: 'github-refresh', failures, attempted: pending.length + due.length })
 }

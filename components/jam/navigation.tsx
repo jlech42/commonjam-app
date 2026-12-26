@@ -90,17 +90,15 @@ export function Header({ onSearch }: { onSearch: () => void }) {
             height="140"
           />
         </Link>
-        {extras && (
-          <nav aria-label="Project feeds" className="tabs">
-            <Link
-              href="/"
-              aria-current={inFeed && !filter.help && filter.sort !== 'Saved' && filter.sort !== 'Following' ? 'page' : undefined}
-            >
-              Discover
-            </Link>
-            <Link href="/?help=1" aria-current={inFeed && filter.help ? 'page' : undefined}>Contribute</Link>
-          </nav>
-        )}
+        <nav aria-label="Project feeds" className="tabs">
+          <Link
+            href="/"
+            aria-current={inFeed && !filter.help && filter.sort !== 'Saved' && filter.sort !== 'Following' ? 'page' : undefined}
+          >
+            Discover
+          </Link>
+          <Link href="/?help=1" aria-current={inFeed && filter.help ? 'page' : undefined}>Contribute</Link>
+        </nav>
         <div className="utilities">
           <button
             className="icon search-trigger"

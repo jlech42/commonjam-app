@@ -8,6 +8,9 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { convertV4MiniflareOptions, Miniflare } from 'miniflare'
 
+const evidence = JSON.parse(readFileSync('lib/server/catalog-evidence.json', 'utf8'))
+const sites = new Set(Object.values(evidence).flatMap(r => r.checks.filter(c => !c.path).map(c => c.url)))
+const checkedSites = new Set()
 const origin = 'https://commonjam.com'
 const sourcePublic = process.env.COMMONJAM_SOURCE_PUBLIC === '1'
 const root = fileURLToPath(new URL('../dist/server/', import.meta.url))
@@ -39,10 +42,19 @@ const worker = new Miniflare(convertV4MiniflareOptions({
     routerConfig: { invoke_user_worker_ahead_of_assets: true, has_user_worker: true },
   },
   outboundService: async (request) => {
+    if (sites.has(request.url)) {
+      assert.equal(request.headers.has('Authorization'), false)
+      checkedSites.add(request.url)
+      return new Response('OK')
+    }
     if (request.url.startsWith('https://api.github.com/repos/')) {
       const [owner, name, path, number] = new URL(request.url).pathname.slice('/repos/'.length).split('/')
       const repo = owner + '/' + name
       if (path === 'contributors') return Response.json([{}, {}])
+      if (path === 'readme' || (path === 'contents' && number)) {
+        const suffix = request.url.split('/repos/' + repo + '/')[1]
+        return Response.json({ sha: evidence[repo]?.checks.find(c => c.path === suffix)?.revision || 'a'.repeat(40) })
+      }
       if (path === 'contents') return Response.json([{ name: 'AGENTS.md' }])
       if (path === 'issues' && number)
         return Response.json({ number: Number(number), state: name === 'lamplit' ? 'closed' : 'open', assignees: [] })
@@ -144,12 +156,14 @@ try {
   assert.match(html, /<h1[^>]*>Open source\. Open <span[^>]*>invitation\.<\/span><\/h1>/)
   assert.ok(html.includes('Open source. Open invitation.') && html.includes('Contribute'))
   assert.doesNotMatch(html, /<iframe|<video|art\/live\//)
-  assert.equal(
-    guest.projects.filter((p) => p.sources.some((s) => s.role === 'Contribution guide')).length,
-    guest.projects.length
-  )
-  assert.equal(guest.projects.filter((p) => p.sources.some((s) => s.noCode)).length, sourcePublic ? 16 : 15)
-  assert.ok(guest.projects.some((p) => p.id === 'lamplit' && p.sources.some((s) => s.url.endsWith('/issues/2'))))
+  assert.equal(guest.health, undefined)
+  assert.match(html, /aria-label="Project feeds"/)
+  assert.match(html, /Try it/)
+  assert.match(html, /Sort by/)
+  const first = guest.projects.find(p => html.includes('data-id="' + p.id + '"'))
+  assert.ok(html.includes('href="/project/' + first.id + '">' + first.title + '</a>'))
+  const tasks = await (await worker.dispatchFetch(origin + '/?help=1')).text()
+  assert.match(tasks, /Ways to contribute/)
   const self = await worker.dispatchFetch(origin + '/project/commonjam')
   assert.equal(self.status, sourcePublic ? 200 : 404)
   const card = await worker.dispatchFetch(origin + '/art/share/commonjam.jpg')
@@ -179,7 +193,6 @@ try {
         assert.equal(content.includes('/blob/main/' + doc), sourcePublic, doc)
     }
   }
-  assert.ok(guest.projects.every((p) => p.sources.some((s) => s.role === 'Contribution guide')))
   assert.ok(guest.archive.some((p) => p.id === 'tangshi-gpt' && p.archived))
   assert.deepEqual(guest.collection, [])
   const archived = guest.archive[0].id
@@ -191,8 +204,7 @@ try {
   assert.equal(sitemap.includes('/project/commonjam'), sourcePublic)
   assert.ok(sitemap.includes('/project/tailfin'))
   const tailfin = await (await worker.dispatchFetch(origin + '/project/tailfin')).text()
-  assert.ok(tailfin.includes('/art/share/tailfin.jpg') && tailfin.includes('Share a flyby'))
-  assert.ok(tailfin.includes('https://github.com/felixpy/tailfin/blob/main/CONTRIBUTING.md'))
+  assert.ok(tailfin.includes('/art/share/tailfin.jpg'))
 
   assert.equal(repositories.size, 0, 'Rendering must not contact repositories')
   assert.equal(guest.github, true)
@@ -337,7 +349,7 @@ try {
   assert.equal(repositories.size, 0)
   const service = await worker.getWorker()
   const scheduled = () => service.scheduled({ cron: config.triggers.crons[0], scheduledTime: new Date() })
-  for (let batch = 0; batch < 9; batch++) {
+  for (let batch = 0; batch < 22; batch++) {
     const tick = await scheduled()
     assert.equal(tick.outcome, 'ok')
   }
@@ -352,11 +364,17 @@ try {
   assert.ok(refreshed.projects.every((p) => p.community?.contributors === 2 && p.community.docs.includes('AGENTS.md')))
   assert.ok(refreshed.archive.every(p => !p.githubStats))
   const trending = await (await worker.dispatchFetch(origin + '/?sort=trending')).text()
-  // Links to the old sorted lists still open the one list.
-  assert.ok(trending.includes('Open source. Open invitation.') && trending.includes('1,234'))
-  assert.doesNotMatch(trending, /Trending|this week/)
+  assert.match(trending, /Trending this week/)
+  assert.match(trending, /1,234/)
   assert.doesNotMatch(trending, /test-secret|test-access-token/)
-  console.log('Five-minute GitHub snapshots and old sort links passed.')
+  assert.ok(checkedSites.has('https://openstand-eta.vercel.app/'))
+  assert.equal(refreshed.health, undefined)
+  const staff = (await api(undefined, reviewer)).data
+  assert.ok(staff.health.some(item => item.id === 'lamplit' && item.reason.includes('unavailable')))
+  const refreshedTailfin = await (await worker.dispatchFetch(origin + '/project/tailfin')).text()
+  assert.ok(refreshedTailfin.includes('Share a flyby') && refreshedTailfin.includes('https://github.com/felixpy/tailfin/blob/main/CONTRIBUTING.md'))
+  assert.doesNotMatch(refreshedTailfin, /Issue unavailable or taken/)
+  console.log('Project discovery, background checks and reviewer visibility passed.')
   console.log('Open collection, archive, sign-in, attribution, review, ideas, metrics and deletion passed.')
 } finally {
   await worker.dispose()

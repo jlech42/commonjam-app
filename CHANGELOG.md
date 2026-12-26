@@ -4,6 +4,9 @@ This log covers changes people can see or verify. For a correction, follow the [
 
 ## Upcoming
 
+- Discover shows projects first. Open a project to try it and explore its jobs, or choose Contribute to browse by task. Popular, Newest and Trending are available again.
+- Scheduled checks flag changed instructions, unavailable sources and stale activity for reviewers. Contributors can [replay the catalog](docs/sourcing.md#replay-a-catalog) locally.
+
 - Discover and Contribute now include OpenStand, Chip Studio, Farm Stories, Baipix, OpenUHI and Guestroll. Start without code by [giving feedback on a backing band](https://github.com/canbmaj7/openstand#contributing), [testing a lab with a keyboard](https://github.com/Anatomik5/chip-studio/issues/3) or [checking a crop you know](https://github.com/hearthewild/farm-stories/issues/5).
 
 ## 26 December 2026

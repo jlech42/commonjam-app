@@ -3,7 +3,7 @@ import { waysToHelp, type Opportunity } from './agent-prompt'
 
 // Who wants the job. A request was posted by the maker, a guide is a job the
 // project's own guide or form describes, and an idea is only CommonJam's.
-export type Origin = 'request' | 'guide' | 'idea'
+export type Origin = 'request' | 'guide' | 'issue' | 'idea'
 export type Step = string | { text: string; link: [label: string, url: string] }
 // Each job ends in one button: copy a prompt for a coding agent, copy a
 // starter reply and open the request, or open the page where the work happens.
@@ -19,14 +19,75 @@ const agent: Finish = { kind: 'agent' }
 
 // Written by hand from each request or guide, checked on Dec 26, 2026. Keyed by
 // the link, so a job whose link changes falls back to the general steps.
+export const recipeVersion = 1
 const plans: Record<string, Plan> = {
+  'https://github.com/anatomik5/chip-studio/issues/3': {
+    origin: 'request',
+    needs: ['A keyboard and a browser', account],
+    steps: [
+      { text: 'Put the mouse aside and start the first lab.', link: ['Open Chip Studio', 'https://anatomik5.github.io/chip-studio/app/?lang=en'] },
+      'Use Tab, Enter and Space to try both switches, change language and run the CPU.',
+      'Note where focus moved, which keys you pressed and any step you could not finish.',
+    ],
+    finish: { kind: 'reply', text: 'Browser and OS: \nKeys and focus order: \nExpected: \nObserved: ' },
+  },
+  'https://github.com/hearthewild/farm-stories/issues/5': {
+    origin: 'request',
+    needs: ['A local agricultural reference', account],
+    steps: [
+      { text: 'Choose a crop you know in the growing guide.', link: ['Open Farm Stories', 'https://hearthewild.github.io/farm-stories/'] },
+      'Check one soil or climate range against a public agricultural reference.',
+      'Include the units, region and source. Leave out private farm details.',
+    ],
+    finish: { kind: 'reply', text: 'Crop and region: \nCurrent value: \nProposed value and units: \nPublic reference: ' },
+  },
+  'https://github.com/baipix/baipix/issues/88': {
+    origin: 'request',
+    needs: ['A local Baipix checkout', account],
+    steps: [
+      'Check issue 88 and open pull requests for work in progress.',
+      'Trace the icon export flow and let an artist choose multiple sizes for one ZIP.',
+      'Export a sample icon and check the pixel dimensions of each file.',
+    ],
+    finish: agent,
+  },
+  'https://github.com/joaquincuevas/openuhi/blob/main/readme.md#add-your-city-in-5-minutes': {
+    origin: 'guide',
+    needs: ['Local knowledge of a city', account],
+    steps: [
+      'Check the existing city list and open pull requests for your city.',
+      'Follow the example YAML file to specify the boundary, coordinate system and local summer.',
+      'Validate the file using the project instructions and propose the change in a pull request.',
+    ],
+    finish: agent,
+  },
+  'https://github.com/achedon12/guestroll/issues/106': {
+    origin: 'request',
+    needs: ['Fluency in Dutch', account],
+    steps: [
+      'Check issue 106 and confirm nobody has claimed the translation.',
+      'Compare the Dutch guest pages and emails. Check for clipped text at 360 pixels wide.',
+      'Correct inconsistent wording and run the translation test before sharing the change.',
+    ],
+    finish: agent,
+  },
+  'https://github.com/canbmaj7/openstand/blob/main/readme.md#contributing': {
+    origin: 'guide',
+    needs: ['Headphones or speakers', account],
+    steps: [
+      { text: 'Choose a tune, style and tempo.', link: ['Play OpenStand', 'https://openstand-eta.vercel.app/'] },
+      'Listen for a bar where the rhythm section sounds stiff. Replay it to check.',
+      'Name the instrument and bar in the sound form. Describe how a player would phrase it.',
+    ],
+    finish: { kind: 'open', label: 'Open sound feedback', url: 'https://github.com/canbmaj7/openstand/issues/new?template=sound.yml' },
+  },
   'https://github.com/speakstill/speakstill/issues/3': {
     origin: 'request',
     needs: ['An iPhone or iPad', account],
     steps: [
       {
         text: 'Open the app in Safari and add it to your Home Screen.',
-        link: ['Open SpeakStill', 'https://arthursmello.github.io/speakstill/'],
+        link: ['Open SpeakStill', 'https://speakstill.vercel.app/'],
       },
       'Type a few words and tap Speak. Try a ready-made phrase and the Call button, then turn on airplane mode and open the app again.',
       'Tell the maker what happened, even if everything worked. Leave out health information.',
@@ -355,8 +416,20 @@ const issueUrl = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/\d+$/
 
 function general(item: Opportunity): Plan {
   const request = !!item.url && issueUrl.test(item.url)
+  if (item.noCode) return {
+    origin: request ? 'issue' : 'guide',
+    needs: [account],
+    steps: [
+      'Read the original instructions and check for earlier replies.',
+      item.detail || 'Try the activity and record what you observe.',
+      'Share only what you verified. Leave out private information.',
+    ],
+    finish: request
+      ? { kind: 'reply', text: 'What I checked: \nSteps or public reference: \nWhat I found: \nSuggested change: ' }
+      : { kind: 'open', label: 'Open the guide' },
+  }
   return {
-    origin: request ? 'request' : 'guide',
+    origin: request ? 'issue' : 'guide',
     needs: [account],
     steps: [
       request
@@ -383,5 +456,5 @@ export function jobs(p: Project): Job[] {
 export function rank(p: Project, now: number) {
   if (activeInvite(p, now)) return 3
   const job = jobs(p)[0]
-  return job ? { request: 3, guide: 2, idea: 1 }[job.origin] : 0
+  return job ? { request: 3, issue: 2, guide: 2, idea: 1 }[job.origin] : 0
 }
