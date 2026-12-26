@@ -35,9 +35,9 @@ Use a fresh output filename each run. The script refuses to overwrite review not
 
 ## Writing the steps for a task
 
-Give every listed task an entry in [lib/how-to-help.ts](../lib/how-to-help.ts), keyed by its request or guide link. Say what someone needs, three steps and one way to finish: a prompt for a coding agent, a starter reply or the page where the work happens. Take the steps from the maker’s own text.
+Give every hand-written seed task an entry in [lib/how-to-help.ts](../lib/how-to-help.ts), keyed by its request or guide link. Say what someone needs, three steps and one way to finish: a prompt for a coding agent, a starter reply or the page where the work happens. Take the steps from the maker’s own text.
 
-Set `origin` to `request` when the maker posted it, `guide` when the project’s guide or form describes it and `idea` when CommonJam made it up. A task without an entry gets general steps.
+Set `origin` to `request` when the maker posted it or `guide` when the project’s guide or form describes it. Leave the project visible without a task if the sources offer no invitation. The review queue stores approved contributions separately.
 
 ## Replay a catalog
 
@@ -48,13 +48,36 @@ The seed includes OpenStand, Chip Studio, Farm Stories, Baipix, OpenUHI and Gues
 3. Disconnect and run `npm run catalog:replay` from the same revision. It rebuilds each job list from that file and fails on a fingerprint mismatch. A fresh capture can legitimately differ. The replay covers GitHub activity and reviewed instructions. It excludes live moderation, externally hosted site responses and time-based expiry.
 4. To update the initial public readings, inspect a full capture, then run `npm run catalog:seed`. Review the changes to `community-baseline.json` and `github-launch.json` before committing. Never import private reports or a production database.
 
+## Discover and review contributions
+
+Run a read-only scan from a checkout with an authenticated GitHub CLI. Omit the IDs for the whole public seed.
+
+```sh
+npm run catalog:discover -- openstand chip-studio farm-stories baipix openuhi guestroll
+```
+
+The scan writes short excerpts, source links, candidate IDs and failed channels to `work/contribution-leads.json`. Keep that file local. A repeat scan replaces it. The command uses the same extraction and filtering code as the Worker. It makes no model calls and publishes nothing. For an offline exercise, run `node --experimental-strip-types --test tests/github-stats.mjs` with the synthetic sources and model responses. The public seed replay excludes private review data.
+
+The scheduled Worker looks for feature requests, feedback, testing, translations, artwork and other invitations. Every 15 minutes the issue scan considers up to eight candidates per project from the first 100 open issues and pull requests. It skips featured issues, assignments and work it detects in open pull requests. The original automatic feed still shows eligible labeled GitHub issues using their original titles. A draft adds no new public content until approval.
+
+The six-hour scan reads the README, root and `.github` contribution guides, root and `docs` roadmaps and, when enabled, the 20 most recently updated discussions. It considers one excerpt per document and up to three open, unlocked, unanswered discussions. It processes two sources per minute. The initial pass across 29 projects can take about 90 minutes. A project may have no qualifying requests.
+
+1. Sign in as a reviewer and open **Review queue → Contribution drafts**. Check whether AI drafting and Discussions are connected and look for overdue checks.
+2. Read the original source, including comments and related pull requests. A feature request or discussion may come from a visitor. Confirm there is a concrete, welcome task, no duplicate, and a useful result someone can share.
+3. Edit the title and instructions. Mark **No code** only when the whole task can be completed without programming. Approve to publish, or decline. Declining a labeled issue also suppresses its automatic listing for that revision.
+4. Use **Approved** to edit or withdraw. The decision is tied to the project, source URL and evidence fingerprint. Changed content needs a new review. A closed or claimed issue disappears on the next successful scan. Unverified jobs expire after an hour for issues or twelve hours for documents and discussions. Review decisions never replace the original source link.
+
+The release configuration supplies a Workers AI binding named `AI`. Inference can incur usage charges. The Worker attempts at most one draft per minute using a short excerpt from public GitHub data. It excludes account data, submissions, reviewer notes and comments. The model has no tools or publication permissions. Its response must pass plain-text validation. Failed or inconclusive results remain available for manual writing. A saved draft and reviewer edits can be reused without rerunning inference. Model outputs may vary across runs.
+
+For hosted discussion discovery, provision `JAM_DISCUSSIONS_TOKEN` in the Worker secret store with read access to public GitHub Discussions only. Never reuse a member token. With no secret, the queue shows Discussions as off and the other scans continue. The local CLI uses its own authentication for read-only GraphQL queries.
+
 ## Review a changed source
 
 The live Worker reads the published listings once a minute. Stars target five minutes, GitHub issues, open pull requests and commits fifteen minutes, contributor counts one hour, README files and linked guides six hours, and license files and approved websites one day. Work runs in bounded batches. The first pass takes several ticks. No page view triggers an upstream lookup.
 
 Reviewers can open **Catalog checks** in the review queue. A missing site falls back to the repository. Changed guide files and changed issue titles or bodies pause the affected instructions. Closed, assigned and apparently claimed issues leave the task list. After an hour without verification, live issue jobs expire. A temporary file or site failure retries after fifteen minutes and keeps the previous successful reading. A guide expires after two missed intervals. Redirects need review. We never send GitHub credentials to project sites.
 
-The GitHub scan uses the first 100 open issues and pull requests together. It checks a featured issue separately if needed. It can miss older pull requests or work claimed in comments. Check the discussion before starting. The directory shows up to three jobs per project. A labeled issue gets standard steps and an issue link. Editorial instructions and credits still need human review.
+The GitHub scan uses the first 100 open issues and pull requests together. It checks a featured issue separately if needed. It can miss older pull requests or work claimed in comments. Check the discussion before starting. The directory fills up to three places with featured and automatically selected jobs. Additional approved contributions remain available on the project page. A labeled issue gets standard steps and an issue link. Editorial instructions and credits still need human review.
 
 1. Compare the current source to the published steps and inspect the demo, license scope, credit, and relevant pull requests. A README edit can be unrelated to the job. Inspect the actual change.
 2. For the six launch picks, update [the listing](../lib/server/help-requests.ts) and [the steps](../lib/how-to-help.ts) as needed. Keep the original request order to preserve upgrades. Supply an explicit migration for stored listing changes and honor blocks and removals. For standard tasks the shared template is sufficient. Bump the recipe version when the generation rules change.

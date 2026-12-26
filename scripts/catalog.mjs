@@ -12,6 +12,8 @@ const { outputFiles } = await build({
     import { snapshot } from './lib/server/model'
     import { addDecemberEdition } from './lib/server/december-edition'
     import { discover, withoutUnasked } from './lib/server/discovery'
+    export { scan, channels } from './lib/server/leads'
+    export { filterCandidates } from './lib/server/job-review'
     export { fetchCommunity } from './lib/server/github-community'
     export { applyChecks } from './lib/server/source-checks'
     export { repoName } from './lib/server/github-stats'
@@ -53,7 +55,7 @@ async function github(path) {
   }
 }
 const fingerprint = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
-const selected = process.argv[3]
+const selected = mode === '--discover' ? undefined : process.argv[3]
 const actual = {}
 const queue = []
 for (const p of projects.toSorted((a,b) => a.id.localeCompare(b.id, 'en'))) {
@@ -103,10 +105,19 @@ if (refresh) {
   for (const row of Object.values(actual)) if (!selected || row.id === selected) row.checked = Date.now()
   writeFileSync(file, JSON.stringify(actual, null, 2) + '\n')
   console.log('Inspect the diff and review changed sources before committing.')
+} else if (mode === '--rebuild') {
+  // Only permit existing evidence to be reused for an editorial change.
+  for (const [repo, row] of Object.entries(actual)) {
+    for (const check of row.checks) assert.ok(saved[repo].checks.some(c =>
+      c.url === check.url && c.path === check.path && c.kind === check.kind && c.revision === check.revision))
+  }
+  await snapshot(false, true)
+  writeFileSync(file, JSON.stringify(actual, null, 2) + '\n')
 } else {
   assert.deepEqual(actual, saved, 'Catalog or instructions changed. Review the diff and refresh the affected records.')
   console.log('Replayed ' + projects.length + ' projects and their reviewed job plans.')
-  if (['--snapshot', '--replay', '--seed'].includes(mode)) await snapshot(mode === '--snapshot')
+  if (mode === '--discover') await discoverJobs(process.argv.slice(3))
+  else if (['--snapshot', '--replay', '--seed'].includes(mode)) await snapshot(mode === '--snapshot')
   else await snapshot(false, true)
 }
 
@@ -151,7 +162,8 @@ async function snapshot(capture, baseline = false) {
       out.exports.applyChecks(view, project, repo, new Map(), input.community.checked, [])
       const plans = jobs(project)
       const hash = fingerprint(plans)
-      if (capture) input.fingerprint = hash
+      if (mode === '--rebuild') actual[repo].snapshot = hash
+      else if (capture) input.fingerprint = hash
       else assert.equal(hash, input.fingerprint, 'Job instructions drifted for ' + repo)
       total += plans.length
       const warnings = view.health.filter(h => !h.reason.startsWith('First check pending'))
@@ -180,4 +192,53 @@ async function snapshot(capture, baseline = false) {
     writeFileSync(communityFile, JSON.stringify(community, null, 2) + '\n')
   }
   console.log(capture ? 'Captured' : 'Replayed', total, 'jobs across', count, 'projects.')
+}
+
+// Read-only preview using the local GitHub CLI. No inference or review writes.
+async function discoverJobs(ids) {
+  const pending = projects.filter(p => !ids.length || ids.includes(p.id))
+  assert.ok(pending.length && ids.every(id => pending.some(p => p.id === id)), 'Use published project IDs')
+  const results = {}
+  await Promise.all(Array.from({ length: 3 }, async () => {
+    while (pending.length) {
+      const p = pending.shift()
+      const repo = repoName(p)
+      const meta = await github('repos/' + repo)
+      assert.ok(meta.private === false && !meta.archived && meta.full_name.toLowerCase() === repo, repo)
+      const read = async (url, init) => {
+        if (url === 'https://api.github.com/graphql') {
+          const { query, variables } = JSON.parse(init.body)
+          const { stdout } = await promisify(execFile)('gh', ['api', 'graphql', '-f', 'query=' + query,
+            '-f', 'owner=' + variables.owner, '-f', 'repo=' + variables.repo], { maxBuffer: 8 * 1024 * 1024, timeout: 30000 })
+          return Response.json(JSON.parse(stdout))
+        }
+        assert.ok(url.startsWith('https://api.github.com/repos/' + repo + '/'))
+        try {
+          return Response.json(await github(url.slice('https://api.github.com/'.length)))
+        } catch (error) {
+          if (error.message.includes('HTTP 404')) return new Response(null, { status: 404 })
+          throw error
+        }
+      }
+      const items = []
+      const issue = saved[repo].checks.find(c => c.kind === 'issue')
+      await out.exports.fetchCommunity(repo, Date.now(), new Headers(), issue && Number(issue.path.split('/')[1]),
+        undefined, read, { project: p.id, items })
+      const failures = []
+      for (const channel of out.exports.channels) {
+        if (channel === 'discussions' && !meta.has_discussions) continue
+        try {
+          items.push(...await out.exports.scan(p.id, repo, channel, new Headers(), 'local-cli', read))
+        } catch {
+          failures.push(channel)
+        }
+      }
+      const candidates = out.exports.filterCandidates(p, items, [])
+      results[p.id] = { repo, candidates, failures }
+      console.log(p.id, candidates.length, 'candidates', failures.length ? 'unavailable ' + failures.join(', ') : '')
+    }
+  }))
+  mkdirSync('work', { recursive: true })
+  const sorted = Object.fromEntries(Object.keys(results).sort().map(k => [k, results[k]]))
+  writeFileSync('work/contribution-leads.json', JSON.stringify(sorted, null, 2) + '\n')
 }

@@ -366,8 +366,15 @@ const guides = new Map(edition.flatMap((entry) =>
 const noCode = new Map(githubProjects().flatMap((p) =>
   p.sources.filter((source) => source.noCode).map((source) => [source.url, source] as const)
 ))
+// Retire editorial suggestions on saved installations without losing the reference.
+const retired = new Set(['Suggest a character', 'Test the mobile map', 'Share measurements'])
 export function withGuide(source: Source): Source {
   if (source.by) return source
+  if (source.label === 'Fix a building on the map' && source.url.endsWith('/opencities/blob/main/CONTRIBUTING.md#good-first-contributions'))
+    return { ...source, label: 'Add your hometown', detail: 'Find a town missing from the map and build its first five-stop tour.' }
+  if ((source.label === 'Improve the problem browser' && source.url.endsWith('/open-math-agents/blob/main/CONTRIBUTING.md#code')) ||
+      retired.has(guides.get(source.url)?.label || ''))
+    return { ...source, role: 'Article', label: 'Project reference', detail: undefined, noCode: undefined }
   const guide = guides.get(source.url)
   if (guide) return { ...source, ...guide }
   const pick = noCode.get(source.url)

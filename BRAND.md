@@ -36,7 +36,7 @@ Use a precise verb for the destination. “Explore the station” needs a workin
 | --- | --- |
 | The maker posted an open request | “The team is looking for a drawing of the west roof.” Link to the request. |
 | The guide describes a way to contribute | “The project’s guide explains how to add a source.” Link to those instructions. |
-| An editor spotted a possibility | “An idea from CommonJam” makes the source clear. Only offer it where the maker welcomes suggestions. |
+| An editor spotted a possibility | Keep it in review until a public source shows the project welcomes the work. |
 | The maker described using AI | “The team says it used AI to match photographs to the floor plan.” Only describe uses the maker confirms. |
 | An invitation closed | “This request has closed.” Say the team found the drawing only if they confirmed it. |
 

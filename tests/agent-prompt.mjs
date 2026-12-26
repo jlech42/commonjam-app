@@ -21,7 +21,7 @@ const [city, bay] = picks
 
 test('The repository picks have revision-specific license links and distinct first tasks', () => {
   const tasks = [
-    'roof shape',
+    'hometown',
     'game link',
     'Cambridge street corner',
     'keyboard navigation',
@@ -115,13 +115,13 @@ test('Only a plain issue link in the same repository is accepted', () => {
   }
 })
 
-test('OpenCities offers three independent tasks using only known guide filenames', () => {
+test('OpenCities offers two independent tasks using only known guide filenames', () => {
   const tasks = waysToHelp({ ...city, community: { docs: ['AGENTS.md', '../unexpected'] } })
   assert.deepEqual(
     tasks.map((t) => t.label),
-    ['Fix a building on the map', 'Add your hometown', 'Improve a translation']
+    ['Add your hometown', 'Improve a translation']
   )
-  assert.equal(new Set(tasks.map((t) => t.text)).size, 3)
+  assert.equal(new Set(tasks.map((t) => t.text)).size, 2)
   for (const t of tasks) {
     assert.match(t.text, /blob\/HEAD\/AGENTS.md/)
     assert.doesNotMatch(t.text, /unexpected/)

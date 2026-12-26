@@ -19,6 +19,8 @@ const bundle = await build({
       export { Feed, Profile, Collection } from './components/jam/feed'
       export { Detail } from './components/jam/detail'
       export { Context } from './components/jam/context'
+      export { Context as WorkflowContext } from './components/workflows/shared'
+      export { JobQueue } from './components/workflows/job-review'
     `,
     resolveDir: process.cwd(),
   },
@@ -47,6 +49,23 @@ function page(path = '/', snapshot = view, component = Feed, props = {}) {
   }, createElement(component, props)))
 }
 
+test('Only reviewers see contribution evidence, drafting status and publishing controls', () => {
+  const { JobQueue, WorkflowContext } = out.exports
+  const leads = [{ id: 'task', project: deep.id, kind: 'guide', label: 'Test the demo', detail: 'Share what you saw.',
+    checked: now, status: 'pending', evidence: 'Please try <demo>', url: 'https://github.com/example/demo', version: 1 }]
+  const queue = member => renderToStaticMarkup(createElement(WorkflowContext.Provider, { value: {
+    snapshot: { ...view, member, leads, discovery: { ai: true, discussions: false, overdue: 2 } },
+  } }, createElement(JobQueue)))
+  assert.equal(queue(null), '')
+  assert.equal(queue({ staff: false }), '')
+  const panel = queue({ staff: true })
+  assert.match(panel, /Contribution drafts · 1 pending/)
+  assert.match(panel, /AI drafting enabled · Discussions off · 2 source checks/)
+  assert.match(panel, /Please try &lt;demo&gt;/)
+  assert.match(panel, /Read original source/)
+  assert.match(panel, /Approve and publish/)
+})
+
 test('Discover restores project sorting and keeps retired personal links on the default view', () => {
   const projects = [2, 517, 30].map((stars, i) => ({
     ...deep, id: 'project-' + i, listed: now - i, githubStats: { stars, checked: now, created: now - i, week: 9 },
@@ -63,14 +82,21 @@ test('Discover restores project sorting and keeps retired personal links on the 
   }
 })
 
-test('Requests from makers come before guides, and guides before CommonJam’s ideas', () => {
+test('Requests come before guides and retired ideas leave the project visible', () => {
   const s = editorialState(false)
   out.exports.addDecemberEdition(s)
   const projects = discover(snapshot(s, null, false, now), s).projects
     .map(p => ({ ...p, githubStats: { stars: p.id === 'open-math-agents' ? 900 : 1, checked: now, created: now } }))
   const order = select({ ...view, projects }, parseFilter(new URLSearchParams('help=1')), now).map(p => p.id)
   const at = id => order.indexOf(id)
-  assert.ok(at('snowball-rave') < at('tailfin') && at('tailfin') < at('open-math-agents'))
+  assert.ok(at('snowball-rave') >= 0 && at('snowball-rave') < at('tailfin'))
+  assert.equal(at('open-math-agents'), -1)
+  const discovery = page('/?n=60', { ...view, projects })
+  assert.match(discovery, /data-id="open-math-agents"/)
+  for (const p of projects) {
+    const detail = page('/project/' + p.id, view, Detail, { p })
+    assert.doesNotMatch(detail, /Fix a building on the map|Improve the problem browser|Suggest a character|Test the mobile map|Share measurements/)
+  }
   assert.equal(at('deep-field'), -1)
 })
 
@@ -212,7 +238,7 @@ test('Every listed job has its own steps and says who asked for it', () => {
   out.exports.addDecemberEdition(s)
   const projects = discover(snapshot(s, null, false, now), s).projects
     .filter(p => p.id !== 'commonjam' && p.sources.some(source => source.role === 'Contribution guide'))
-  assert.equal(projects.length, 29)
+  assert.equal(projects.length, 25)
   const kinds = {}
   for (const p of projects) {
     const [job] = out.exports.jobs(p)
@@ -229,7 +255,7 @@ test('Every listed job has its own steps and says who asked for it', () => {
     const repo = p.sources.find(source => source.role === 'Repository').url.toLowerCase()
     if (job.finish.url) assert.ok(job.finish.url.toLowerCase().startsWith(repo + '/'), p.id)
   }
-  assert.deepEqual(kinds, { request: 16, guide: 8, idea: 5 })
+  assert.deepEqual(kinds, { request: 16, guide: 9 })
   const saved = projects.find(p => p.id === 'speakstill')
   const edited = { ...saved, sources: saved.sources.map(source => ({ ...source, by: 'reader' })) }
   assert.equal(out.exports.jobs(edited)[0].origin, 'issue')
@@ -264,7 +290,7 @@ test('Maintainer guides are discoverable and removed links stay removed', () => 
   const help = () => select(live(), { ...defaults, help: true }, now)
   const guides = help()
   assert.equal(live().projects.length, 48)
-  assert.equal(guides.length, 30)
+  assert.equal(guides.length, 26)
   assert.deepEqual(ids('Find projects I can contribute to', live().projects).sort(), guides.map(p => p.id).sort())
   const html = page('/?help=1&n=60', live())
   for (const project of guides) {
@@ -276,9 +302,9 @@ test('Maintainer guides are discoverable and removed links stay removed', () => 
   }
   const link = s.projects.find(p => p.id === 'tokyo-subway-simulator').sources.find(src => src.role === 'Contribution guide')
   link.role = 'Article'
-  assert.equal(help().length, 30)
+  assert.equal(help().length, 26)
   s.blocked.push(link.url)
-  assert.equal(help().length, 29)
+  assert.equal(help().length, 25)
   assert.ok(!page('/', live()).includes(link.url))
 })
 
@@ -390,7 +416,7 @@ test('Requests respect blocked links, listed URLs and merged projects', () => {
 
 test('Saved guides say they need no code only while their text is ours', () => {
   const s = savedDatabase()
-  const earlier = ['builtbyhumans', 'evening-on-the-nile', 'family-chronicle', 'open-cambridge', 'school-remembers', 'water-vs-concrete']
+  const earlier = ['builtbyhumans', 'open-cambridge', 'school-remembers']
   assert.deepEqual(noCode(s), earlier)
   assert.ok(!JSON.stringify(s).includes('noCode'))
   const guide = id => s.projects.find(p => p.id === id).sources.find(source => source.role === 'Contribution guide')
@@ -400,7 +426,7 @@ test('Saved guides say they need no code only while their text is ours', () => {
   assert.equal(publicView(s).find(p => p.id === 'open-cambridge').sources.find(source => source.role === 'Contribution guide').detail,
     'Write a script that imports bus stops.')
   out.exports.addDecemberEdition(s)
-  assert.equal(noCode(s).length, 14)
+  assert.equal(noCode(s).length, 12)
 })
 
 test('CommonJam offers an unprivileged, credited no-code task and links to the application source', () => {

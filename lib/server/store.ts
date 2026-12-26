@@ -7,6 +7,8 @@ import { initial, snapshot, type Actor, type State } from './model'
 
 export interface Bindings {
   DB?: D1Database
+  AI?: { run(model: string, inputs: Record<string, unknown>): Promise<unknown> }
+  JAM_DISCUSSIONS_TOKEN?: string
   JAM_BETA?: string
   JAM_LIVE?: string
   JAM_OPEN?: string
@@ -38,6 +40,8 @@ export interface Store {
 type RecordSet = { revision: string; s: State }
 
 export const schema = [
+  'CREATE TABLE IF NOT EXISTS jam_lead_scans(scope TEXT, project TEXT, repo TEXT, channel TEXT, checked INTEGER, attempted INTEGER, data TEXT, PRIMARY KEY(scope,project,repo,channel))',
+  'CREATE TABLE IF NOT EXISTS jam_lead_reviews(scope TEXT, id TEXT, status TEXT, version INTEGER, copy TEXT, model TEXT, PRIMARY KEY(scope,id))',
   'CREATE TABLE IF NOT EXISTS jam_source_checks(scope TEXT, repo TEXT, url TEXT, status TEXT, attempted INTEGER, checked INTEGER, revision TEXT, PRIMARY KEY(scope,repo,url))',
   'CREATE TABLE IF NOT EXISTS jam_job_versions(scope TEXT, repo TEXT, checked INTEGER, data TEXT, PRIMARY KEY(scope,repo,checked))',
   'CREATE TABLE IF NOT EXISTS jam_github_hourly(scope TEXT, hour INTEGER, repo TEXT, created INTEGER, stars INTEGER, checked INTEGER, recent INTEGER, PRIMARY KEY(scope,hour,repo))',

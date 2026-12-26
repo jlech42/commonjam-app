@@ -4,6 +4,9 @@ This log covers changes people can see or verify. For a correction, follow the [
 
 ## Upcoming
 
+- The directory keeps projects visible when their last invitation disappears. Five editor-created suggestions have been retired.
+- Reviewers can [discover contributions](docs/sourcing.md#discover-and-review-contributions) in GitHub issues, discussions, guides and roadmaps, edit AI-assisted drafts, and withdraw a job when the work changes.
+
 - Discover shows projects first. Open a project to try it and explore its jobs, or choose Contribute to browse by task. Popular, Newest and Trending are available again.
 - Scheduled checks flag changed instructions, unavailable sources and stale activity for reviewers. Contributors can [replay the catalog](docs/sourcing.md#replay-a-catalog) locally.
 

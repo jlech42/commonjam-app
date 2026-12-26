@@ -28,6 +28,8 @@ const prepare = (config = build, current = bindings, crons = [{ cron }], id = da
 test('The release uses the current Worker bindings without provisioning resources or copying secrets', () => {
   const result = prepare()
   assert.equal(result.d1_databases[0].database_id, database)
+  assert.deepEqual(result.ai, { binding: 'AI' })
+  assert.equal(build.ai, undefined)
   assert.deepEqual(result.vars, { ...build.vars, JAM_FROM: sender, JAM_LOGIN_TEMPLATE: template })
   assert.equal(build.d1_databases[0].database_id, placeholder)
   assert.equal(build.vars.JAM_LOGIN_TEMPLATE, 'local-test-template')
