@@ -1,4 +1,6 @@
 import { applyChecks, observations, refreshSources } from './source-checks'
+import { readLeads, refreshLeads, writeScan } from './job-review'
+import type { Candidate } from './leads'
 import { recipeVersion } from '../how-to-help'
 import type { Project, Snapshot } from '@/lib/jam'
 import communityBaseline from './community-baseline.json'
@@ -112,6 +114,7 @@ export async function withGithubStats(
     return new Map()
   })
   if (view.member?.staff) view.health = []
+  const eligible = new Map<string, Project>()
   initial.forEach(add)
   for (const p of view.projects) {
     const repo = repoName(p)
@@ -150,11 +153,12 @@ export async function withGithubStats(
       ),
       commit: info.commit && allowed(root + '/commit/' + info.commit.sha) ? info.commit : undefined,
     }
-    applyChecks(view, p, repo, checks, store.now, blocked)
+    if (applyChecks(view, p, repo, checks, store.now, blocked)) eligible.set(repo, p)
     if (info.unavailableIssue)
       p.sources = p.sources.filter(s =>
         s.role !== 'Contribution guide' || !sameUrl(s.url, root + '/issues/' + info.unavailableIssue))
   }
+  await readLeads(store, view, eligible, blocked).catch(() => console.warn('Job review queue unavailable'))
   return view
 }
 
@@ -267,8 +271,11 @@ export async function refreshGithubStats(store: Store, projects: Project[], bloc
     const guide = sources.get(repo)?.sources.find(s => s.role === 'Contribution guide')
     const issue = guide?.url.match(/^https:\/\/github\.com\/([\w-]+\/[\w.-]+)\/issues\/(\d+)$/i)
     const featured = issue?.[1].toLowerCase() === repo ? Number(issue[2]) : undefined
-    const community = await fetchCommunity(repo, now, headers, featured, cached).catch(() => undefined)
+    const project = sources.get(repo)!
+    const discovery = { project: project.id, items: [] as Candidate[] }
+    const community = await fetchCommunity(repo, now, headers, featured, cached, fetch, discovery).catch(() => undefined)
     if (community) {
+      writes.push(writeScan(store, project, repo, 'issues', discovery.items))
       writes.push(db.prepare(
         `INSERT INTO jam_community(scope,repo,created,data) VALUES(?,?,?,?)
           ON CONFLICT(scope,repo) DO UPDATE SET created=excluded.created,data=excluded.data
@@ -292,6 +299,7 @@ export async function refreshGithubStats(store: Store, projects: Project[], bloc
       ).bind(scope, repo, 'https://github.com/' + repo, row === 'unavailable' ? row : 'ok', now, now, ''))
     }
     if (!row || row === 'unavailable') {
+      current.delete(repo)
       failures.push(repo + ':stars')
       continue
     }
@@ -318,6 +326,10 @@ export async function refreshGithubStats(store: Store, projects: Project[], bloc
   }
   if (writes.length) {
     if (minute % 60 === 0) {
+      writes.push(db.prepare(
+        "DELETE FROM jam_lead_reviews WHERE scope=? AND id NOT IN (SELECT json_extract(j.value,'$.id') FROM jam_lead_scans s,json_each(s.data) j WHERE s.scope=?)"
+      ).bind(scope, scope))
+      writes.push(db.prepare('DELETE FROM jam_lead_scans WHERE scope=? AND attempted<?').bind(scope, now - 30 * DAY))
       writes.push(db.prepare('DELETE FROM jam_job_versions WHERE scope=? AND checked<?').bind(scope, now - 30 * DAY))
       writes.push(db.prepare('DELETE FROM jam_source_checks WHERE scope=? AND attempted<?').bind(scope, now - 30 * DAY))
       writes.push(db.prepare('DELETE FROM jam_github_stars WHERE scope=? AND day<?').bind(scope, day(now) - 16))
@@ -336,6 +348,7 @@ export async function refreshGithubStats(store: Store, projects: Project[], bloc
   if (writes.length) await db.batch(writes)
   // Only check source files after a successful public repository lookup.
   const verified = new Map([...sources].filter(([repo]) => current.has(repo)))
-  await refreshSources(store, verified, headers, blocked)
+  await refreshSources(store, verified, headers, blocked, 3)
+  await refreshLeads(store, verified, headers, blocked).catch(() => console.warn('Job discovery unavailable'))
   if (failures.length) console.error({ event: 'github-refresh', failures, attempted: pending.length + due.length })
 }

@@ -1,3 +1,4 @@
+import { decide } from '@/lib/server/job-review'
 import { withGithubStats } from '@/lib/server/github-stats'
 import { env, waitUntil } from 'cloudflare:workers'
 import type { Action, Snapshot } from '@/lib/jam'
@@ -122,7 +123,12 @@ async function handle(request: Request) {
       if (row) await row.run()
       return Response.json({ ok: true }, { headers })
     }
-    if (input) {
+    if (input?.type === 'review-job') {
+      check(actor?.staff && store.env.JAM_OPEN === '1', 'Reviewer access required.', 403)
+      const view = await withGithubStats(store, renderSnapshot(store, currentState.s, actor), currentState.s.blocked)
+      await decide(store, view, input)
+      message = input.decision === 'approved' ? 'Job approved.' : 'Job declined.'
+    } else if (input) {
       const session = await auth(request, store, currentState.s, actor, input, headers)
       if (input.type === 'delete-account') {
         check(actor, 'Sign in to delete your account.', 401)

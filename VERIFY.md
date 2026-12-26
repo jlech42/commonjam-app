@@ -5,7 +5,7 @@ Why did a project appear first? Did its maker ask for help? You can check a list
 ## Check one request without installing anything
 
 1. Open [CommonJam](https://commonjam.com) while signed out. Pick a project, open its ways to help and copy the public CommonJam project link.
-2. Follow the task to its original issue or contribution guide. Compare the repository owner, requested work and expected result. For an issue, check whether someone has already taken it. A general invitation to contribute can support several possible tasks. Each project page says whether the maker asked, the guide describes it or CommonJam suggested it. Check that this is right.
+2. Follow the task to its original issue or contribution guide. Compare the repository owner, requested work and expected result. For an issue, check whether someone has already taken it. A general invitation to contribute can support several possible tasks. Check that the project page distinguishes a maker request from an issue, discussion or project document.
 3. If you chose **No code**, identify a result you could send back without writing code. For example, a keyboard test could record where focus landed after closing a dialog.
 4. Follow the license link. Check which files it covers and whether the task involves separately credited artwork or data.
 

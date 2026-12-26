@@ -1,3 +1,4 @@
+import { JobQueue } from './job-review'
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, ChevronDown, Inbox as Tray } from 'lucide-react'
 import type { Project, Proposal, Receipt, Snapshot } from '@/lib/jam'
@@ -326,6 +327,7 @@ export function Inbox({ staff }: { staff: boolean }) {
               ))}
             </section>
           )}
+          {staff && <JobQueue />}
           {staff && member.staff && snapshot.health && (
             <details className="wf-note wf-stack">
               <summary>Catalog checks · {snapshot.health.length} to review</summary>

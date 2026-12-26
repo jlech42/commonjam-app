@@ -14,7 +14,7 @@ const tasks = new Map([
   ],
   [
     'william-wei-zhu/opencities',
-    'Ask me for a place I know and a building I want to improve. Find its data and compare one roof shape or height with a permitted public source. Show me the evidence, the smallest proposed edit and how to check it on the map.',
+    'Ask which hometown I want to add. Check the places directory, open issues and pull requests for duplicates. Follow the project’s new-place instructions, find public sources for five landmarks and plan a local preview and readiness check.',
   ],
   [
     'burhanazeem/open-cambridge',
@@ -263,15 +263,6 @@ export function waysToHelp(p: Project): Opportunity[] {
   }
   if (trusted && slug === 'william-wei-zhu/opencities') {
     result.push(
-      {
-        label: 'Add your hometown',
-        detail: 'Find a town missing from the map and build its first five-stop tour.',
-        url: trusted,
-        text: prompt(
-          'Ask which hometown I want to add. Check the places directory, open issues and pull requests for duplicates. Follow the project’s new-place instructions, find public sources for five landmarks and plan a local preview and readiness check.',
-          trusted
-        ),
-      },
       {
         label: 'Improve a translation',
         detail: 'Pick a language you know and make one map control easier to understand.',

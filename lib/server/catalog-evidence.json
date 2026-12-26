@@ -188,7 +188,7 @@
   "radwahamada1/nile-street": {
     "id": "evening-on-the-nile",
     "recipeVersion": 1,
-    "recipe": "c8622b4cc57411feadb1ec5657a46e48e3bdb50aae3fa579692769c0ec49d81f",
+    "recipe": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "checks": [
       {
         "kind": "readme",
@@ -205,27 +205,15 @@
       {
         "kind": "site",
         "url": "https://radwahamada1.github.io/nile-street/"
-      },
-      {
-        "kind": "guide",
-        "url": "https://github.com/radwahamada1/nile-street/issues",
-        "path": "issues?state=open&per_page=1",
-        "revision": "available"
-      },
-      {
-        "kind": "step",
-        "url": "https://github.com/radwahamada1/nile-street/issues/new/choose",
-        "path": "issues?state=open&per_page=1",
-        "revision": "available"
       }
     ],
     "checked": 1798313237365,
-    "snapshot": "c8622b4cc57411feadb1ec5657a46e48e3bdb50aae3fa579692769c0ec49d81f"
+    "snapshot": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "levisek/family-chronicle": {
     "id": "family-chronicle",
     "recipeVersion": 1,
-    "recipe": "cbfe644f9b4bcd873d073d793a12640577371b3977c64a05ccee6f26c180a653",
+    "recipe": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "checks": [
       {
         "kind": "readme",
@@ -242,22 +230,10 @@
       {
         "kind": "site",
         "url": "https://levisek.github.io/family-chronicle/"
-      },
-      {
-        "kind": "guide",
-        "url": "https://github.com/Levisek/family-chronicle/issues",
-        "path": "issues?state=open&per_page=1",
-        "revision": "available"
-      },
-      {
-        "kind": "step",
-        "url": "https://github.com/Levisek/family-chronicle/issues/new/choose",
-        "path": "issues?state=open&per_page=1",
-        "revision": "available"
       }
     ],
     "checked": 1798313237365,
-    "snapshot": "a618ef0ac706c02e601c044c10a590efaf76689c6c38d5caaabcac41b355f858"
+    "snapshot": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "hearthewild/farm-stories": {
     "id": "farm-stories",
@@ -549,7 +525,7 @@
   "lefttosolve2/open-math-agents": {
     "id": "open-math-agents",
     "recipeVersion": 1,
-    "recipe": "221890411db241c3258af76dfca68facdd9cc1fe5dd14755221ba1e8a6da0430",
+    "recipe": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "checks": [
       {
         "kind": "readme",
@@ -566,21 +542,15 @@
       {
         "kind": "site",
         "url": "https://lefttosolve.com/"
-      },
-      {
-        "kind": "guide",
-        "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/CONTRIBUTING.md#code",
-        "path": "contents/CONTRIBUTING.md?ref=main",
-        "revision": "cce26d17153d25ab4ba90fbd1033fbcbfee71a7d"
       }
     ],
     "checked": 1798313237365,
-    "snapshot": "24249a8898d715da7b46d1c963793ea1d3c22c2ffd3badffcbdd308bc1010b15"
+    "snapshot": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "william-wei-zhu/opencities": {
     "id": "opencities",
     "recipeVersion": 1,
-    "recipe": "7bdc64d63567b3857f93707859f82de2469d5920df635f929f8e10fa4a7b33df",
+    "recipe": "93753cb337c95d4625195f736a7df4e66d2906146bef07d8c625ff2f14ad4a95",
     "checks": [
       {
         "kind": "readme",
@@ -606,7 +576,7 @@
       }
     ],
     "checked": 1798313237365,
-    "snapshot": "226216934e7d42c1174d0e1891450f5b033c7e932215908cdfacb63afc5f5db3"
+    "snapshot": "6ba17aa7e13b2e90cfcddb266792f0835a3c186b60e71abcb0872d65a24f2fbc"
   },
   "canbmaj7/openstand": {
     "id": "openstand",
@@ -906,7 +876,7 @@
   "ps23102004/water-vs-concrete": {
     "id": "water-vs-concrete",
     "recipeVersion": 1,
-    "recipe": "313c5b40a5c5d04c750ffdd7b6348630f6a55b45ec303628d7c775a750c0a3f0",
+    "recipe": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "checks": [
       {
         "kind": "readme",
@@ -923,15 +893,9 @@
       {
         "kind": "site",
         "url": "https://ps23102004.github.io/water-vs-concrete/"
-      },
-      {
-        "kind": "guide",
-        "url": "https://github.com/Ps23102004/water-vs-concrete/blob/main/README.md#contributing",
-        "path": "contents/README.md?ref=main",
-        "revision": "0da29f4583bf8284d1757ac7056a2032d71d6115"
       }
     ],
     "checked": 1798313237365,
-    "snapshot": "313c5b40a5c5d04c750ffdd7b6348630f6a55b45ec303628d7c775a750c0a3f0"
+    "snapshot": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   }
 }

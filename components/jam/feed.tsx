@@ -92,7 +92,7 @@ export function Entry({ p, standalone = false }: { p: Project; standalone?: bool
   const invitation = offer && 'title' in offer ? offer : undefined
   const opportunities = standalone ? [] : jobs(p)
   const count = opportunities.length + Number(!!invitation)
-  const job = tasks && !invitation ? opportunities[0] : undefined
+  const job = tasks && !invitation ? opportunities.find(j => !filter.noCode || j.noCode) : undefined
   const title = tasks ? invitation?.title || job?.label : undefined
   const project = projectPath(p.id)
   return (
@@ -117,7 +117,6 @@ export function Entry({ p, standalone = false }: { p: Project; standalone?: bool
         </p>
         <div className="meta">
           {!standalone && needsNoCode(p, now) && <b className="badge no-code">No code</b>}
-          {job?.origin === 'idea' && <span>CommonJam’s idea</span>}
           {p.maker && (
             <span>
               By <Person name={p.maker} />

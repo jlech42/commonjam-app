@@ -23,8 +23,8 @@ export default function Guide() {
               </p>
               <p>
                 Choose <strong>Contribute</strong> to start with a task. Maker requests come first,
-                followed by project guides and open GitHub issues, then CommonJam ideas.
-                Each job links to its source. Choose <strong>No code</strong> to find work like testing a keyboard shortcut.
+                followed by guides, public discussions, roadmaps and open GitHub issues.
+                Each job links to its source. Reviewers check AI-assisted descriptions before publication. Choose <strong>No code</strong> to find work like testing a keyboard shortcut.
               </p>
               <p>
                 We check GitHub regularly and take down a request when it closes, when the maker gives it to someone

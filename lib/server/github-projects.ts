@@ -25,8 +25,8 @@ const finds: Find[] = [
       'Start on a street you know and look up. One contributor can fix the shape of a roof, another can model a landmark, and a whole city can become the setting for someone else’s project.',
     scope: 'Original code. City data is mostly ODbL and has separate attribution requirements.',
     guide: [
-      'Fix a building on the map',
-      'Pick a building you know. Compare its roof or height with a public source and propose one correction.',
+      'Add your hometown',
+      'Find a town missing from the map and build its first five-stop tour.',
       '#good-first-contributions',
     ],
   },

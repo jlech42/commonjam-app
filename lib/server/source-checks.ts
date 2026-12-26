@@ -58,7 +58,7 @@ async function observe(repo: string, check: Check, headers: Headers) {
   return sha
 }
 
-export async function refreshSources(store: Store, sources: Map<string, Project>, headers: Headers, blocked: string[]) {
+export async function refreshSources(store: Store, sources: Map<string, Project>, headers: Headers, blocked: string[], limit = 6) {
   if (store.scope !== 'live' || store.readOnly || store.env.JAM_OPEN !== '1') return
   const { db, now, scope } = store
   const rows = await observations(store)
@@ -69,8 +69,8 @@ export async function refreshSources(store: Store, sources: Map<string, Project>
       const due = last ? last.attempted + (last.status === 'retry' ? hour / 4 : interval(c)) : 0
       return due <= now ? [{ repo, c, last, due }] : []
     }))
-  // Together with the GitHub activity batches this uses at most 47 outbound reads.
-  const batch = pending.sort((a, b) => a.due - b.due).slice(0, 6)
+  // Reserve three outbound reads for document discovery and drafting.
+  const batch = pending.sort((a, b) => a.due - b.due).slice(0, limit)
   const writes = await Promise.all(batch.map(async ({ repo, c, last }) => {
     const value = await observe(repo, c, headers).catch(() => '')
     const status = !value ? 'retry' : ['missing', 'redirect'].includes(value) ? value : 'ok'
@@ -84,7 +84,7 @@ export async function refreshSources(store: Store, sources: Map<string, Project>
 }
 
 export function applyChecks(view: Snapshot, p: Project, repo: string, rows: Map<string, Observation>, now: number, blocked: string[]) {
-  if (!repo) return
+  if (!repo) return false
   function flag(reason: string, url: string, checked?: number) {
     view.health?.push({ id: p.id, title: p.title, reason, url, checked })
   }
@@ -100,6 +100,7 @@ export function applyChecks(view: Snapshot, p: Project, repo: string, rows: Map<
   const plan = checks(p, repo)
   const repository = rows.get(key(repo, root))
   let pause = repository?.status === 'unavailable'
+  let safe = !pause
   if (pause) {
     flag('Repository archived, moved or unavailable', root, repository?.checked)
     if (activity) activity.issues = []
@@ -142,6 +143,7 @@ export function applyChecks(view: Snapshot, p: Project, repo: string, rows: Map<
     if (isGuide && checked && checked <= now) p.guideChecked = checked
     if ((isGuide || c.kind === 'step') && (changed || expired || broken)) pause = true
     if (c.kind === 'license' && (changed || broken)) {
+      safe = false
       pause = true
       if (activity) activity.issues = []
     }
@@ -151,4 +153,5 @@ export function applyChecks(view: Snapshot, p: Project, repo: string, rows: Map<
     if (activity) activity.issues = activity.issues?.filter(i => !sameUrl(guide.url, root + '/issues/' + i.number))
     delete p.guideChecked
   }
+  return safe
 }

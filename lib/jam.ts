@@ -102,7 +102,19 @@ export interface Idea {
   added: number
   status: 'sent' | 'seen' | 'useful'
 }
+export type LeadKind = 'issue' | 'discussion' | 'readme' | 'guide' | 'roadmap'
+export type JobCopy = { label: string; detail: string; noCode: boolean }
+export type ReviewedJob = JobCopy & { url: string; kind: LeadKind; checked: number }
+export type Lead = ReviewedJob & {
+  id: string
+  project: string
+  evidence: string
+  status: 'pending' | 'approved' | 'declined'
+  model?: string
+  version: number
+}
 export interface Project {
+  reviewedJobs?: ReviewedJob[]
   id: string
   title: string
   tagline?: string
@@ -208,6 +220,8 @@ export interface Receipt {
   effect?: string
 }
 export interface Snapshot {
+  leads?: Lead[]
+  discovery?: { ai: boolean; discussions: boolean; overdue: number }
   health?: { id: string; title: string; reason: string; url: string; checked?: number }[]
   archive?: Project[]
   launch?: { opens: number; requests: number; ideas: number; useful: number; follows: number; saves: number; projects: number }
@@ -232,6 +246,7 @@ export interface Snapshot {
   message?: string
 }
 export type Action =
+  | { type: 'review-job'; id: string; version: number; decision: 'approved' | 'declined'; copy?: JobCopy }
   | { type: 'redeem'; token: string; handle?: string }
   | { type: 'email'; email: string }
   | { type: 'login'; email: string; code: string; handle?: string; onboard?: boolean }
@@ -271,7 +286,8 @@ export function contribution(p: Project, now: number) {
 }
 export function needsNoCode(p: Project, now: number) {
   const guide = contribution(p, now)
-  return !!guide && 'noCode' in guide && !!guide.noCode
+  return !!guide && 'noCode' in guide && !!guide.noCode ||
+    (!p.archived && !p.unavailable && !p.frozen && !!p.reviewedJobs?.some(j => j.noCode))
 }
 
 export function projectPath(id: string) {

@@ -1,9 +1,8 @@
 import { activeInvite, sourceRepository, type Project } from './jam'
-import { waysToHelp, type Opportunity } from './agent-prompt'
+import { projectRepo, waysToHelp, type Opportunity } from './agent-prompt'
 
-// Who wants the job. A request was posted by the maker, a guide is a job the
-// project's own guide or form describes, and an idea is only CommonJam's.
-export type Origin = 'request' | 'guide' | 'issue' | 'idea'
+// Only explicitly verified maker requests receive the request label.
+export type Origin = 'request' | 'guide' | 'issue' | 'discussion' | 'readme' | 'roadmap'
 export type Step = string | { text: string; link: [label: string, url: string] }
 // Each job ends in one button: copy a prompt for a coding agent, copy a
 // starter reply and open the request, or open the page where the work happens.
@@ -12,7 +11,7 @@ export type Finish =
   | { kind: 'reply'; text: string; label?: string; url?: string }
   | { kind: 'open'; label: string; url?: string }
 type Plan = { origin: Origin; needs: string[]; steps: Step[]; finish: Finish }
-export type Job = Opportunity & Plan
+export type Job = Opportunity & Plan & { checked?: number }
 
 const account = 'A free GitHub account'
 const agent: Finish = { kind: 'agent' }
@@ -247,12 +246,12 @@ const plans: Record<string, Plan> = {
     finish: { kind: 'open', label: 'Open the map form' },
   },
   'https://github.com/william-wei-zhu/opencities/blob/main/contributing.md#good-first-contributions': {
-    origin: 'idea',
-    needs: ['A building you know', 'A coding agent, or some JavaScript', account],
+    origin: 'guide',
+    needs: ['A town you know', account],
     steps: [
-      { text: 'Find a building you know on the map.', link: ['Open OpenCities', 'https://opencities.dev/'] },
-      'Compare its roof or height with a public source.',
-      'Send one correction as a pull request, with a link to your source.',
+      { text: 'Check whether the town is already listed.', link: ['Open OpenCities', 'https://opencities.dev/'] },
+      'Follow the contribution guide to build a tour of five landmarks with public sources.',
+      'Preview the tour and run the project checks before proposing your change.',
     ],
     finish: agent,
   },
@@ -273,19 +272,6 @@ const plans: Record<string, Plan> = {
       url: 'https://github.com/burhanazeem/open-cambridge/issues/new/choose',
       text: 'Address: \nWhat the map shows: \nWhat I found: \nDate of the photo or record: \nSource: \nWhat I’m unsure about: ',
     },
-  },
-  'https://github.com/lefttosolve2/open-math-agents/blob/main/contributing.md#code': {
-    origin: 'idea',
-    needs: ['Some web development', account],
-    steps: [
-      {
-        text: 'Search for a problem and open it using only your keyboard.',
-        link: ['Open Left to Solve', 'https://lefttosolve.com/'],
-      },
-      'Note where you get stuck or lose track of the focus.',
-      'Fix one of those spots and send a pull request.',
-    ],
-    finish: agent,
   },
   'https://github.com/jlech42/builtbyhumans/blob/main/contributing.md#without-writing-code': {
     origin: 'guide',
@@ -327,56 +313,6 @@ const plans: Record<string, Plan> = {
       label: 'Copy report and open GitHub',
       url: 'https://github.com/EISELXxX/school-remembers/issues/new/choose',
       text: 'Browser and computer: \nWhat I pressed: \nWhat I expected: \nWhat happened: \nWhere the focus went after resetting the search: ',
-    },
-  },
-  'https://github.com/radwahamada1/nile-street/issues': {
-    origin: 'idea',
-    needs: ['An idea for a neighbor', account],
-    steps: [
-      { text: 'Visit the street and meet the people on it.', link: ['Open the street', 'https://radwahamada1.github.io/nile-street/'] },
-      'Think of someone who belongs there, one thing they do and one line they say.',
-      'Suggest them to the maker.',
-    ],
-    finish: {
-      kind: 'reply',
-      label: 'Copy idea and open GitHub',
-      url: 'https://github.com/radwahamada1/nile-street/issues/new/choose',
-      text: 'An idea for the street\n\nWho they are: \nWhat they do: \nSomething they say: ',
-    },
-  },
-  'https://github.com/levisek/family-chronicle/issues': {
-    origin: 'idea',
-    needs: ['A phone', account],
-    steps: [
-      {
-        text: 'Open the sample family on your phone and find the map.',
-        link: ['Open the sample', 'https://levisek.github.io/family-chronicle/'],
-      },
-      'Move, zoom and tap around. Notice anything that feels awkward.',
-      'Report it with your phone and browser. Leave out your own family’s details.',
-    ],
-    finish: {
-      kind: 'reply',
-      label: 'Copy report and open GitHub',
-      url: 'https://github.com/Levisek/family-chronicle/issues/new/choose',
-      text: 'Phone and browser: \nWhat I tried on the map: \nWhat I expected: \nWhat happened: ',
-    },
-  },
-  'https://github.com/ps23102004/water-vs-concrete/blob/main/readme.md#contributing': {
-    origin: 'idea',
-    needs: ['A published experiment', account],
-    steps: [
-      {
-        text: 'Run the drop test and pick one assumption in the model.',
-        link: ['Open the experiment', 'https://ps23102004.github.io/water-vs-concrete/'],
-      },
-      'Find a published measurement that supports or challenges it.',
-      'Share the source, the numbers with their units, and how the experiment differs.',
-    ],
-    finish: {
-      kind: 'reply',
-      label: 'Copy note and open GitHub',
-      text: 'Assumption in the model: \nPublished source: \nMeasured value and units: \nHow that experiment differs: ',
     },
   },
   'https://github.com/felixpy/tailfin/blob/main/contributing.md': {
@@ -443,18 +379,29 @@ function general(item: Opportunity): Plan {
 }
 
 export function jobs(p: Project): Job[] {
-  return waysToHelp(p)
+  if (p.demo || p.frozen || p.unavailable || p.archived || !projectRepo(p)) return []
+  const existing = waysToHelp(p)
     .filter((item) => !item.suggested)
     .map((item, i) => {
       // Only the first job has its own steps. A guide someone else added may ask for something different.
       const plan = !i && !item.by && item.url ? plans[item.url.toLowerCase()] : undefined
       return { ...item, ...(plan || general(item)) }
     })
+  if (!p.reviewedJobs?.length) return existing
+  const reviewed: Job[] = p.reviewedJobs.map(item => ({
+    ...item, origin: item.kind, text: '',
+    needs: [item.noCode ? 'No coding required' : 'Check the project requirements'],
+    steps: ['Read the original source and check that help is still needed.', item.detail],
+    finish: { kind: 'open', url: item.url, label: 'Open the original source' },
+  }))
+  const primary = existing.filter(j => j.origin !== 'issue')
+  const other = existing.filter(j => j.origin === 'issue' && !reviewed.some(r => r.url === j.url))
+  return [...primary, ...reviewed, ...other.slice(0, Math.max(0, 3 - primary.length - reviewed.length))]
 }
 
-// Makers' own requests come first, then jobs from a guide, then our ideas.
+// Prioritize verified maker requests.
 export function rank(p: Project, now: number) {
   if (activeInvite(p, now)) return 3
   const job = jobs(p)[0]
-  return job ? { request: 3, issue: 2, guide: 2, idea: 1 }[job.origin] : 0
+  return job?.origin === 'request' ? 3 : job ? 2 : 0
 }

@@ -34,6 +34,7 @@ export function releaseConfig(build, bindings, schedules, database) {
     throw new Error('Check the GitHub refresh schedule before deploying')
   return {
     ...build,
+    ai: { binding: 'AI' },
     d1_databases: [{ ...db, database_id: database }],
     vars: { ...build.vars, JAM_FROM: sender, JAM_LOGIN_TEMPLATE: template },
   }
