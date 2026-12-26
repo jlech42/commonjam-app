@@ -38,6 +38,7 @@ export const licenses = [
   'GPL-2.0-only',
   'GPL-3.0-only',
   'AGPL-3.0-only',
+  'AGPL-3.0-or-later',
   'LGPL-3.0-only',
   'MPL-2.0',
   'Unlicense',

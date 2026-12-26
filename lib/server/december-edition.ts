@@ -3,7 +3,7 @@ import { urlKey } from '../url'
 import type { State } from './model'
 import { githubProjectCount, githubProjects } from './github-projects'
 import { commonJamProject } from './commonjam-project'
-import { helpRequests } from './help-requests'
+import { helpRequests, originalRequestCount, requestCount } from './help-requests'
 
 // Reviewed 24 Dec 2026. License scope applies to the code at the linked revision.
 // Public discussions are sources, never ownership claims or private inbox opt-ins.
@@ -290,8 +290,9 @@ export function addDecemberEdition(s: State) {
   // Earlier snapshots recorded the first five picks as true. Only append
   // subsequent picks, even if a moderator has removed an earlier listing.
   const picked = s.githubPicks === true ? 5 : s.githubPicks || 0
+  const requested = s.helpRequests === true ? originalRequestCount : s.helpRequests || 0
   const addSelf = sourceRepository && !s.commonJamListed
-  if (s.december2026 && picked >= githubProjectCount && s.helpRequests && !addSelf) return
+  if (s.december2026 && picked >= githubProjectCount && requested >= requestCount && !addSelf) return
   const links = s.projects.flatMap(p => [p.url, ...p.sources.map(src => src.url)])
   const existing = new Set(links.map(urlKey))
   const denied = new Set(s.blocked.map(urlKey))
@@ -314,8 +315,10 @@ export function addDecemberEdition(s: State) {
     add(githubProjects().slice(picked))
     s.githubPicks = githubProjectCount
   }
-  if (!s.helpRequests) add(helpRequests())
-  s.helpRequests = true
+  if (requested < requestCount) {
+    add(helpRequests().slice(requested))
+    s.helpRequests = requestCount
+  }
   if (addSelf) {
     add([commonJamProject()])
     s.commonJamListed = true

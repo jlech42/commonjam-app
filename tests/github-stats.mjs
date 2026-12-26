@@ -352,10 +352,10 @@ test('A repository too large for contributor counts still publishes commits and 
   assert.deepEqual(data.docs, ['CONTRIBUTING.md'])
 })
 
-test('All 23 projects refresh in each window within the per-run GitHub request budget', async t => {
+test('All 30 projects refresh in each window within the per-run GitHub request budget', async t => {
   const store = localStore(t)
   const template = githubProjects()[0]
-  const projects = Array.from({ length: 23 }, (_, i) => {
+  const projects = Array.from({ length: 30 }, (_, i) => {
     const root = 'https://github.com/example/project-' + i
     return { ...template, id: 'project-' + i, sources: [{ role: 'Repository', url: root }],
       license: { ...template.license, url: root + '/blob/main/LICENSE' } }
@@ -381,6 +381,9 @@ test('All 23 projects refresh in each window within the per-run GitHub request b
     if (minute % 5 !== 4) continue
     for (const { id } of projects) {
       assert.equal(calls.get(id + '/stars'), Math.floor(minute / 5) + 1)
+      // Five repositories per minute. Check each activity window at its own
+      // boundary, since 30 listings need six ticks for the first pass.
+      if (minute % 15 !== 14) continue
       for (const endpoint of ['commits', 'issues', 'contents'])
         assert.equal(calls.get(id + '/' + endpoint), Math.floor(minute / 15) + 1)
       assert.equal(calls.get(id + '/contributors'), 1)

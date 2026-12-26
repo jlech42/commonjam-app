@@ -1,9 +1,13 @@
 {
   "checkedAt": "2026-12-26T17:50:55.503Z",
   "repositories": [
+    {"repo": "achedon12/guestroll", "createdAt": "2026-10-15T11:39:38Z", "stars": 24, "checkedAt": "2026-12-26T19:16:14.000Z"},
+    {"repo": "anatomik5/chip-studio", "createdAt": "2026-12-21T17:03:45Z", "stars": 1, "checkedAt": "2026-12-26T19:16:14.000Z"},
     {"repo": "austinjiangh/dichroic-glass", "createdAt": "2026-05-25T22:08:11Z", "stars": 4},
+    {"repo": "baipix/baipix", "createdAt": "2026-09-25T22:33:47Z", "stars": 25, "checkedAt": "2026-12-26T19:16:14.000Z"},
     {"repo": "benskin-games/benskin", "createdAt": "2026-12-22T13:05:09Z", "stars": 0},
     {"repo": "burhanazeem/open-cambridge", "createdAt": "2026-12-24T02:31:22Z", "stars": 44},
+    {"repo": "canbmaj7/openstand", "createdAt": "2026-10-31T01:39:58Z", "stars": 16, "checkedAt": "2026-12-26T19:16:14.000Z"},
     {"repo": "chaitanya580/chessmate", "createdAt": "2026-11-05T15:30:02Z", "stars": 1},
     {"repo": "dev-christianmendes/earthset-nasa-challenge", "createdAt": "2026-11-14T12:55:42Z", "stars": 0},
     {"repo": "dhruvpuri-goswami/lamplight", "createdAt": "2026-12-23T09:53:42Z", "stars": 0},
@@ -13,7 +17,9 @@
     {"repo": "felixpy/tailfin", "createdAt": "2026-12-13T13:28:57Z", "stars": 659, "checkedAt": "2026-12-26T18:01:25.490Z"},
     {"repo": "gacaca6/right-by-mistake", "createdAt": "2026-12-24T13:19:15Z", "stars": 0},
     {"repo": "gdamdam/mpump", "createdAt": "2026-03-11T16:52:30Z", "stars": 10},
+    {"repo": "hearthewild/farm-stories", "createdAt": "2026-12-10T15:05:31Z", "stars": 1, "checkedAt": "2026-12-26T19:16:14.000Z"},
     {"repo": "jlech42/builtbyhumans", "createdAt": "2026-12-12T20:43:06Z", "stars": 0},
+    {"repo": "joaquincuevas/openuhi", "createdAt": "2026-12-09T16:13:19Z", "stars": 2, "checkedAt": "2026-12-26T19:16:14.000Z"},
     {"repo": "justingaillard/calibre-3d", "createdAt": "2026-12-20T12:53:06Z", "stars": 0},
     {"repo": "koha1312/opendraft", "createdAt": "2026-06-11T05:08:47Z", "stars": 0},
     {"repo": "krishpachimattal-art/scam-check", "createdAt": "2026-12-25T01:43:36Z", "stars": 0},

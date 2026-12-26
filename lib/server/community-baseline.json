@@ -755,5 +755,171 @@
     },
     "docs": [],
     "issues": []
+  },
+  "canbmaj7/openstand": {
+    "checked": 1798312650626,
+    "contributors": 6,
+    "commit": {
+      "sha": "dd2a175149d12786270b62dbe9383ccff3a91625",
+      "at": 1798306590000,
+      "title": "Recorded vibraphone, and an organ with a turning speaker (#270)"
+    },
+    "docs": [
+      "CONTRIBUTING.md"
+    ],
+    "issues": []
+  },
+  "anatomik5/chip-studio": {
+    "checked": 1798312650626,
+    "contributors": 2,
+    "commit": {
+      "sha": "fdc367c606833bdea14e6acd28838ce8634cc5eb",
+      "at": 1797878974000,
+      "title": "docs: credit Ankit Porwal and match the RAM latency label (#2)"
+    },
+    "docs": [
+      "CONTRIBUTING.md"
+    ],
+    "issues": [
+      {
+        "number": 3,
+        "title": "Test the first lab with keyboard-only navigation"
+      }
+    ]
+  },
+  "hearthewild/farm-stories": {
+    "checked": 1798312650626,
+    "commit": {
+      "sha": "5630a4006cc0ff21600b1d55df8ec09276c1cb01",
+      "at": 1798033352000,
+      "title": "Version 1.0 (919) on every platform"
+    },
+    "docs": [
+      "CONTRIBUTING.md"
+    ],
+    "issues": [
+      {
+        "number": 44,
+        "title": "Find a farm's boundary by survey number in more states"
+      },
+      {
+        "number": 6,
+        "title": "Farm Stories in Kannada, Malayalam, Tamil, Hindi and more: set up translations first"
+      },
+      {
+        "number": 5,
+        "title": "Check the crop table for a crop you know"
+      },
+      {
+        "number": 4,
+        "title": "Try the Linux packages on a real PC"
+      }
+    ]
+  },
+  "baipix/baipix": {
+    "checked": 1798312650626,
+    "contributors": 16,
+    "commit": {
+      "sha": "ae230ee24645d3da0a347496588ec56d13d180b7",
+      "at": 1797961072000,
+      "title": "Changelog: thank mykola-lp for the Lottie export (#1016)"
+    },
+    "docs": [
+      "CONTRIBUTING.md"
+    ],
+    "issues": [
+      {
+        "number": 742,
+        "title": "Website: get found by search engines and AI tools (SEO, GEO)"
+      },
+      {
+        "number": 592,
+        "title": "Polish translation"
+      },
+      {
+        "number": 90,
+        "title": "Figma plugin: draw in Baipix inside Figma"
+      },
+      {
+        "number": 88,
+        "title": "Export several sizes at once"
+      }
+    ]
+  },
+  "joaquincuevas/openuhi": {
+    "checked": 1798312650627,
+    "contributors": 18,
+    "commit": {
+      "sha": "76cce6b88f2ac5a519f8fbb6bfd4100da5e21d3a",
+      "at": 1798307824000,
+      "title": "docs: agregar 4 contribuidores a All Contributors"
+    },
+    "docs": [
+      "CONTRIBUTING.md"
+    ],
+    "issues": [
+      {
+        "number": 133,
+        "title": "Static map: the title and the colour bar are in Spanish on an English site"
+      },
+      {
+        "number": 97,
+        "title": "Add an FAQ page · Docs: página de preguntas frecuentes (FAQ)"
+      },
+      {
+        "number": 94,
+        "title": "Add a light CartoDB Positron basemap · Mapa interactivo: fondo claro CartoDB Positron"
+      },
+      {
+        "number": 93,
+        "title": "Add a data credits line to the static map · Mapa estático: línea de créditos de datos"
+      },
+      {
+        "number": 81,
+        "title": "Add the citation section to README.pt-BR · Docs: sección \"Como citar\" en README.pt-BR"
+      },
+      {
+        "number": 77,
+        "title": "Test that Period rejects reversed dates · Tests: `Period` rechaza fechas invertidas"
+      }
+    ]
+  },
+  "achedon12/guestroll": {
+    "checked": 1798312650627,
+    "contributors": 9,
+    "commit": {
+      "sha": "b09f75ab9567ffdcbdb0c16d782624434b295d26",
+      "at": 1797972151000,
+      "title": "feat: download event statistics as a CSV on the Stats tab (#113)"
+    },
+    "docs": [
+      "CONTRIBUTING.md"
+    ],
+    "issues": [
+      {
+        "number": 106,
+        "title": "Review the Dutch translation"
+      },
+      {
+        "number": 105,
+        "title": "Review the Portuguese translation"
+      },
+      {
+        "number": 90,
+        "title": "TrueNAS SCALE: install as a custom app"
+      },
+      {
+        "number": 89,
+        "title": "A CasaOS app"
+      },
+      {
+        "number": 88,
+        "title": "An Unraid template"
+      },
+      {
+        "number": 86,
+        "title": "Automated accessibility checks (axe) on the guest pages"
+      }
+    ]
   }
 }

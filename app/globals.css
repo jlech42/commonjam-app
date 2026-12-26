@@ -515,6 +515,9 @@ summary {
 .artwork.github-picks > span {
   background-image: url(/art/github-picks.svg);
 }
+.artwork.launch-picks > span {
+  background-image: url(/art/launch-picks.svg);
+}
 .artwork.help-picks > span {
   background-image: url(/art/help-picks.svg);
 }

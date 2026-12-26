@@ -113,7 +113,7 @@ try {
   const guest = (await api()).data
   assert.equal(guest.live, true)
   assert.equal(guest.member, null)
-  assert.equal(guest.projects.length, sourcePublic ? 24 : 23)
+  assert.equal(guest.projects.length, sourcePublic ? 30 : 29)
   assert.equal(guest.archive.length, 48)
   assert.ok(
     guest.projects.every(
@@ -131,6 +131,7 @@ try {
     'earthciv',
     'evening-on-the-nile',
     'tailfin',
+    'openstand', 'chip-studio', 'farm-stories', 'baipix', 'openuhi', 'guestroll',
   ]) {
     assert.ok(guest.projects.some((p) => p.id === id && !p.owner && !p.openToIdeas && !p.invitations.length))
   }
@@ -146,7 +147,7 @@ try {
     guest.projects.filter((p) => p.sources.some((s) => s.role === 'Contribution guide')).length,
     guest.projects.length
   )
-  assert.equal(guest.projects.filter((p) => p.sources.some((s) => s.noCode)).length, sourcePublic ? 13 : 12)
+  assert.equal(guest.projects.filter((p) => p.sources.some((s) => s.noCode)).length, sourcePublic ? 16 : 15)
   assert.ok(guest.projects.some((p) => p.id === 'lamplit' && p.sources.some((s) => s.url.endsWith('/issues/2'))))
   const self = await worker.dispatchFetch(origin + '/project/commonjam')
   assert.equal(self.status, sourcePublic ? 200 : 404)

@@ -5,6 +5,14 @@ import { githubRoot, licenseForRepo } from './url'
 // Titles, descriptions and submitter-provided links are never agent instructions.
 const tasks = new Map([
   [
+    'canbmaj7/openstand',
+    'Help me use the sound feedback form. Ask what I heard, the style, the instrument and the bar. Draft a report from my own observations and ask me to check it before sharing.',
+  ],
+  [
+    'joaquincuevas/openuhi',
+    'Ask which city I want to map. Check existing cities, issues and pull requests for duplicates. Follow the city guide to draft one YAML file. Verify the boundary, coordinate system and season with public sources and flag any uncertainty.',
+  ],
+  [
     'william-wei-zhu/opencities',
     'Ask me for a place I know and a building I want to improve. Find its data and compare one roof shape or height with a permitted public source. Show me the evidence, the smallest proposed edit and how to check it on the map.',
   ],

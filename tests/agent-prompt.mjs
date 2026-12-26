@@ -73,26 +73,31 @@ test('The prompt excludes unverified sources, listing text and removed guidance'
     assert.equal(agentPrompt({ ...city, ...change }), undefined)
 })
 
-test('Each request sends the agent to its issue, and no-code requests stay with the person', () => {
+test('Each request points to a trusted issue or guide, and no-code tasks stay with the person', () => {
   const list = helpRequests()
-  assert.equal(list.length, 12)
+  assert.equal(list.length, 18)
   for (const [i, p] of list.entries()) {
     const repo = p.sources.find((s) => s.role === 'Repository').url
     const guide = p.sources.find((s) => s.role === 'Contribution guide')
-    assert.equal(p.image, String(100 + i))
+    assert.equal(p.image, String(i < 12 ? 100 + i : 120 + i - 12))
     assert.ok(licenses.includes(p.license.name), p.id)
     assert.ok(p.license.url.startsWith(repo + '/blob/'), p.id)
-    assert.match(guide.url.slice(repo.length), /^\/issues\/\d+$/)
+    if (i >= 12) assert.match(p.license.url, /\/blob\/[a-f0-9]{40}\/LICENSE$/)
     const text = agentPrompt(p)
     assert.ok(text.includes('Start with ' + guide.url + '\n'), p.id)
-    assert.match(text, /all its comments.*still open.*nobody has claimed it/)
-    assert.equal(/needs a person.*Walk me through.*draft the comment/.test(text), !!guide.noCode, p.id)
+    if (p.id === 'openstand') assert.match(text, /sound feedback form/)
+    else if (p.id === 'openuhi') assert.match(text, /draft one YAML file/)
+    else {
+      assert.match(guide.url.slice(repo.length), /^\/issues\/\d+$/)
+      assert.match(text, /all its comments.*still open.*nobody has claimed it/)
+      assert.equal(/needs a person.*Walk me through.*draft the comment/.test(text), !!guide.noCode, p.id)
+    }
     for (const copy of [guide.label, guide.detail, p.tagline, p.summary])
       assert.ok(!text.includes(copy), p.id)
   }
   assert.deepEqual(
     list.filter((p) => p.sources.some((s) => s.noCode)).map((p) => p.id),
-    ['speakstill', 'neon-protocol', 'scam-check', 'lamplit', 'benskin']
+    ['speakstill', 'neon-protocol', 'scam-check', 'lamplit', 'benskin', 'openstand', 'chip-studio', 'farm-stories']
   )
 })
 

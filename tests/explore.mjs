@@ -223,8 +223,8 @@ test('Maintainer guides are discoverable and removed links stay removed', () => 
   const live = () => ({ ...discover(snapshot(s, null, false, now), s), live: true })
   const help = () => select(live(), { ...defaults, help: true }, now)
   const guides = help()
-  assert.equal(live().projects.length, 42)
-  assert.equal(guides.length, 24)
+  assert.equal(live().projects.length, 48)
+  assert.equal(guides.length, 30)
   assert.deepEqual(ids('Find projects I can contribute to', live().projects), guides.map(p => p.id))
   const html = page('/?help=1&n=40', live())
   for (const project of guides) {
@@ -236,9 +236,9 @@ test('Maintainer guides are discoverable and removed links stay removed', () => 
   }
   const link = s.projects.find(p => p.id === 'tokyo-subway-simulator').sources.find(src => src.role === 'Contribution guide')
   link.role = 'Article'
-  assert.equal(help().length, 24)
+  assert.equal(help().length, 30)
   s.blocked.push(link.url)
-  assert.equal(help().length, 23)
+  assert.equal(help().length, 29)
   assert.ok(!page('/', live()).includes(link.url))
 })
 
@@ -258,8 +258,9 @@ test('An existing December database receives new picks once and respects previou
   assert.equal(s.projects.filter(p => p.id === 'open-math-agents').length, 1)
 })
 
+const launch = ['openstand', 'chip-studio', 'farm-stories', 'baipix', 'openuhi', 'guestroll']
 const requested = ['speakstill', 'neon-protocol', 'snowball-rave', 'scam-check', 'lamplit', 'papertok', 'benskin',
-  'garage', 'chessmate', 'koreaworld-rpg', 'not-starcraft-3', 'manimvox']
+  'garage', 'chessmate', 'koreaworld-rpg', 'not-starcraft-3', 'manimvox', ...launch]
 
 // A snapshot from before issue requests, no-code labels and Tailfin.
 function savedDatabase() {
@@ -275,18 +276,39 @@ function savedDatabase() {
 const publicView = s => discover(snapshot(s, null, false, now), s).projects
 const noCode = s => publicView(s).filter(p => p.sources.some(source => source.noCode)).map(p => p.id).sort()
 
-test('A saved database gains Tailfin, CommonJam and the twelve requests once and keeps later removals', () => {
+test('A saved database gains Tailfin, CommonJam and the requests once and keeps later removals', () => {
   const s = savedDatabase()
   const stored = structuredClone(s.projects)
   assert.equal(publicView(s).length, 28)
   out.exports.addDecemberEdition(s)
   assert.deepEqual(s.projects.slice(0, stored.length), stored)
   assert.deepEqual(s.projects.slice(stored.length).map(p => p.id), ['tailfin', ...requested, 'commonjam'])
-  assert.equal(publicView(s).length, 42)
+  assert.equal(publicView(s).length, 48)
   s.projects = s.projects.filter(p => p.id !== 'garage')
   const saved = JSON.parse(JSON.stringify(s))
   out.exports.addDecemberEdition(saved)
   assert.deepEqual(saved, s)
+})
+
+test('A catalog with the original twelve requests gains the launch picks only once', () => {
+  const s = editorialState(false)
+  out.exports.addDecemberEdition(s)
+  s.projects = s.projects.filter(p => !launch.includes(p.id) && p.id !== 'garage')
+  s.helpRequests = true
+  const before = structuredClone(s.projects)
+  const moderated = structuredClone(s)
+  moderated.blocked.push('https://github.com/canbmaj7/openstand')
+  moderated.redirects.baipix = 'deep-field'
+  moderated.projects.push({ ...deep, id: 'saved-farm', url: 'https://hearthewild.github.io/farm-stories/' })
+  out.exports.addDecemberEdition(moderated)
+  assert.deepEqual(moderated.projects.slice(before.length + 1).map(p => p.id), ['chip-studio', 'openuhi', 'guestroll'])
+  out.exports.addDecemberEdition(s)
+  assert.deepEqual(s.projects.slice(0, before.length), before)
+  assert.deepEqual(s.projects.slice(before.length).map(p => p.id), launch)
+  s.projects.pop()
+  const saved = structuredClone(s)
+  out.exports.addDecemberEdition(s)
+  assert.deepEqual(s, saved)
 })
 
 test('An existing catalog adds only Tailfin and respects removals and blocked repositories', () => {
@@ -338,7 +360,7 @@ test('Saved guides say they need no code only while their text is ours', () => {
   assert.equal(publicView(s).find(p => p.id === 'open-cambridge').sources.find(source => source.role === 'Contribution guide').detail,
     'Write a script that imports bus stops.')
   out.exports.addDecemberEdition(s)
-  assert.equal(noCode(s).length, 11)
+  assert.equal(noCode(s).length, 14)
 })
 
 test('CommonJam offers an unprivileged, credited no-code task and links to the application source', () => {

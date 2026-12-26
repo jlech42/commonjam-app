@@ -2,6 +2,10 @@
 
 This log covers changes people can see or verify. For a correction, follow the [listing review guide](VERIFY.md#check-one-request-without-installing-anything). For contributor credits, see [People behind CommonJam](CONTRIBUTORS.md).
 
+## Upcoming
+
+- Discover and Contribute now include OpenStand, Chip Studio, Farm Stories, Baipix, OpenUHI and Guestroll. Start without code by [giving feedback on a backing band](https://github.com/canbmaj7/openstand#contributing), [testing a lab with a keyboard](https://github.com/Anatomik5/chip-studio/issues/3) or [checking a crop you know](https://github.com/hearthewild/farm-stories/issues/5).
+
 ## 26 December 2026
 
 ### Finding a contribution

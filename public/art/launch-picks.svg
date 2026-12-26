@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1536" viewBox="0 0 300 300">
+  <defs>
+    <path id="shine" d="M0-6Q0 0 5 0Q0 0 0 6Q0 0-5 0Q0 0 0-6" fill="#fffce1"/>
+    <pattern id="pixel" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#b2a5ff"/><path d="M0 0h4v4H0zM4 4h4v4H4z" fill="#cabcff"/>
+    </pattern>
+    <g id="trace">
+      <path d="M0 8h14l5-5h10M0 15h30M2 29h11l7-7h10M4-1h5l5-5h16" fill="none" stroke="#37b9b3" stroke-width="1.4"/>
+      <path d="M24 3h7M24 15h7M24 22h7M24-6h7" stroke="#ffdf9e" stroke-width="3"/>
+      <g fill="#8cf6e6"><circle cx="14" cy="8" r="2"/><circle cx="13" cy="29" r="2"/><circle cx="9" cy="-1" r="2"/></g>
+    </g>
+  </defs>
+  <!-- OpenStand -->
+  <svg width="100" height="100" viewBox="0 0 100 100">
+    <rect width="100" height="100" fill="#221641"/>
+    <circle cx="51" cy="49" r="38" fill="#ff7337"/>
+    <path fill="#e94741" d="M0 66Q28 37 53 68T100 62V100H0Z"/>
+    <g transform="rotate(-12 50 50)">
+      <path d="M30 73 45 24 71 73Z" fill="#4b2668"/>
+      <ellipse cx="48" cy="64" rx="23" ry="7" fill="#f8bf43"/>
+      <path d="M29 45h38v20c0 10-38 10-38 0Z" fill="#16b6c0"/>
+      <path d="M29 46l6 20 7-18 7 21 7-21 6 18 5-20" stroke="#241740" stroke-width="2" fill="none"/>
+      <ellipse cx="48" cy="45" rx="20" ry="6.5" fill="#ffce55"/>
+      <ellipse cx="48" cy="44" rx="17.5" ry="4.8" fill="#fff8d7"/>
+      <path d="m44 43-20-23m30 24 24-17" stroke="#241740" stroke-width="3" stroke-linecap="round"/>
+      <g fill="#fff9d8"><circle cx="44" cy="43" r="2.6"/><circle cx="54" cy="44" r="2.6"/></g>
+    </g>
+    <use href="#shine" x="71" y="21"/><use href="#shine" x="17" y="60"/><use href="#shine" x="83" y="55"/>
+  </svg>
+  <!-- Chip Studio -->
+  <svg x="100" width="100" height="100" viewBox="0 0 100 100">
+    <rect width="100" height="100" fill="#064859"/>
+    <g transform="rotate(-10 50 50)">
+      <g id="chip-wire"><use href="#trace" x="0" y="39"/><use href="#trace" x="-30" y="39"/></g>
+      <use href="#chip-wire" transform="rotate(90 50 50)"/><use href="#chip-wire" transform="rotate(180 50 50)"/><use href="#chip-wire" transform="rotate(270 50 50)"/>
+      <rect x="29" y="31" width="42" height="42" rx="6" fill="#041d34"/>
+      <rect x="29" y="29" width="42" height="42" rx="6" fill="#25beb6"/>
+      <rect x="32" y="32" width="36" height="36" rx="4" fill="#0a2440"/>
+      <path d="M52 35 39 53h9l-2 12 15-20H51Z" fill="#feea57"/>
+      <circle cx="37" cy="37" r="1.7" fill="#6ffdec"/>
+    </g>
+  </svg>
+  <!-- Farm Stories -->
+  <svg x="200" width="100" height="100" viewBox="0 0 100 100">
+    <rect width="100" height="100" fill="#f9da85"/>
+    <circle cx="73" cy="35" r="15" fill="#fff9d2"/>
+    <path d="M0 47Q28 24 66 47T110 40V100H0" fill="#c4be4e"/>
+    <path d="M0 66Q67 35 100 40V100H0" fill="#5b943e"/>
+    <path d="M0 46Q69 49 110 95V100H0" fill="#215a41"/>
+    <path d="M0 55Q39 57 81 100M0 67Q27 68 57 100M0 81Q15 82 30 100" fill="none" stroke="#97b84e" stroke-width="5"/>
+    <path fill="#ffe18d" d="M20 100Q30 73 59 65T48 50Q93 54 66 68T55 100Z"/>
+    <path d="M32 39h28v15H32Z" fill="#bd432b"/>
+    <path d="M29 39 41 27H58L65 40Z" fill="#71352e"/>
+    <path d="M30 54V39l10-11 10 11v15Z" fill="#fe6c36"/>
+    <path d="M28 41 40 27 52 41M35 54V43h10v11m-10-11 10 11m-10 0 10-11" fill="none" stroke="#fff0c2" stroke-width="2"/>
+    <path d="M73 58V42M19 52V39" stroke="#452f23" stroke-width="2"/>
+    <g fill="#224e36"><ellipse cx="73" cy="42" rx="6" ry="11"/><ellipse cx="19" cy="39" rx="5" ry="9"/></g>
+  </svg>
+  <!-- Baipix -->
+  <svg y="100" width="100" height="100" viewBox="0 0 100 100">
+    <rect width="100" height="100" fill="url(#pixel)"/>
+    <g transform="translate(24 23) scale(3.4)" shape-rendering="crispEdges">
+      <path d="M6 0h4v1h2v1h1v1h1v2h1v5h-1v1h-2v3h-2v1H6v-1H4v-3H2v-1H1V5h1V3h1V2h1V1h2Z" fill="#2b205a"/>
+      <path d="M6 1h4v1h2v1h1v2h1v4H2V5h1V3h1V2h2Z" fill="#ff4566"/>
+      <path d="M2 7h2v1h8V6h2v3H2Z" fill="#c61f66"/>
+      <path d="M5 10h6v3h-1v1H6v-1H5ZM4 4h2v2H4ZM8 2h2v2H8ZM11 5h2v2h-2Z" fill="#fff7c4"/>
+      <path d="M6 11h1v2H6ZM9 11h1v2H9Z" fill="#2b205a"/>
+      <path d="M-2 2v3m-1-1.5h3M16 10v3m-1-1.5h3" fill="none" stroke="#fff77a"/>
+    </g>
+  </svg>
+  <!-- OpenUHI -->
+  <svg x="100" y="100" width="100" height="100" viewBox="0 0 100 100">
+    <rect width="100" height="100" fill="#3f309c"/>
+    <path d="M0 30Q25 25 33 9T100 3V73Q59 53 25 94L0 100Z" fill="#af3196"/>
+    <path d="M0 44Q32 45 52 22T100 21V57Q70 44 43 65T0 73Z" fill="#ec416b"/>
+    <path d="M24 55C35 40 46 49 59 33S96 21 89 37 61 47 53 59 15 69 24 55" fill="#ff923a"/>
+    <path d="M48 49q12-1 16-10t11 1q1 5-12 10t-15-1" fill="#fff36b"/>
+    <path d="M18-4C-4 30 52 32 31 62S40 86 35 110" fill="none" stroke="#57dbec" stroke-width="7"/>
+    <g stroke="#fff4dd" stroke-width="1.1" stroke-opacity=".55" fill="none" transform="rotate(-25 50 50)">
+      <path d="M-10 17h120M42 29h68M-10 44H110M-10 58h120M-10 72h120M-10 85h120M8 0v90M19 44v60M45 0v110M62-10v120M82 0v110M95-5v95"/>
+    </g>
+    <path d="M63 23a12 12 0 0 0-12 12q0 9 12 21 12-12 12-21a12 12 0 0 0-12-12" fill="#24194e"/>
+    <circle cx="63" cy="35" r="6" fill="#fff7c4"/>
+  </svg>
+  <!-- Guestroll -->
+  <svg x="200" y="100" width="100" height="100" viewBox="0 0 100 100">
+    <rect width="100" height="100" fill="#ffadc0"/>
+    <circle cx="55" cy="56" r="36" fill="#fa799f"/>
+    <g transform="rotate(11 50 50)">
+      <path d="M26 39V28h11v11M42 35l4-9h14l5 9" fill="#42305f"/>
+      <rect x="20" y="32" width="60" height="40" rx="6" fill="#36284f"/>
+      <rect x="20" y="32" width="60" height="36" rx="6" fill="#fffae1"/>
+      <path d="M20 44h60v18H20Z" fill="#fa5e55"/>
+      <circle cx="50" cy="51" r="16" fill="#37295c"/><circle cx="50" cy="51" r="12.5" fill="#87dada"/>
+      <circle cx="50" cy="51" r="10" fill="#302752"/><circle cx="54" cy="47" r="3.5" fill="#fffaf0"/>
+      <rect x="66" y="35" width="9" height="6" rx="1.5" fill="#f9bb3e"/>
+    </g>
+    <use href="#shine" x="78" y="26"/><use href="#shine" x="17" y="63"/><use href="#shine" x="32" y="78"/>
+  </svg>
+</svg>
