@@ -733,13 +733,14 @@ summary {
   border-radius: 50%;
   transform: rotate(-8deg);
 }
+.empty h1,
 .empty h2,
 .panel h2,
 .demo-panel h2 {
   font: 750 clamp(1.9rem, 3vw, 2.35rem)/1.03 var(--display);
   letter-spacing: -0.037em;
 }
-.empty h2 {
+.empty :is(h1, h2) {
   margin: 20px 0 10px;
 }
 .empty p {

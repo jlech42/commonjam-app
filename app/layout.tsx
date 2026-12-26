@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { homeDescription, homeTitle } from '@/lib/jam'
+import { homeDescription, homeTitle, shareImage, tagline } from '@/lib/jam'
 import './globals.css'
 import '../components/jam/explore.css'
 import '../components/jam/ideas.css'
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: homeTitle,
     description: homeDescription,
-    images: [{ url: '/art/share.png?v=5', width: 1200, height: 630, alt: 'CommonJam. Open source worth sharing.' }],
+    images: [{ url: shareImage, width: 1200, height: 630, alt: tagline }],
   },
 }
 export default function RootLayout({ children }: { children: React.ReactNode }) {

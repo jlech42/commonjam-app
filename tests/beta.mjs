@@ -22,6 +22,11 @@ test('Beta, trial and live hosts and write permissions stay separate', async () 
   const request = (url, target, method = 'POST') =>
     preview(new Request(url, { method }), {}, async () => Response.json({ ok: true }), target)
   const api = 'https://beta.commonjam.com/api/jam'
+  for (const [path, destination] of [['/privacy', '/beta-guide#privacy'], ['/guide/', '/beta-guide']]) {
+    const page = await request('https://beta.commonjam.com' + path, 'beta', 'GET')
+    assert.equal(page.status, 302)
+    assert.equal(page.headers.get('location'), 'https://beta.commonjam.com' + destination)
+  }
   assert.equal((await request(api, 'trial')).status, 421)
   assert.equal((await request('https://commonjam.com/api/jam', 'beta')).status, 421)
   assert.equal((await request('https://commonjam.com/api/jam', 'trial')).status, 405)

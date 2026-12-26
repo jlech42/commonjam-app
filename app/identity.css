@@ -40,7 +40,7 @@
   font-weight: 450;
   max-width: 60ch;
 }
-.about-cover h2 { letter-spacing: -.04em; line-height: .94 }
+.about-cover h2 { padding-right: 0; font-size: 2.3rem; letter-spacing: -.025em; line-height: 1 }
 .about-cover { padding-right: 34% }
 .footer { background: var(--butter); color: var(--ink); border-color: var(--ink) }
 .footer-inner > div > p { margin-top: 12px }

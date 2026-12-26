@@ -9,7 +9,7 @@ import {
   Share2,
   X,
 } from 'lucide-react'
-import { contactEmail, projectPath, type Project } from '@/lib/jam'
+import { contactEmail, projectPath, tagline, type Project } from '@/lib/jam'
 import { domain, filterPath, select } from '@/lib/feed'
 import { Link, useJam, type Panel } from './context'
 import { Picture } from './actions'
@@ -316,12 +316,12 @@ function DeleteAccount() {
     <div className="panel">
       <h2 id="panel-title">Delete your account?</h2>
       <p>
-        This removes your email address, sign-ins, ideas, saves, follows, maker updates, requests
-        and pending submissions. It can’t be undone.
+        This removes your email address, sign-ins, activity, comments, private ideas, maker updates,
+        requests and pending submissions. It can’t be undone.
       </p>
       <p>
-        Projects and sources that were already published stay, without your handle as their finder. To take
-        one down, email <a className="text-link" href={'mailto:' + contactEmail}>{contactEmail}</a> first.
+        Published projects and sources stay online without your username as finder or source contributor.
+        Maker credits can remain. To request removal, email <a className="text-link" href={'mailto:' + contactEmail}>{contactEmail}</a>.
       </p>
       <form
         className="form-stack"
@@ -360,19 +360,26 @@ export function PanelContent({ info }: { info: Exclude<Panel, { kind: 'workflow'
     return (
       <div className="panel about">
         <div className="about-cover">
-          <h2 id="panel-title">
-            Open source worth sharing.
-          </h2>
+          <h2 id="panel-title">{tagline}</h2>
         </div>
-        <p>CommonJam is a directory of interesting open source projects. Find something you like and share its page with a friend.</p>
-        <p>Each project page shows a job, what you need and what to do. Some projects need a correction, a test on your phone, or a suggestion from someone new.</p>
-        <p>Share your own work or a find. We check the public repository, maker credit and license before publishing.</p>
+        <p>Discover open source projects worth sending to a friend. See who made them, try them out and explore the code.</p>
+        <p>When a maker welcomes help, we’ll show you where to start. You might test a shortcut, check a translation or fix a bug.</p>
+        <p>Made something? Show us what to try first. Found something? Tell us who made it and what caught your eye.</p>
+        {(snapshot.live || snapshot.beta) && (
+          <p>
+            <a href={snapshot.beta ? '/beta-guide' : '/guide'}>
+              {snapshot.beta ? 'Beta guide & privacy' : 'Read the CommonJam guide'}
+            </a>
+          </p>
+        )}
         <details>
           <summary>Privacy and participation</summary>
           <p>
             {snapshot.trial
               ? 'Each browser has its own copy. Reports and submissions stay in this browser. Anyone using the same browser profile can see those changes. Clear site storage to start over.'
-              : 'Browse, open work, report problems and share links without signing in. Your handle and approved contributions are public. Your email stays private. External destinations set their own terms.'}
+              : snapshot.beta
+                ? 'Anyone can browse. You need an invitation to submit a project. See the beta guide for privacy and cookie details.'
+                : 'Browse, report a problem or share a link without signing in. Sign in to submit a project. Your username can appear on approved listings. Your email stays private.'}
           </p>
         </details>
         {snapshot.demo && (

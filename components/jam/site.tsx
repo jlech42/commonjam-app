@@ -309,7 +309,7 @@ export default function CommonJam({
           submissions: 'My submissions',
         } as Record<string, string>
       )[route] ||
-      (!route ? filter.sort : 'Project not found')
+      (!route ? filter.sort : 'Page not found')
     document.title = !route && (filter.sort === 'Discover' || filter.sort === 'Popular')
       ? (filter.help ? 'Ways to contribute · CommonJam' : homeTitle)
       : title + (project?.demo ? ' · CommonJam demo' : ' · CommonJam')
@@ -357,7 +357,7 @@ export default function CommonJam({
         copy="It may have moved or been taken down."
         action={
           <button className="solid" onClick={() => go('/')}>
-            Back to the feed
+            Discover projects
           </button>
         }
       />

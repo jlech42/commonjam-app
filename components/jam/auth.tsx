@@ -337,7 +337,7 @@ export function Auth({ reason, done, token }: { token?: string; reason?: string;
               <small>
                 {
                   [
-                    'Save, follow and explore',
+                    'Explore and share a find',
                     trial ? 'Submit your work' : 'Manage Penn Station',
                     'Review submissions',
                   ][i]

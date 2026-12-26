@@ -10,6 +10,8 @@ The nine cells in `public/art/launch-picks.svg` start at 120. The first two rows
 
 ## Link previews
 
+Run `npm run cards -- --site-only` to redraw just the general CommonJam card from the [tagline and homepage description](../lib/jam.ts). Check the result at phone width and bump the `shareImage` version when the image changes.
+
 Each hosted listing has a 1200 × 630 card in `public/art/share`, drawn by the same code as the card in the Share panel. After adding a listing or changing its title, maker or cover, run `node scripts/share-cards.mjs` and commit the images with `lib/share-cards.json`. The lockfile includes [Playwright](https://playwright.dev). Install its browser once with `npx playwright install chromium`, then run `npm run cards`. Inspect the generated card at phone width. A listing without a current card uses the general CommonJam image.
 
 ## Local fictional walkthrough
