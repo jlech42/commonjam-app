@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUp, WifiOff } from 'lucide-react'
 import { Workflows, type Workflow } from '../workflows'
-import { projectPath, type Action, type Project, type Snapshot } from '@/lib/jam'
+import { homeTitle, projectPath, type Action, type Project, type Snapshot } from '@/lib/jam'
 import { filterPath, parseFilter, type Filter } from '@/lib/feed'
 import { Context, decode, type Panel } from './context'
 import { Feed, Empty, Profile, Collection, PrivateWall } from './feed'
@@ -310,7 +310,9 @@ export default function CommonJam({
         } as Record<string, string>
       )[route] ||
       (!route ? filter.sort : 'Project not found')
-    document.title = !route && (filter.sort === 'Discover' || filter.sort === 'Popular') ? (filter.help ? 'Ways to contribute · CommonJam' : 'CommonJam — Discover something worth building together') : title + (project?.demo ? ' · CommonJam demo' : ' · CommonJam')
+    document.title = !route && (filter.sort === 'Discover' || filter.sort === 'Popular')
+      ? (filter.help ? 'Ways to contribute · CommonJam' : homeTitle)
+      : title + (project?.demo ? ' · CommonJam demo' : ' · CommonJam')
     const key = route === 'project' ? project?.id + (action === 'request' ? id : '') : route || 'home'
     if (ready && !snapshot.trial && key !== logged.current) {
       logged.current = key

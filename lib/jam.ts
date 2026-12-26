@@ -7,6 +7,8 @@ export const sourceRepository =
     : ''
 
 export const contactEmail = 'hello@commonjam.com'
+export const homeTitle = 'CommonJam — Open source. Open invitation.'
+export const homeDescription = 'Find a project you like. We’ll show you how to help, with or without code.'
 
 // Public address of each hosted site. Local previews use their own host.
 export function siteOrigin(site: { trial?: boolean; beta?: boolean; live?: boolean }) {
