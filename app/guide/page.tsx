@@ -1,0 +1,107 @@
+import { InfoPage, infoMetadata } from '@/components/info-page'
+import { contactEmail, sourceRepository } from '@/lib/jam'
+
+export const metadata = infoMetadata('Guide', 'How to take part in CommonJam, what we expect and how to report a problem.')
+
+const mail = <a href={'mailto:' + contactEmail}>{contactEmail}</a>
+
+export default function Guide() {
+  return (
+    <InfoPage
+      title="Guide"
+      intro="Discover open source projects, contribute to them and share your finds."
+      sections={[
+        {
+          id: 'participate',
+          title: 'Taking part',
+          body: (
+            <>
+              <p>
+                Browse by topic or search for a project. Share its CommonJam page, copy an agent prompt or visit its repository
+                without an account. Choose <strong>Contribute</strong> to find specific tasks and guidance.
+              </p>
+              <p>
+                <strong>Discover</strong> starts with <strong>Popular</strong>, which orders reviewed projects by total GitHub stars. <strong>Newest</strong> uses the date the GitHub
+                repository started. Stars count the whole repository, even for a project in a subfolder.
+                <strong> Trending</strong> ranks projects by net stars gained over seven days. The rising line marks
+                a gain larger than the previous week’s. We check daily and leave changes blank until we can verify them.
+              </p>
+              <p>
+                To share a find, paste its public GitHub repository, credit the maker and explain what makes
+                it interesting. Include a contribution guide if the maker has one. Reviewers check attribution
+                and license scope before publishing.
+              </p>
+              <p>
+                Sign in with GitHub or an email code to submit, save or follow projects. GitHub uses your verified
+                primary email. Use the same email every time to keep your projects together. If you request
+                a code, enter it in the same browser within 10 minutes. On your first visit, choose a public
+                username or let us pick one.
+              </p>
+              <p>
+                Made one of these projects? Choose <strong>Claim</strong> on its page and link to public proof.
+                Once a reviewer confirms it, you can post updates, ask for specific help or turn on ideas.
+                You can pause new ideas at any time.
+              </p>
+              <p>
+                When you see <strong>What if…</strong>, send a suggestion to the maker. You and the maker
+                can find it again under <strong>Projects &amp; ideas</strong> in your account menu.
+                The maker can mark it seen or useful. For a specific request, use the response link
+                provided by the maker.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'build',
+          title: 'Help build CommonJam',
+          body: (
+            <>
+              <p>
+                Try finding a task on a phone, check a maker’s credit or improve the code.
+                The <a href={sourceRepository + '/blob/main/CONTRIBUTING.md'}>contribution guide</a> explains
+                how to share what you learned, including by email.
+              </p>
+              <p>
+                Read the <a href={sourceRepository}>source code</a>, see
+                our <a href={sourceRepository + '/blob/main/GOVERNANCE.md'}>selection and moderation rules</a> or
+                pick an <a href={sourceRepository + '/issues'}>open task</a>.
+                CommonJam follows the same ranking rules as other projects.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'community',
+          title: 'Community guidelines',
+          body: (
+            <>
+              <p>
+                Tell the maker what you tried, where you got stuck or what surprised you. Keep criticism focused
+                on the work. Avoid harassment, spam and misleading links.
+              </p>
+              <p>
+                Claim only work you control. A public link or code repository doesn’t grant permission to reuse
+                someone’s work. Check the license and respect the maker’s terms.
+              </p>
+              <p>
+                Reviewers can correct credits, merge duplicate listings, hide unsafe links and
+                pause maker access during disputes.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'contact',
+          title: 'Reports & removal',
+          body: (
+            <p>
+              Choose <strong>Report or appeal</strong> from the menu, or email {mail} about a harmful link,
+              incorrect credit, removal request or appeal. Include the relevant page and what you’d like us to
+              review. If a listing is about your work and you’d rather it wasn’t here, tell us.
+            </p>
+          ),
+        },
+      ]}
+    />
+  )
+}

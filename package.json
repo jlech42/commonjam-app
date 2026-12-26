@@ -1,0 +1,60 @@
+{
+  "name": "commonjam",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "install:ci": "npm ci --include=dev --include=optional",
+    "dev": "vinext dev --host 127.0.0.1 --port 5173",
+    "build:beta": "node scripts/build-target.mjs beta",
+    "build:live": "node scripts/build-target.mjs live",
+    "postbuild:live": "node scripts/check-open.mjs",
+    "build:trial": "node scripts/build-target.mjs trial",
+    "build": "vinext build",
+    "start": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js dev --config dist/server/wrangler.json --local --persist-to .wrangler/state --ip 127.0.0.1 --inspector-port 0",
+    "test": "node --experimental-strip-types --test tests/*.mjs",
+    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
+    "typecheck": "tsc --noEmit",
+    "cards": "node scripts/share-cards.mjs",
+    "check": "npm test && npm run typecheck && npm run lint && npm run build"
+  },
+  "dependencies": {
+    "lucide-react": "^1.31.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "1.72.4",
+    "@cloudflare/workers-types": "4.20260515.1",
+    "@types/node": "22.19.19",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.4.0",
+    "@vitejs/plugin-rsc": "0.5.41",
+    "eslint": "9.39.4",
+    "eslint-config-next": "16.5.3",
+    "react-server-dom-webpack": "19.3.1",
+    "typescript": "5.9.3",
+    "vinext": "1.4.9",
+    "vite": "8.4.6",
+    "wrangler": "4.176.1",
+    "esbuild": "0.28.2",
+    "miniflare": "5.20261217.0",
+    "playwright": "1.66.0"
+  },
+  "type": "module",
+  "overrides": {
+    "miniflare": {
+      "sharp": "0.35.6"
+    }
+  },
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jlech42/commonjam-app.git"
+  },
+  "homepage": "https://commonjam.com"
+}

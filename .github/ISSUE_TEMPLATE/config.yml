@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security or privacy concern
+    url: https://github.com/jlech42/commonjam-app/blob/main/SECURITY.md
+    about: Use the private email route instead of a public issue.
+  - name: Suggest, correct or remove a listing
+    url: https://commonjam.com/guide
+    about: Use Share a project or Report or appeal on the site.
+  - name: Help without writing code
+    url: https://github.com/jlech42/commonjam-app/blob/main/CONTRIBUTING.md#try-it-on-a-phone
+    about: Start with a short phone test. No installation needed.

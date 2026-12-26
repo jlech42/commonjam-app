@@ -1,0 +1,79 @@
+/* CommonJam / The first two. Display titles use the full-width optical cut. */
+:where(h1, h2, h3, .wf-head, .project-title) {
+  font-variation-settings: 'opsz' 96, 'wdth' 100;
+}
+:is(h1,h2,h3), .wf h1, .wf h2, .about-cover h2 {
+  font-weight: 800;
+}
+.eyebrow, .intro-labels, .wf-eyebrow {
+  text-transform: none;
+  letter-spacing: 0;
+  font: 700 .875rem/1.25 'DM Sans', sans-serif;
+}
+.bar :is(.tabs a, .search-trigger, .submit) {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.bar .tabs, .bar .utilities { flex: none }
+.text-link:hover, .footer nav > *:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.signature img, .footer-logo img { height: auto }
+#content { overflow-wrap: anywhere }
+.wf :is(input, select, textarea), .wf .wf-primary, .wf .wf-outline,
+.modal, .panel input, .flyout, .flyout :is(a,button), .pill, .about-cover, .unavailable {
+  border-radius: 5px;
+}
+.wf .wf-primary:not(.danger) {
+  background: var(--jam);
+  color: var(--ink);
+  border-color: transparent;
+}
+.wf .wf-primary:not(.danger):enabled:hover, .wf a.wf-primary:not(.danger):hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+.project-main .summary, .about > p, .idea-box > p {
+  line-height: 1.45;
+  font-size: 1.125rem;
+  font-weight: 450;
+  max-width: 60ch;
+}
+.about-cover h2 { letter-spacing: -.04em; line-height: .94 }
+.about-cover { padding-right: 34% }
+.footer { background: var(--butter); color: var(--ink); border-color: var(--ink) }
+.footer-inner > div > p { margin-top: 12px }
+@media (max-width: 36rem) {
+  .bar .submit { padding-inline: 10px }
+  .about-cover { padding-left: 16px }
+  .about-cover h2 { font-size: clamp(1.75rem, 7vw, 2.3rem) }
+}
+@media (max-width: 25rem) {
+  .bar .signature { width: 44vw }
+  .bar .search-trigger, .bar .menu-trigger { width: 35px }
+}
+@media (max-width: 22rem) {
+  .bar .signature { width: 41vw }
+  .bar .submit { padding-inline: 8px; gap: 2px }
+  .bar .submit svg { display: none }
+}
+@media (max-width: 18rem) {
+  .bar .signature { width: 42px; height: 42px; background: url(/art/lookout-ink.svg) center / contain no-repeat }
+  .signature img { display: none }
+}
+
+.auth-panel .auth-github {
+  background: var(--ink);
+  color: var(--paper);
+  gap: 10px;
+}
+.auth-panel .auth-github:enabled:hover { background: #39342f }
+.auth-panel .auth-github img { width: 21px; height: 21px }
+.auth-panel .solid, .auth-panel .outline { min-height: 48px }
+.auth-hint, .auth-terms, .auth-or { color: var(--muted); font-size: .9rem }
+.auth-terms a { text-decoration: underline; text-underline-offset: 3px }
+.auth-hint { margin-top: -8px; text-wrap: pretty }
+.auth-or { display: flex; align-items: center; gap: 14px; margin-block: -6px }
+.auth-or::before, .auth-or::after { content: ''; flex: 1; border-top: var(--edge) }
+.form-stack .auth-code { font-size: 1.25rem; letter-spacing: .22em; font-variant-numeric: tabular-nums }

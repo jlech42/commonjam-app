@@ -1,0 +1,745 @@
+{
+  "austinjiangh/dichroic-glass": {
+    "checked": 1798304624654,
+    "contributors": 1,
+    "commit": {
+      "sha": "fec229aa1ec5c6cbaf6de3568e50abe1b6462c7e",
+      "at": 1779768710000,
+      "title": "Add long-form description to README; rename page tab to 'Dichroic Glass Garden'"
+    },
+    "docs": [],
+    "issues": []
+  },
+  "drewwasem/quest_ai": {
+    "checked": 1798304624670,
+    "contributors": 1,
+    "commit": {
+      "sha": "16add5d034816ba6c242ee7da156a74eec6ad8cc",
+      "at": 1771269749000,
+      "title": "DOC: Add final demo script and update repo remote to quest_ai"
+    },
+    "docs": [
+      "CLAUDE.md"
+    ],
+    "issues": []
+  },
+  "eiselxxx/school-remembers": {
+    "checked": 1798304640586,
+    "contributors": 1,
+    "commit": {
+      "sha": "6d0264d88f335e3a6fa1ed90d2b7a5e1f9bd5703",
+      "at": 1797326293000,
+      "title": "Publish the museum software, bilingual guides and standalone school starter (#1)"
+    },
+    "docs": [
+      "AGENTS.md",
+      "CONTRIBUTING.md"
+    ],
+    "issues": []
+  },
+  "gacaca6/right-by-mistake": {
+    "checked": 1798304643030,
+    "contributors": 1,
+    "commit": {
+      "sha": "48fefbb88850294a2a6f2cd84e6688507be7c466",
+      "at": 1798119674000,
+      "title": "Link the demo video"
+    },
+    "docs": [],
+    "issues": []
+  },
+  "koha1312/opendraft": {
+    "checked": 1798304626238,
+    "contributors": 1,
+    "commit": {
+      "sha": "8facf16bccbfab5db1de58025f7d3c6d83c4a4ca",
+      "at": 1782586095000,
+      "title": "Add trim & extend tools (lines, polylines, circles, arcs)"
+    },
+    "docs": [],
+    "issues": []
+  },
+  "laplacianai/manimvox": {
+    "checked": 1798304640026,
+    "contributors": 2,
+    "commit": {
+      "sha": "93b401bb0690caef6c016816058fb468ec413058",
+      "at": 1797361160000,
+      "title": "fix(shots): a turned model lands by its own footprint, and places are relative"
+    },
+    "docs": [
+      "AGENTS.md",
+      "CONTRIBUTING.md",
+      "CLAUDE.md"
+    ],
+    "issues": [
+      {
+        "number": 100,
+        "title": "Render target: Vast.ai (GPU marketplace) for 3D shots"
+      },
+      {
+        "number": 99,
+        "title": "Render target: RunPod (rented GPU pods) for 3D shots"
+      },
+      {
+        "number": 23,
+        "title": "ElevenLabs: list the default voices when the key can't read the voice list"
+      },
+      {
+        "number": 22,
+        "title": "`manimvox poster`: save a still frame of a rendered episode"
+      }
+    ]
+  },
+  "levisek/family-chronicle": {
+    "checked": 1798304641776,
+    "contributors": 2,
+    "commit": {
+      "sha": "a5d6b88adcdd03fee20a5b117a5cb8e58b2ca96e",
+      "at": 1797283277000,
+      "title": "Zip: entries made on Unix, so unzip keeps accented names (#8)"
+    },
+    "docs": [
+      "AGENTS.md",
+      "CLAUDE.md"
+    ],
+    "issues": []
+  },
+  "nokoff/not-starcraft-3": {
+    "checked": 1798304638674,
+    "contributors": 1,
+    "commit": {
+      "sha": "edfeb60b52150699613b26d64d305a59da533e62",
+      "at": 1797256536000,
+      "title": "Contributor workflow: AI contributor prompt, roadmap and workstreams, /claim bot, issue templates, starter backlog (#1)"
+    },
+    "docs": [
+      "AGENTS.md",
+      "CONTRIBUTING.md",
+      "CLAUDE.md"
+    ],
+    "issues": [
+      {
+        "number": 22,
+        "title": "Add a \"How to play\" page"
+      },
+      {
+        "number": 17,
+        "title": "Repo hygiene: remove committed `__pycache__` and make `.mcp.json` portable"
+      },
+      {
+        "number": 14,
+        "title": "Show unit and building tooltips with costs"
+      },
+      {
+        "number": 12,
+        "title": "Add music"
+      },
+      {
+        "number": 11,
+        "title": "Replace placeholder sound effects"
+      },
+      {
+        "number": 10,
+        "title": "Animate the Atlas Walker, Siege Wyrm and Sanctum Strider"
+      }
+    ]
+  },
+  "ps23102004/water-vs-concrete": {
+    "checked": 1798304642081,
+    "contributors": 1,
+    "commit": {
+      "sha": "0cec35ceafc3b90f7ba87c8925072da56a7e7ef0",
+      "at": 1797010914000,
+      "title": "docs: public README, MIT licence, remove internal workflow files"
+    },
+    "docs": [],
+    "issues": []
+  },
+  "ruhrabin/neon-protocol": {
+    "checked": 1798304631507,
+    "contributors": 1,
+    "docs": [
+      "CONTRIBUTING.md"
+    ],
+    "issues": [
+      {
+        "number": 9,
+        "title": "Learning Linux? Tell us where the game confused you"
+      },
+      {
+        "number": 8,
+        "title": "Wanted: benchmark results, above all from slow computers"
+      },
+      {
+        "number": 7,
+        "title": "Try the game in Firefox and tell us what happens"
+      },
+      {
+        "number": 6,
+        "title": "Terminal: Ctrl+A and Ctrl+E should move to the start and end of the line"
+      },
+      {
+        "number": 5,
+        "title": "Add `wc` to NeonOS"
+      },
+      {
+        "number": 4,
+        "title": "Add `head` and `tail` to NeonOS"
+      }
+    ]
+  },
+  "starknightt/balloon-ride": {
+    "checked": 1798304643176,
+    "contributors": 1,
+    "commit": {
+      "sha": "a061e565be50a8c7f8ab1652fe424e9ba0d1a486",
+      "at": 1796581697000,
+      "title": "Add a one-time GitHub star prompt after 2 minutes of play"
+    },
+    "docs": [],
+    "issues": []
+  },
+  "benskin-games/benskin": {
+    "checked": 1798304635368,
+    "contributors": 3,
+    "commit": {
+      "sha": "a0ea6b0b39911c13ea8ae347f9789bd29e38a6a3",
+      "at": 1798303826000,
+      "title": "fix: the game starts again on a chip that takes only small pictures (#526)"
+    },
+    "docs": [
+      "AGENTS.md",
+      "CLAUDE.md"
+    ],
+    "issues": [
+      {
+        "number": 204,
+        "title": "Build the game for macOS in the daily workflow"
+      },
+      {
+        "number": 203,
+        "title": "Make a gamepad shake with the road"
+      },
+      {
+        "number": 201,
+        "title": "Keep the player's best days on the device"
+      },
+      {
+        "number": 195,
+        "title": "Open the privacy page from the settings"
+      },
+      {
+        "number": 194,
+        "title": "Add a chase to the ride that measures frame times"
+      },
+      {
+        "number": 193,
+        "title": "Keep every setting in the same kind of store"
+      }
+    ]
+  },
+  "burhanazeem/open-cambridge": {
+    "checked": 1798304628226,
+    "contributors": 15,
+    "commit": {
+      "sha": "7901569970540190f8400ef709b8e9f1fea74f82",
+      "at": 1798302632000,
+      "title": "Feature Find a Tree, credit contributors and clarify model assumptions (#135)"
+    },
+    "docs": [
+      "AGENTS.md",
+      "CONTRIBUTING.md"
+    ],
+    "issues": [
+      {
+        "number": 41,
+        "title": "[Project] Help check 444 Cambridge addresses, starting with City Hall"
+      },
+      {
+        "number": 23,
+        "title": "Can someone reopen the same Central Square comparison on a phone?"
+      }
+    ]
+  },
+  "chaitanya580/chessmate": {
+    "checked": 1798304636926,
+    "contributors": 4,
+    "commit": {
+      "sha": "91df8e2524de18dc7b15a7b9ac2bdc6bedca5c91",
+      "at": 1798284132000,
+      "title": "Let players move and promote pieces with the keyboard (#16)"
+    },
+    "docs": [
+      "CONTRIBUTING.md"
+    ],
+    "issues": [
+      {
+        "number": 11,
+        "title": "Support explanations in other languages, starting with Hindi"
+      },
+      {
+        "number": 8,
+        "title": "Add tests for the post-game summary"
+      },
+      {
+        "number": 7,
+        "title": "Add tests for the \"Careful!\" warning"
+      },
+      {
+        "number": 6,
+        "title": "Add move sounds, with a setting to turn them on"
+      },
+      {
+        "number": 5,
+        "title": "Add a \"Copy PGN\" button to the game review"
+      },
+      {
+        "number": 4,
+        "title": "Explain rook moves to an open file"
+      }
+    ]
+  },
+  "dev-christianmendes/earthset-nasa-challenge": {
+    "checked": 1798304646809,
+    "contributors": 1,
+    "commit": {
+      "sha": "3e1540f544c7f68b50cd602449177f2f043af49c",
+      "at": 1794795700000,
+      "title": "docs(validacao): registrar carga fria e rodadas de navegador de 15/11/2026"
+    },
+    "docs": [
+      "AGENTS.md",
+      "CLAUDE.md"
+    ],
+    "issues": []
+  },
+  "dhruvpuri-goswami/lamplight": {
+    "checked": 1798304645823,
+    "contributors": 1,
+    "commit": {
+      "sha": "696c98a3f569654ca08d55ef5ddd6767587099c5",
+      "at": 1798032330000,
+      "title": "Use lamplight.vilgex.com as the site address"
+    },
+    "docs": [],
+    "issues": []
+  },
+  "earthciv/earthciv": {
+    "checked": 1798304624785,
+    "contributors": 6,
+    "commit": {
+      "sha": "1ca4b923c75ffc4c7f80b1e31d9b44131a625c44",
+      "at": 1798239180000,
+      "title": "Keep the Gaza Strip in Palestine's outline on the world map"
+    },
+    "docs": [
+      "AGENTS.md",
+      "CLAUDE.md"
+    ],
+    "issues": []
+  },
+  "gdamdam/mpump": {
+    "checked": 1798304623087,
+    "contributors": 1,
+    "commit": {
+      "sha": "4e0be044214789b4eefeaace89f58465ae4870a8",
+      "at": 1784734898000,
+      "title": "fix(mbus): mute local monitor while mbus carries output, with Settings indicator"
+    },
+    "docs": [],
+    "issues": []
+  },
+  "jlech42/builtbyhumans": {
+    "checked": 1798304629912,
+    "contributors": 1,
+    "commit": {
+      "sha": "769c59cb65a21c9c7448b8e0c0d8b668df375507",
+      "at": 1798051992000,
+      "title": "Report visible page loads to the shared site dashboard"
+    },
+    "docs": [
+      "AGENTS.md",
+      "CONTRIBUTING.md",
+      "CLAUDE.md"
+    ],
+    "issues": []
+  },
+  "justingaillard/calibre-3d": {
+    "checked": 1798304644398,
+    "contributors": 1,
+    "commit": {
+      "sha": "70a9d2f9c6c0f3d33aad99f625d6f0a49ded4eb4",
+      "at": 1797869497000,
+      "title": "Remove references to private dev notes; run CI with read-only permissions"
+    },
+    "docs": [],
+    "issues": []
+  },
+  "krishpachimattal-art/scam-check": {
+    "checked": 1798304633038,
+    "contributors": 1,
+    "commit": {
+      "sha": "b6e5729a5373f8066bd0ffc4086a4c603aca9e9f",
+      "at": 1798164711000,
+      "title": "Update README.md"
+    },
+    "docs": [
+      "CONTRIBUTING.md"
+    ],
+    "issues": [
+      {
+        "number": 5,
+        "title": "Add a Clear button to the web page"
+      },
+      {
+        "number": 4,
+        "title": "Spot common wording in fake job offers"
+      },
+      {
+        "number": 3,
+        "title": "Catch letter swaps such as \"rn\" for \"m\" in site names"
+      },
+      {
+        "number": 2,
+        "title": "Add the official scam reporting service for your country"
+      },
+      {
+        "number": 1,
+        "title": "Add a company that scammers imitate in your country"
+      }
+    ]
+  },
+  "lefttosolve2/open-math-agents": {
+    "checked": 1798304638980,
+    "docs": [
+      "AGENTS.md",
+      "CONTRIBUTING.md"
+    ],
+    "issues": []
+  },
+  "lizb-droid/sophies-adventures": {
+    "checked": 1798304646123,
+    "contributors": 1,
+    "commit": {
+      "sha": "618029f458fcf955ce21a06340e65f8dd3c702d1",
+      "at": 1797352017000,
+      "title": "Sled Day: add a jump grace period so crevasse-edge jumps count"
+    },
+    "docs": [],
+    "issues": []
+  },
+  "locke-explorations/lamplit": {
+    "checked": 1798304633141,
+    "contributors": 2,
+    "commit": {
+      "sha": "ed4cf2b7e546492e3f386b293a60f66c82af50c5",
+      "at": 1798191691000,
+      "title": "A page that finds out if a browser can talk to a Chromatic"
+    },
+    "docs": [
+      "CONTRIBUTING.md"
+    ],
+    "issues": [
+      {
+        "number": 6,
+        "title": "Read the chip design with an expert's eye"
+      },
+      {
+        "number": 5,
+        "title": "Light up a real game"
+      },
+      {
+        "number": 4,
+        "title": "An easy installer for the Chromatic demo"
+      },
+      {
+        "number": 3,
+        "title": "Try the Chromatic demo from Linux or Windows"
+      },
+      {
+        "number": 2,
+        "title": "Try a cartridge on a Game Boy Color made by Nintendo"
+      }
+    ]
+  },
+  "mugar123/papertok": {
+    "checked": 1798304634782,
+    "contributors": 7,
+    "commit": {
+      "sha": "82da41778fc9daf29ff2ae4504abe97567ddfd97",
+      "at": 1798303942000,
+      "title": "perf: release the paper lookup deadline when the batch finishes (#742)"
+    },
+    "docs": [
+      "AGENTS.md",
+      "CONTRIBUTING.md"
+    ],
+    "issues": [
+      {
+        "number": 45,
+        "title": "Add multi-topic \"AND\" filter support for paper discovery"
+      },
+      {
+        "number": 4,
+        "title": "Improve keyboard and screen-reader support in search"
+      },
+      {
+        "number": 3,
+        "title": "Document common local setup and troubleshooting steps"
+      },
+      {
+        "number": 2,
+        "title": "Add a code of conduct"
+      },
+      {
+        "number": 1,
+        "title": "Add structured GitHub issue templates"
+      }
+    ]
+  },
+  "oneplus7profan-jpg/tokyo-subway-simulator": {
+    "checked": 1798304639972,
+    "contributors": 1,
+    "commit": {
+      "sha": "be49cd7e4594af7cb030ff44ded49802a2fedd07",
+      "at": 1797112530000,
+      "title": "Localize cab instruments and stop markers when playing in English"
+    },
+    "docs": [
+      "CONTRIBUTING.md"
+    ],
+    "issues": []
+  },
+  "pisan-labs/pluck-lab": {
+    "checked": 1798304623171,
+    "contributors": 1,
+    "commit": {
+      "sha": "e2a73e6e5c8653817f1966f3d72b13001d9db22e",
+      "at": 1795819385000,
+      "title": "feat(pluck-lab): light and dark mode switch in the header [skip netlify]"
+    },
+    "docs": [],
+    "issues": []
+  },
+  "radwahamada1/nile-street": {
+    "checked": 1798304641461,
+    "contributors": 1,
+    "commit": {
+      "sha": "d3c8576808b7db1d58b60a87dbad0a367d923b8d",
+      "at": 1797378924000,
+      "title": "Fit very wide screens, hide the Spotify button on phones, add download steps and MIT licence"
+    },
+    "docs": [],
+    "issues": []
+  },
+  "snowmaker/howthebayworks": {
+    "checked": 1798304627508,
+    "contributors": 1,
+    "commit": {
+      "sha": "bcfd4d2dd983245e646cabe9a1a571d5464627e0",
+      "at": 1798056233000,
+      "title": "README: note that the reel streams from the live site"
+    },
+    "docs": [],
+    "issues": []
+  },
+  "spawnite/arcade": {
+    "checked": 1798304626220,
+    "commit": {
+      "sha": "7dff0d9c685453f8313b8112434576509d99e54e",
+      "at": 1798244518000,
+      "title": "feat(too-close): version 29, the storm's sky works out half of its dots a frame, except at the plainest level"
+    },
+    "docs": [],
+    "issues": []
+  },
+  "speakstill/speakstill": {
+    "checked": 1798304630037,
+    "contributors": 2,
+    "commit": {
+      "sha": "ffc0dec6c5352b6e214309d0203ec12ee9da7aac",
+      "at": 1798082725000,
+      "title": "iPhone: older versions, phone voice when ElevenLabs fails, safe copies (#12)"
+    },
+    "docs": [
+      "CONTRIBUTING.md"
+    ],
+    "issues": [
+      {
+        "number": 3,
+        "title": "Test on a real iPhone or iPad"
+      },
+      {
+        "number": 2,
+        "title": "Review the Simplified Chinese translation"
+      },
+      {
+        "number": 1,
+        "title": "Review the Spanish translation"
+      }
+    ]
+  },
+  "spite/codevember-2026": {
+    "checked": 1798304643556,
+    "contributors": 1,
+    "commit": {
+      "sha": "561420fe6f303409b08d36eafff3f83d386ac3ff",
+      "at": 1796526717000,
+      "title": "Day 30: restart the volume worker and rebuild when it fails to load or dies, instead of hanging on a dark cube"
+    },
+    "docs": [],
+    "issues": []
+  },
+  "teodstr/garage": {
+    "checked": 1798304636345,
+    "contributors": 1,
+    "commit": {
+      "sha": "480159a0c2ea0d18f2e614d14c6c8520607e8d42",
+      "at": 1794615108000,
+      "title": "Make funding-options trigger on simple grant questions"
+    },
+    "docs": [
+      "CONTRIBUTING.md"
+    ],
+    "issues": [
+      {
+        "number": 18,
+        "title": "Design the garage icon"
+      },
+      {
+        "number": 17,
+        "title": "Add a worked example of a skill on a real project"
+      },
+      {
+        "number": 16,
+        "title": "Translate the README into German, Italian or Portuguese"
+      },
+      {
+        "number": 15,
+        "title": "Add German, Italian or Portuguese terms to the Terminology tables"
+      },
+      {
+        "number": 14,
+        "title": "Country: add Argentina to funding, support and legal setup"
+      },
+      {
+        "number": 13,
+        "title": "Country: add Colombia to funding, support and legal setup"
+      }
+    ]
+  },
+  "timborovkov/economics-atlas": {
+    "checked": 1798304645034,
+    "contributors": 2,
+    "commit": {
+      "sha": "450e19da37acb231f46e8a508398f70cd9e40b1d",
+      "at": 1797962919000,
+      "title": "Add a southern continent with a flag for each course"
+    },
+    "docs": [],
+    "issues": []
+  },
+  "victorantos/pianofun": {
+    "checked": 1798304623111,
+    "contributors": 1,
+    "commit": {
+      "sha": "ce5c842b8796772080a23bf350d61b7e597844f2",
+      "at": 1774469158000,
+      "title": "Add PWA support for home screen installation"
+    },
+    "docs": [],
+    "issues": []
+  },
+  "w00l23/deep-field": {
+    "checked": 1798304626351,
+    "contributors": 2,
+    "commit": {
+      "sha": "ec1c822b644bd4b8fb3001b49fd9d7dc963fb9fc",
+      "at": 1795736819000,
+      "title": "Wormhole: calm mode, and no flicker faster than 3 a second"
+    },
+    "docs": [],
+    "issues": []
+  },
+  "william-wei-zhu/opencities": {
+    "checked": 1798304628378,
+    "contributors": 27,
+    "commit": {
+      "sha": "f2d4e22180a6dcf5a1d85767eec04e795dba89ea",
+      "at": 1798304180000,
+      "title": "Let the large map files live on Cloudflare R2"
+    },
+    "docs": [
+      "AGENTS.md",
+      "CONTRIBUTING.md",
+      "CLAUDE.md"
+    ],
+    "issues": []
+  },
+  "wovjip/snowball-rave": {
+    "checked": 1798304631529,
+    "contributors": 1,
+    "commit": {
+      "sha": "4af69d924e92706aef6ba627baeb6bb2ca115310",
+      "at": 1797802967000,
+      "title": "Add CLAUDE.md with the dev-then-main workflow"
+    },
+    "docs": [
+      "CLAUDE.md"
+    ],
+    "issues": [
+      {
+        "number": 5,
+        "title": "More music styles"
+      },
+      {
+        "number": 4,
+        "title": "Low-power mode for slow devices"
+      },
+      {
+        "number": 3,
+        "title": "Best score (high score)"
+      }
+    ]
+  },
+  "yj-yu/koreaworld-rpg": {
+    "checked": 1798304638014,
+    "contributors": 8,
+    "commit": {
+      "sha": "d81fd889f4b5637fb5c28c3dc32329675b1075ab",
+      "at": 1798301506000,
+      "title": "Guard flights over Gangnam and Pyongyang against buffers left for the clean up"
+    },
+    "docs": [
+      "AGENTS.md",
+      "CONTRIBUTING.md",
+      "CLAUDE.md"
+    ],
+    "issues": [
+      {
+        "number": 66,
+        "title": "Improve English UI translations"
+      },
+      {
+        "number": 65,
+        "title": "Add your neighborhood spot as one JSON file"
+      },
+      {
+        "number": 63,
+        "title": "Asset wishlist: props, landmarks and textures open for contribution"
+      }
+    ]
+  },
+  "zhushen12580/tangshi-gpt": {
+    "checked": 1798304644644,
+    "contributors": 1,
+    "commit": {
+      "sha": "b4283bdeca65134a71cacfa2c4d84017f7f9870b",
+      "at": 1797056899000,
+      "title": "fix: keep prompt errors visible in the pinned toolbar; no early bonus for acrostic chars"
+    },
+    "docs": [],
+    "issues": []
+  }
+}

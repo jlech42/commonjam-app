@@ -1,0 +1,122 @@
+.idea-box {
+  background: var(--lilac);
+  border-radius: 6px;
+  --muted: var(--ink);
+  --rule: #726991;
+  display: grid;
+  gap: 12px;
+  padding: clamp(16px, 2.2vw, 28px);
+  min-width: 0;
+}
+.idea-box > button {
+  justify-self: start;
+}
+.idea-box .idea-heading,
+.idea-box .idea-heading h2,
+.idea-byline,
+.idea-foot,
+.idea-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.idea-box .idea-heading h2 {
+  margin: 0;
+}
+.idea-heading > span,
+.idea-state {
+  background: var(--wash);
+  border-radius: 5px;
+  padding: 3px 7px;
+  font-size: .78rem;
+  font-weight: 700;
+}
+.idea-state.useful,
+.idea-heading > span {
+  background: var(--lime);
+  color: var(--ink);
+}
+.idea-box textarea {
+  width: 100%;
+  display: block;
+  background: var(--canvas);
+  border: 1px solid var(--stroke);
+  padding: 12px 14px;
+  color: var(--ink);
+  border-radius: 5px;
+  font-size: 1rem;
+}
+.idea-foot {
+  gap: 14px;
+  margin-top: 12px;
+}
+.idea-foot small {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex: 1 1 210px;
+  color: var(--muted);
+}
+.idea-foot small svg {
+  align-self: start;
+  margin-top: 2px;
+}
+.idea-history {
+  display: grid;
+  gap: 8px;
+  border-top: var(--edge);
+  padding-top: 18px;
+  margin-top: 6px;
+}
+.idea-history h3 {
+  font: 700 1.14rem var(--display);
+}
+.idea-history ol {
+  list-style: none;
+  padding: 0;
+}
+.idea-history li {
+  padding: 15px 0 8px;
+}
+.idea-history li + li {
+  margin-top: 8px;
+  border-top: var(--edge);
+}
+.idea-history li p {
+  margin-top: 6px;
+  white-space: pre-line;
+}
+.idea-byline {
+  font-size: .85rem;
+  color: var(--muted);
+}
+.idea-byline strong {
+  color: var(--ink);
+}
+.idea-controls {
+  gap: 2px 18px;
+}
+.idea-controls button {
+  font-size: .875rem;
+}
+.idea-history > .idea-controls:empty {
+  display: none;
+}
+.idea-history .idea-controls > .plain:last-child {
+  color: var(--muted);
+}
+.idea-proof {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 660;
+  color: var(--berry);
+  width: fit-content;
+  min-height: 40px;
+  margin-top: 4px;
+  font-size: .94rem;
+}
+.idea-proof:hover {
+  text-decoration: underline;
+}
