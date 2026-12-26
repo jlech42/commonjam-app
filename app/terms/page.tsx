@@ -51,18 +51,20 @@ export default function Terms() {
             </p>
           ),
         },
-        {
-          id: 'source',
-          title: 'CommonJam source code',
-          body: (
-            <p>
-              The <a href={sourceRepository}>CommonJam application code</a> is
-              available under the GNU Affero General Public License, version 3 only. That license does
-              not cover what you post here or other makers’ projects. See the repository for artwork,
-              branding and third-party notices.
-            </p>
-          ),
-        },
+        ...(sourceRepository ? [
+          {
+            id: 'source',
+            title: 'CommonJam source code',
+            body: (
+              <p>
+                The <a href={sourceRepository}>CommonJam application code</a> is
+                available under the GNU Affero General Public License, version 3 only. That license does
+                not cover what you post here or other makers’ projects. See the repository for artwork,
+                branding and third-party notices.
+              </p>
+            ),
+          },
+        ] : []),
         {
           id: 'moderation',
           title: 'Moderation',

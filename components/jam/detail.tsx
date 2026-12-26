@@ -176,6 +176,12 @@ function Evidence({ p }: { p: Project }) {
           ) : p.code ? (
             <p className="license">{p.code}</p>
           ) : null}
+          {p.license && !p.demo && (snapshot.live || snapshot.local) && (
+            <p className="quiet">
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- The guide lives outside the feed router. */}
+              <a href="/guide#check">How to check this listing</a>
+            </p>
+          )}
           <button className="plain source-btn" onClick={() => open({ kind: 'source', project: p.id })}>
             <Plus size={16} />
             Suggest a source

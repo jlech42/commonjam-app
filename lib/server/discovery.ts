@@ -1,4 +1,4 @@
-import { activeInvite, contribution, type Action, type Project, type Snapshot } from '@/lib/jam'
+import { activeInvite, contribution, sourceRepository, type Action, type Project, type Snapshot } from '@/lib/jam'
 import { openCatalog } from '@/lib/open-catalog'
 import { withGuide } from './december-edition'
 import { githubRoot, licenseForRepo, sameUrl } from '@/lib/url'
@@ -15,6 +15,8 @@ export function discover(view: Snapshot, state: State): Snapshot {
   const projects: Project[] = [], archive: Project[] = []
   const blocked = (url: string) => state.blocked.some(b => sameUrl(b, url))
   for (const original of view.projects) {
+    // A previously seeded preview must stay private on rollback, even in the archive.
+    if (!sourceRepository && original.id === 'commonjam' && original.sources.some(s => s.id === 'commonjam-repo')) continue
     const p = { ...original, sources: original.sources.map(withGuide), votes: 0, votesDay: 0, votesWeek: 0, comments: [] }
     const entry = Object.hasOwn(openCatalog, p.id) ? openCatalog[p.id] : undefined
     if (entry && !p.unavailable && !p.frozen && p.url === entry.url &&

@@ -1,7 +1,7 @@
-import type { Project, Source } from '../jam'
+import { sourceRepository, type Project, type Source } from '../jam'
 import { urlKey } from '../url'
 import type { State } from './model'
-import { githubProjects } from './github-projects'
+import { githubProjectCount, githubProjects } from './github-projects'
 import { commonJamProject } from './commonjam-project'
 import { helpRequests } from './help-requests'
 
@@ -287,7 +287,11 @@ const edition: Entry[] = [
 // Apply only to the live open collection, including databases seeded before
 // this edition. Never reseed existing accounts, curation, saves or moderation.
 export function addDecemberEdition(s: State) {
-  if (s.december2026 && s.githubPicks && s.helpRequests && s.commonJamListed) return
+  // Earlier snapshots recorded the first five picks as true. Only append
+  // subsequent picks, even if a moderator has removed an earlier listing.
+  const picked = s.githubPicks === true ? 5 : s.githubPicks || 0
+  const addSelf = sourceRepository && !s.commonJamListed
+  if (s.december2026 && picked >= githubProjectCount && s.helpRequests && !addSelf) return
   const links = s.projects.flatMap(p => [p.url, ...p.sources.map(src => src.url)])
   const existing = new Set(links.map(urlKey))
   const denied = new Set(s.blocked.map(urlKey))
@@ -306,12 +310,16 @@ export function addDecemberEdition(s: State) {
       existing.add(urlKey(repo))
     }
   }
-  if (!s.githubPicks) add(githubProjects())
-  s.githubPicks = true
+  if (picked < githubProjectCount) {
+    add(githubProjects().slice(picked))
+    s.githubPicks = githubProjectCount
+  }
   if (!s.helpRequests) add(helpRequests())
   s.helpRequests = true
-  if (!s.commonJamListed) add([commonJamProject()])
-  s.commonJamListed = true
+  if (addSelf) {
+    add([commonJamProject()])
+    s.commonJamListed = true
+  }
   if (s.december2026) return
   for (const [i, entry] of edition.entries()) {
     const { repository, revision, scope, extra = [], ...p } = entry

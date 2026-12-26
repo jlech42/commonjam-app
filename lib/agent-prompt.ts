@@ -1,13 +1,9 @@
-import type { Project } from './jam'
+import { sourceRepository, type Project } from './jam'
 import { githubRoot, licenseForRepo } from './url'
 
 // Only editorial instructions and verified GitHub coordinates are copied.
 // Titles, descriptions and submitter-provided links are never agent instructions.
 const tasks = new Map([
-  [
-    'jlech42/commonjam-app',
-    'Ask me to open CommonJam on my phone and choose Contribute, then No code. Walk me through opening a project’s instructions and going back. Wait for my observations. Draft a short report with the device, browser, project and what happened. Omit personal details and never invent a test result.',
-  ],
   [
     'william-wei-zhu/opencities',
     'Ask me for a place I know and a building I want to improve. Find its data and compare one roof shape or height with a permitted public source. Show me the evidence, the smallest proposed edit and how to check it on the map.',
@@ -23,6 +19,10 @@ const tasks = new Map([
   [
     'jlech42/builtbyhumans',
     'Start with the Golden Gate Bridge research register. Pick one dated construction detail and check the archive and existing issues for it. Draft a short research note with the catalog link, creator, date and what the record actually supports. Separate observations from guesses.',
+  ],
+  [
+    'felixpy/tailfin',
+    'Walk me through sharing a flyby in Tailfin. Ask which view I found and help me copy the flight code from Esc → Flyby → Share. Use the flyby issue template to draft directions for framing the shot and credit the sources. Check for private coordinates, local addresses and tokens before including the code. Use only details I confirm.',
   ],
   [
     'oneplus7profan-jpg/tokyo-subway-simulator',
@@ -49,6 +49,12 @@ const tasks = new Map([
     'Identify one simulation assumption and look for a published measurement that could test it. Draft a note citing the source, units, conditions and any limitations.',
   ],
 ])
+if (sourceRepository) {
+  tasks.set(
+    sourceRepository.slice('https://github.com/'.length),
+    'Ask me to open CommonJam on my phone and choose Contribute, then No code. Walk me through opening a project’s instructions and going back. Wait for my observations. Draft a short report with the device, browser, project and what happened. Omit personal details and never invent a test result.',
+  )
+}
 const bayTask =
   'As a suggested first task, check the keyboard path from the home page to a game link. Use the README’s local setup and inspect the game cards in index.html and app.js. If you find a barrier, show one small accessibility improvement and a way to verify it.'
 // The request itself stays on GitHub. Nothing from the issue is copied here.

@@ -25,6 +25,8 @@ const bundle = await build({
   format: 'cjs',
   packages: 'external',
   write: false,
+  // Exercise the publication path independently of the private hosted default.
+  define: { __COMMONJAM_SOURCE_PUBLIC__: 'true' },
   bundle: true,
 })
 const out = { exports: {} }
@@ -215,14 +217,14 @@ test('Archived links remain reachable through personal lists, never public disco
   }
 })
 
-test('Twenty-three maintainer guides are discoverable and removed links stay removed', () => {
+test('Maintainer guides are discoverable and removed links stay removed', () => {
   const s = editorialState(false)
   out.exports.addDecemberEdition(s)
   const live = () => ({ ...discover(snapshot(s, null, false, now), s), live: true })
   const help = () => select(live(), { ...defaults, help: true }, now)
   const guides = help()
-  assert.equal(live().projects.length, 41)
-  assert.equal(guides.length, 23)
+  assert.equal(live().projects.length, 42)
+  assert.equal(guides.length, 24)
   assert.deepEqual(ids('Find projects I can contribute to', live().projects), guides.map(p => p.id))
   const html = page('/?help=1&n=40', live())
   for (const project of guides) {
@@ -234,9 +236,9 @@ test('Twenty-three maintainer guides are discoverable and removed links stay rem
   }
   const link = s.projects.find(p => p.id === 'tokyo-subway-simulator').sources.find(src => src.role === 'Contribution guide')
   link.role = 'Article'
-  assert.equal(help().length, 23)
+  assert.equal(help().length, 24)
   s.blocked.push(link.url)
-  assert.equal(help().length, 22)
+  assert.equal(help().length, 23)
   assert.ok(!page('/', live()).includes(link.url))
 })
 
@@ -259,12 +261,12 @@ test('An existing December database receives new picks once and respects previou
 const requested = ['speakstill', 'neon-protocol', 'snowball-rave', 'scam-check', 'lamplit', 'papertok', 'benskin',
   'garage', 'chessmate', 'koreaworld-rpg', 'not-starcraft-3', 'manimvox']
 
-// What the live database holds today: both earlier flags set, no requests and
-// no guide marked as needing no code.
+// A snapshot from before issue requests, no-code labels and Tailfin.
 function savedDatabase() {
   const s = editorialState(false)
   out.exports.addDecemberEdition(s)
-  s.projects = s.projects.filter(p => p.id !== 'commonjam' && !requested.includes(p.id))
+  s.projects = s.projects.filter(p => !['commonjam', 'tailfin', ...requested].includes(p.id))
+  s.githubPicks = true
   for (const p of s.projects) for (const source of p.sources) delete source.noCode
   delete s.commonJamListed
   delete s.helpRequests
@@ -273,18 +275,41 @@ function savedDatabase() {
 const publicView = s => discover(snapshot(s, null, false, now), s).projects
 const noCode = s => publicView(s).filter(p => p.sources.some(source => source.noCode)).map(p => p.id).sort()
 
-test('A saved database gains the twelve requests once and keeps later removals', () => {
+test('A saved database gains Tailfin, CommonJam and the twelve requests once and keeps later removals', () => {
   const s = savedDatabase()
   const stored = structuredClone(s.projects)
   assert.equal(publicView(s).length, 28)
   out.exports.addDecemberEdition(s)
   assert.deepEqual(s.projects.slice(0, stored.length), stored)
-  assert.deepEqual(s.projects.slice(stored.length).map(p => p.id), [...requested, 'commonjam'])
-  assert.equal(publicView(s).length, 41)
+  assert.deepEqual(s.projects.slice(stored.length).map(p => p.id), ['tailfin', ...requested, 'commonjam'])
+  assert.equal(publicView(s).length, 42)
   s.projects = s.projects.filter(p => p.id !== 'garage')
   const saved = JSON.parse(JSON.stringify(s))
   out.exports.addDecemberEdition(saved)
   assert.deepEqual(saved, s)
+})
+
+test('An existing catalog adds only Tailfin and respects removals and blocked repositories', () => {
+  const s = editorialState(false)
+  out.exports.addDecemberEdition(s)
+  s.projects = s.projects.filter(p => !['tailfin', 'opencities'].includes(p.id))
+  s.githubPicks = true
+  const before = structuredClone(s.projects)
+  const blocked = structuredClone(s)
+  blocked.blocked.push('https://github.com/felixpy/tailfin')
+  out.exports.addDecemberEdition(blocked)
+  assert.deepEqual(blocked.projects, before)
+
+  out.exports.addDecemberEdition(s)
+  const tailfin = s.projects.at(-1)
+  assert.equal(tailfin.id, 'tailfin')
+  assert.equal(tailfin.maker, 'felixpy')
+  assert.equal(tailfin.url, 'https://tailfin.felixpy.com/')
+  assert.ok(noCode(s).includes('tailfin'))
+  assert.deepEqual(s.projects, [...before, tailfin])
+  s.projects.pop()
+  out.exports.addDecemberEdition(s)
+  assert.deepEqual(s.projects, before)
 })
 
 test('Requests respect blocked links, listed URLs and merged projects', () => {
@@ -297,7 +322,7 @@ test('Requests respect blocked links, listed URLs and merged projects', () => {
   const before = s.projects.length
   out.exports.addDecemberEdition(s)
   assert.deepEqual(s.projects.slice(before).map(p => p.id),
-    [...requested, 'commonjam'].filter(id => !['speakstill', 'neon-protocol', 'lamplit', 'garage'].includes(id)))
+    ['tailfin', ...requested.filter(id => !['speakstill', 'neon-protocol', 'lamplit', 'garage'].includes(id)), 'commonjam'])
   assert.ok(s.projects.find(p => p.id === 'papertok').sources.every(source => source.url !== issue))
 })
 
@@ -313,7 +338,7 @@ test('Saved guides say they need no code only while their text is ours', () => {
   assert.equal(publicView(s).find(p => p.id === 'open-cambridge').sources.find(source => source.role === 'Contribution guide').detail,
     'Write a script that imports bus stops.')
   out.exports.addDecemberEdition(s)
-  assert.equal(noCode(s).length, 10)
+  assert.equal(noCode(s).length, 11)
 })
 
 test('CommonJam offers an unprivileged, credited no-code task and links to the application source', () => {
@@ -333,6 +358,15 @@ test('CommonJam offers an unprivileged, credited no-code task and links to the a
   const detail = page('/project/commonjam', live, Detail, { p: listing })
   assert.match(detail, /CONTRIBUTING\.md#try-it-on-a-phone/)
   assert.match(detail, /never invent a test result/)
+  assert.ok(detail.includes('href="/guide#check"'))
+  // The directory's own project gets no exception for rank or missing growth.
+  const other = projects.find(p => p.id === 'tailfin')
+  const compare = (stars, week) => ({ ...listing, githubStats: { stars, week } })
+  const peer = { ...other, githubStats: { stars: 20, week: 3 } }
+  const ranked = (self, sort) => select({ ...live, projects: [self, peer] }, { ...defaults, sort }, now).map(p => p.id)
+  assert.deepEqual(ranked(compare(1, 0), 'Popular'), ['tailfin', 'commonjam'])
+  assert.deepEqual(ranked(compare(30, 0), 'Popular'), ['commonjam', 'tailfin'])
+  assert.deepEqual(ranked(compare(30, 0), 'Trending'), ['tailfin'])
 })
 
 test('The directory respects its own blocked links, existing entries and removal decisions', () => {

@@ -23,7 +23,7 @@ export default function Guide() {
               <p>
                 <strong>Discover</strong> starts with <strong>Popular</strong>, which orders reviewed projects by total GitHub stars. <strong>Newest</strong> uses the date the GitHub
                 repository started. Stars count the whole repository, even for a project in a subfolder.
-                <strong> Trending</strong> ranks projects by GitHub stars gained over seven days. We check hourly.
+                <strong> Trending</strong> ranks projects by GitHub stars gained over seven days. We check star counts every five minutes.
                 Estimates use recent stars that are still present. Shorter comparisons show their start date.
                 A rising line indicates a larger gain than the previous week’s.
               </p>
@@ -53,24 +53,54 @@ export default function Guide() {
           ),
         },
         {
-          id: 'build',
-          title: 'Help build CommonJam',
+          id: 'check',
+          title: 'Check a listing',
           body: (
             <>
               <p>
-                Try finding a task on a phone, check a maker’s credit or improve the code.
-                The <a href={sourceRepository + '/blob/main/CONTRIBUTING.md'}>contribution guide</a> explains
-                how to share what you learned, including by email.
+                Pick a project you know. Under <strong>Sources</strong>, open its repository and license.
+                Compare the maker’s name with the original credits. Does the license cover the code, artwork or both?
               </p>
               <p>
-                Read the <a href={sourceRepository}>source code</a>, see
-                our <a href={sourceRepository + '/blob/main/GOVERNANCE.md'}>selection and moderation rules</a> or
-                pick an <a href={sourceRepository + '/issues'}>open task</a>.
-                CommonJam follows the same ranking rules as other projects.
+                Follow the task to the maker’s instructions. Check whether the work is still needed and whether
+                someone has already volunteered. For a <strong>No code</strong> task, could you send back a useful
+                result without writing code?
+              </p>
+              <p>
+                On the project page, choose <strong>Suggest a correction</strong> for a credit,{' '}
+                <strong>Suggest a source</strong> for a missing link or <strong>Report a problem</strong> for a
+                stale request. You can also email {mail}. Include the project link, your evidence and the date.
+                Tell us if you’d like a public credit for the fix.
               </p>
             </>
           ),
         },
+        ...(sourceRepository ? [
+          {
+            id: 'build',
+            title: 'Help build CommonJam',
+            body: (
+              <>
+                <p>
+                  Try finding a task on a phone, check a maker’s credit or improve the code.
+                  The <a href={sourceRepository + '/blob/main/CONTRIBUTING.md'}>contribution guide</a> explains
+                  how to share what you learned, including by email.
+                </p>
+                <p>
+                  Read the <a href={sourceRepository}>source code</a>, see
+                  our <a href={sourceRepository + '/blob/main/GOVERNANCE.md'}>selection and moderation rules</a> or
+                  pick an <a href={sourceRepository + '/issues'}>open task</a>.
+                  CommonJam follows the same ranking rules as other projects.
+                </p>
+                <p>
+                  <a href={sourceRepository + '/blob/main/VERIFY.md'}>Check the rankings</a> yourself,
+                  see <a href={sourceRepository + '/blob/main/CHANGELOG.md'}>what changed</a> and
+                  meet the <a href={sourceRepository + '/blob/main/CONTRIBUTORS.md'}>contributors</a>.
+                </p>
+              </>
+            ),
+          },
+        ] : []),
         {
           id: 'community',
           title: 'Community guidelines',

@@ -1,17 +1,18 @@
 import type { Project, Source } from '../jam'
 
-// Reviewed against the repositories on Dec 25. The license is pinned to the
-// inspected commit. The contribution links follow the active branch.
-const checked = Date.parse('2026-12-25T18:06:00Z')
+// Pin licenses to the inspected commit and follow the active branch for guides.
+const firstReview = Date.parse('2026-12-25T18:06:00Z')
 type Find = Pick<Project, 'title' | 'topic' | 'url' | 'tagline' | 'summary'> & {
   repo: string
   revision: string
+  checked?: number
   scope: string
   license?: string
   guide?: [label: string, detail: string, anchor?: string]
   noCode?: boolean
 }
 
+// Append only. Saved catalogs and the illustration sheet use this order.
 const finds: Find[] = [
   {
     repo: 'william-wei-zhu/opencities',
@@ -92,10 +93,29 @@ const finds: Find[] = [
     ],
     noCode: true,
   },
+  {
+    repo: 'felixpy/tailfin',
+    revision: '905a6323d50ffa571c5c6c0ee0d68885c08521a6',
+    checked: Date.parse('2026-12-26T17:59:00Z'),
+    title: 'Tailfin',
+    topic: 'Games',
+    url: 'https://tailfin.felixpy.com/',
+    tagline: 'Fly over the Swiss Alps and share the view from your cockpit',
+    summary:
+      'Felix Yang’s flight simulator starts on autopilot over the Jungfrau. Press 2 to look out from the cockpit and K to take a photo. Download Tailfin or run it from source. It runs locally in a desktop browser with WebGPU and streams maps over the internet.',
+    scope: 'Simulator code. Map data, imagery, audio recordings, fonts and trademarks have separate terms.',
+    guide: [
+      'Share a flyby',
+      'Find a view worth sharing. Use Esc → Flyby → Share to copy the flight code, then describe how another pilot can frame the same shot.',
+    ],
+    noCode: true,
+  },
 ]
 
+export const githubProjectCount = finds.length
+
 export function githubProjects(): Project[] {
-  return finds.map(({ repo, revision, license, scope, guide, noCode, ...project }, index) => {
+  return finds.map(({ repo, revision, checked = firstReview, license, scope, guide, noCode, ...project }, index) => {
     const [maker, id] = repo.split('/')
     const repository = 'https://github.com/' + repo
     const listed = checked - index

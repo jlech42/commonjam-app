@@ -1,0 +1,17 @@
+name: Check GitHub data freshness
+on:
+  schedule:
+    - cron: '13,28,43,58 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.repository == 'jlech42/commonjam-app' && github.ref == 'refs/heads/main' && vars.COMMONJAM_DEPLOY_ENABLED == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: node scripts/check-github-freshness.mjs

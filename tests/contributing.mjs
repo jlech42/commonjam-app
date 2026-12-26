@@ -9,6 +9,7 @@ test('Contributor documentation, screenshots and local links are present', () =>
   for (const file of [
     'README.md', 'CONTRIBUTING.md', 'GOVERNANCE.md', 'AGENTS.md', 'CODE_OF_CONDUCT.md',
     'SECURITY.md', 'NOTICES.md', 'ROADMAP.md',
+    'VERIFY.md', 'ARCHITECTURE.md', 'CHANGELOG.md', 'CONTRIBUTORS.md',
     ...readdirSync('docs').filter(f => f.endsWith('.md')).map(f => 'docs/' + f),
   ]) {
     for (const [, target] of read(file).matchAll(/\]\(([^)]+)\)/g)) {
@@ -35,6 +36,8 @@ test('The published phone task, license and checks have matching destinations', 
   for (const check of policy.required_status_checks.checks) {
     assert.ok(workflow.includes('name: ' + check.context + '\n'))
   }
-  assert.doesNotMatch(workflow, /pull_request_target|secrets\.|wrangler deploy/)
+  const dryRun = './node_modules/.bin/wrangler deploy --config dist/server/wrangler.json --dry-run'
+  assert.ok(workflow.includes('run: ' + dryRun + '\n'))
+  assert.doesNotMatch(workflow.replace(dryRun, ''), /pull_request_target|secrets\.|wrangler (deploy|versions)/)
   assert.match(workflow, /permissions:\s+contents: read/)
 })

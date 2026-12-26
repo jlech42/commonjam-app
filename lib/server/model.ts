@@ -12,7 +12,7 @@ export type Activity = {
 }
 export interface State {
   december2026?: boolean
-  githubPicks?: boolean
+  githubPicks?: boolean | number
   helpRequests?: boolean
   commonJamListed?: boolean
   projects: Project[]

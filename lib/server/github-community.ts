@@ -58,7 +58,13 @@ type GithubCommit = {
   commit: { message: string; author: { date: string } }
 }
 
-export async function fetchCommunity(repo: string, checked: number, headers: Headers, featured?: number) {
+export async function fetchCommunity(
+  repo: string,
+  checked: number,
+  headers: Headers,
+  featured?: number,
+  cached?: { contributorsChecked: number; contributors?: number }
+) {
   // Only request fixed paths at the already checked public GitHub repository.
   async function get<T>(path: string) {
     try {
@@ -68,20 +74,24 @@ export async function fetchCommunity(repo: string, checked: number, headers: Hea
         signal: AbortSignal.timeout(8000),
       })
       if (!response.ok) {
+        console.warn({ event: 'github-community-request', repo, endpoint: path.split('?')[0], status: response.status })
         await response.body?.cancel()
         return null
       }
       return await response.json<T>()
-    } catch {
+    } catch (error) {
+      console.warn({ event: 'github-community-request', repo, endpoint: path.split('?')[0],
+        error: error instanceof Error ? error.name : 'unknown' })
       return null
     }
   }
-  const contributors = await get<unknown[]>('contributors?per_page=100')
+  const contributors = cached ? null : await get<unknown[]>('contributors?per_page=100')
   const commits = await get<GithubCommit[]>('commits?per_page=8')
   const issues = await get<GithubIssue[]>('issues?state=open&per_page=100')
   const files = await get<{ name: string }[]>('contents')
-  // A failed endpoint must not make a partial response look like a fresh snapshot.
-  if (![contributors, commits, issues, files].every(Array.isArray)) throw new Error('Incomplete GitHub activity')
+  // Large histories can time out before GitHub responds with its size limit.
+  // Never carry a stale contributor count forward as a new measurement.
+  if (![commits, issues, files].every(Array.isArray)) throw new Error('Incomplete GitHub activity')
   const data = communityData(
     checked,
     Array.isArray(contributors) ? contributors.length : null,
@@ -105,6 +115,8 @@ export async function fetchCommunity(repo: string, checked: number, headers: Hea
       : null,
     Array.isArray(files) ? files.map((f) => f.name) : null
   )
+  data.contributorsChecked = cached?.contributorsChecked ?? checked
+  if (cached?.contributors) data.contributors = cached.contributors
   if (featured) {
     const issue =
       (Array.isArray(issues) && issues.find((i) => i.number === featured)) ||

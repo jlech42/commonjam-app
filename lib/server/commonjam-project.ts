@@ -17,7 +17,7 @@ export function commonJamProject(): Project {
     image: '112',
     listed,
     sources: [
-      { id: 'commonjam-repo', role: 'Repository', url: sourceRepository, label: 'jlech42/commonjam-app', added: listed },
+      { id: 'commonjam-repo', role: 'Repository', url: sourceRepository, label: sourceRepository.slice('https://github.com/'.length), added: listed },
       {
         id: 'commonjam-guide',
         role: 'Contribution guide',

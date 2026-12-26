@@ -7,10 +7,10 @@ const eligible = projects.filter(p => !p.unavailable && !p.archived && !p.frozen
   p.sources.some(s => s.role === 'Repository' && /^https:\/\/github\.com\//i.test(s.url)))
 if (!eligible.length) throw new Error('No GitHub listings in live directory')
 const now = Date.now()
-for (const [field, hours] of [['githubStats', 2], ['community', 6]]) {
+for (const [field, minutes] of [['githubStats', 15], ['community', 35], ['contributors', 90]]) {
   const stale = eligible.filter(p => {
-    const checked = p[field]?.checked
-    return !Number.isFinite(checked) || checked > now + 60000 || now - checked > hours * 3600000
+    const checked = field === 'contributors' ? p.community?.contributorsChecked : p[field]?.checked
+    return !Number.isFinite(checked) || checked > now + 60000 || now - checked > minutes * 60000
   })
   console.log(field, eligible.length - stale.length, 'of', eligible.length, 'current')
   if (stale.length) {

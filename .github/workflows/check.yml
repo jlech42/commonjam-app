@@ -1,8 +1,7 @@
 name: Check CommonJam
 
 on:
-  push:
-    branches: [main]
+  workflow_call:
   pull_request:
     branches: [main]
   merge_group:
@@ -32,5 +31,7 @@ jobs:
       - run: npm run check
       - name: Check simulated live accounts and the public catalog
         run: npm run build:live
+      - name: Check Worker packaging without credentials
+        run: ./node_modules/.bin/wrangler deploy --config dist/server/wrangler.json --dry-run
       - name: Check private beta isolation
         run: npm run build:beta && node scripts/check-beta.mjs
