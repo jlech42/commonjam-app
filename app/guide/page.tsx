@@ -47,8 +47,8 @@ export default function Guide() {
               </p>
               <p>
                 We check GitHub regularly for closed issues, assignments and pull requests that cover
-                the work. Check the latest comments before you start. If we offer a prompt for a coding
-                assistant, you can skip it and follow the original instructions.
+                the work. Check the latest comments before you start. When a task offers <strong>Copy prompt for your agent</strong>,
+                paste it into your coding agent and review the draft before sharing it. You can also follow the original instructions.
               </p>
             </>
           ),

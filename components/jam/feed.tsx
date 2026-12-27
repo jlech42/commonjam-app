@@ -68,11 +68,6 @@ function FilterBar({ items, discover, search }: {
         </select>
         <ChevronDown size={16} aria-hidden />
       </label>
-      {filter.noCode && (
-        <button className="pill" aria-label="Remove No code filter" onClick={() => change({ noCode: false })}>
-          No code <X size={14} aria-hidden />
-        </button>
-      )}
       {discover && (
         <>
           <label className="directory-select">
@@ -111,7 +106,7 @@ export function Entry({ p, standalone = false, grid = false }: { p: Project; sta
   const invitation = offer && 'title' in offer ? offer : undefined
   const opportunities = standalone ? [] : jobs(p)
   const count = opportunities.length + Number(!!invitation)
-  const job = tasks && !invitation ? opportunities.find(j => !filter.noCode || j.noCode) : undefined
+  const job = tasks && !invitation ? opportunities[0] : undefined
   const title = tasks ? invitation?.title || job?.label : undefined
   const project = projectPath(p.id)
   const maker = p.maker && <span>{grid ? 'by' : 'By'} <Person name={p.maker} /></span>
@@ -228,7 +223,7 @@ function Introduction({ projects }: { projects: Project[] }) {
   const { filter } = useJam()
   const covers = projects.filter((p) => p.image && !p.unavailable && !p.archived).slice(0, 3)
   const [title, description] = filter.help
-    ? ['Ways to contribute', 'Test a keyboard shortcut, check a growing guide or fix a bug. Pick a task to see what you’ll need.']
+    ? ['Ways to contribute', 'Copy a prompt for your coding agent or follow the project’s guide.']
     : filter.sort === 'Trending'
       ? ['Trending this week.', 'Ranked by GitHub stars gained over the past 7 days. Shorter periods show their start date. Updated every 5 minutes.']
       : filter.sort === 'Newest'
@@ -259,7 +254,7 @@ export function Feed() {
   const discover = !personal && !help
   const grid = discover && filter.view === 'grid'
   const items = select(snapshot, filter, now)
-  const filtered = !!(topic || q || code || filter.noCode)
+  const filtered = !!(topic || q || code)
   const more = items.length - count
   return (
     <div className="wrap directory">
@@ -321,7 +316,7 @@ export function Feed() {
               <button
                 className="solid"
                 onClick={() => {
-                  change({ open: false, noCode: false, topic: '', q: '' })
+                  change({ open: false, topic: '', q: '' })
                   search.current?.focus()
                 }}
               >

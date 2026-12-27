@@ -139,7 +139,7 @@ test('Discovery shows each project once with a maker and one main action', () =>
   const home = page()
   const heading = home.match(/<h1\b[^>]*>(.*?)<\/h1>/)?.[1]
   assert.equal(heading?.replace(/<[^>]*>/g, ''), 'Open source. Open invitation.')
-  assert.match(home, /Find a project you like\. We’ll show you how to help, with or without code\./)
+  assert.match(home, /Find a project\. Pick a task\. Copy a prompt for your coding agent\./)
   assert.equal((home.match(/data-id="deep-field"/g) || []).length, 1)
   assert.ok(home.includes('href="' + deep.url + '"'))
   assert.match(home, /Try it/)
@@ -224,7 +224,7 @@ test('Only Contribute leads with the job and Discover always names the project',
   assert.equal(row(html, 'open'), undefined)
 })
 
-test('Browse without coding labels and allow people to clear a legacy filter', () => {
+test('Browse without coding labels and ignore retired filter parameters', () => {
   const easy = guided('easy', 'Fix a building', { noCode: true })
   const coded = guided('coded', 'Repair the renderer')
   const projects = [easy, coded, { ...easy, id: 'game', topic: 'Games' }]
@@ -233,8 +233,8 @@ test('Browse without coding labels and allow people to clear a legacy filter', (
   for (const path of ['/', '/?view=list', '/?help=1', '/?q=renderer'])
     assert.doesNotMatch(page(path, data), /No code|badge no-code/)
   const shown = (path) => [...page(path, data).matchAll(/data-id="(\w+)"/g)].map((m) => m[1]).sort()
-  assert.match(page('/?nocode=1', data), /Remove No code filter/)
-  assert.deepEqual(shown('/?nocode=1'), ['easy', 'game'])
+  assert.doesNotMatch(page('/?nocode=1', data), /No code/)
+  assert.deepEqual(shown('/?nocode=1'), ['coded', 'easy', 'game'])
   assert.deepEqual(shown('/?nocode=1&topic=Games'), ['game'])
 })
 
@@ -485,7 +485,7 @@ test('CommonJam offers an unprivileged, credited no-code task and links to the a
   assert.equal(listing.license.name, 'AGPL-3.0-only')
   assert.match(listing.license.url, /commonjam-app\/blob\/[a-f0-9]{40}\/LICENSE$/)
   const live = { ...view, projects }
-  assert.ok(select(live, { ...defaults, noCode: true, help: true }, now).some(p => p.id === listing.id))
+  assert.ok(select(live, { ...defaults, help: true }, now).some(p => p.id === listing.id))
   const html = renderToStaticMarkup(createElement(out.exports.Site, { initial: live, time: now, path: '/' }))
   assert.match(html, /href="\/project\/commonjam#help">Help build CommonJam/)
   assert.match(html, /href="https:\/\/github.com\/jlech42\/commonjam-app">Source code/)

@@ -390,7 +390,7 @@ export function jobs(p: Project): Job[] {
   if (!p.reviewedJobs?.length) return existing
   const reviewed: Job[] = p.reviewedJobs.map(item => ({
     ...item, origin: item.kind, text: '',
-    needs: [item.noCode ? 'No coding required' : 'Check the project requirements'],
+    needs: ['Check the project requirements'],
     steps: ['Read the original source and check that help is still needed.', item.detail],
     finish: { kind: 'open', url: item.url, label: 'Open the original source' },
   }))
