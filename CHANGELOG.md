@@ -4,6 +4,8 @@ This log covers changes people can see or verify. For a correction, follow the [
 
 ## Upcoming
 
+- [Discover](https://commonjam.com/) opens in a project grid with inline search and topic filters. Switch to [list view](https://commonjam.com/?view=list) for license and activity details. The link keeps your layout and filters.
+
 - Automated drafting now requests structured output and stops after 50 attempts per UTC day. Reviewers can still write descriptions manually.
 
 - The [guide](https://commonjam.com/guide) now links directly to ways to help with or without code. About, link previews and account pages explain how to explore projects, share a find and get credit. The [privacy notice](https://commonjam.com/privacy) explains what stays public after account deletion.

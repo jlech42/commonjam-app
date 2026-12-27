@@ -85,7 +85,7 @@ test('Discover restores project sorting and keeps retired personal links on the 
   for (const path of ['/', '/?sort=popular', '/?sort=trending', '/?sort=newest', '/?sort=saved', '/?sort=following']) {
     const html = renderToStaticMarkup(createElement(out.exports.Site, { initial: { ...view, projects }, time: now, path }))
     assert.match(html, /<select/)
-    assert.match(html, /Started/)
+    assert.match(html, path.includes('newest') ? /Started/ : path.includes('trending') ? /\+9.*this week/ : /517 GitHub stars/)
     assert.doesNotMatch(html, /Sign in to continue/)
     assert.deepEqual([...html.matchAll(/data-id="project-(\d)"/g)].map(m => m[1]), ['/?sort=trending', '/?sort=newest'].includes(path) ? ['0', '1', '2'] : ['1', '2', '0'], path)
     const header = html.match(/<header class="mast">.*?<\/header>/s)[0]
@@ -135,7 +135,7 @@ test('Ideas and requests remain opt-in and frozen projects stay out of participa
   assert.match(page('/', data), /href="\/project\/ask\/request\/help"/)
 })
 
-test('Discovery gives each project a single row with a maker and one main button', () => {
+test('Discovery shows each project once with a maker and one main action', () => {
   const home = page()
   const heading = home.match(/<h1\b[^>]*>(.*?)<\/h1>/)?.[1]
   assert.equal(heading?.replace(/<[^>]*>/g, ''), 'Open source. Open invitation.')
@@ -171,6 +171,33 @@ const guided = (id, label, fields = {}) => ({
 })
 const row = (html, id) => html.match(new RegExp('<li class="entry" data-id="' + id + '".*?</li>'))?.[0]
 
+test('Grid and list show the same filtered projects, credits and routes with different activity detail', () => {
+  const item = { ...guided('space', 'Review a map'), topic: 'Science',
+    githubStats: { stars: 123, checked: now, created: now, week: 8, estimated: true } }
+  const data = { ...view, projects: [item, { ...item, id: 'other', topic: 'Art' }] }
+  const path = '/?topic=Science&q=map'
+  const grid = page(path, data)
+  const list = page(path + '&view=list', data)
+  assert.match(grid, /aria-label="Grid view" aria-pressed="true"/)
+  assert.match(grid, /class="entries project-grid"/)
+  assert.match(list, /aria-label="List view" aria-pressed="true"/)
+  assert.doesNotMatch(list, /project-grid/)
+  for (const html of [grid, list]) {
+    assert.match(html, /type="search".*value="map"/)
+    assert.match(html, /role="status">1</)
+    assert.doesNotMatch(html, /data-id="other"/)
+    const result = row(html, 'space')
+    assert.match(result, /href="\/people\/w00l23"/)
+    assert.match(result, /href="\/project\/space#help"/)
+    assert.match(result, /123 GitHub stars/)
+    assert.ok(result.includes('href="' + deep.url + '"'))
+  }
+  assert.doesNotMatch(row(grid, 'space'), /Started|this week/)
+  assert.match(row(list, 'space'), /Started.*this week/)
+  assert.match(row(page(path + '&sort=trending', data), 'space'), /\+8.*this week \(est\.\)/)
+  assert.doesNotMatch(page('/?help=1', data), /Grid view|project-grid/)
+})
+
 test('Only Contribute leads with the job and Discover always names the project', () => {
   const invitation = { id: 'help', kind: 'help', added: now, title: 'Record a birdsong', detail: '', terms: 'Credit', url: 'https://example.org/task' }
   const projects = [
@@ -197,14 +224,16 @@ test('Only Contribute leads with the job and Discover always names the project',
   assert.equal(row(html, 'open'), undefined)
 })
 
-test('The No code filter appears only when useful and combines with topics', () => {
+test('The No code filter stays in place while searching and combines with topics', () => {
   const pill = /<button class="pill" aria-pressed="(true|false)">No code<\/button>/
   const easy = guided('easy', 'Fix a building', { noCode: true })
   const coded = guided('coded', 'Repair the renderer')
   const projects = [easy, coded, { ...easy, id: 'game', topic: 'Games' }]
   const data = { ...view, projects }
-  assert.match(page('/', data), />All topics<\/button><button class="pill" aria-pressed="false">No code</)
+  assert.match(page('/', data), />All topics<\/option>/)
+  assert.equal(page('/', data).match(pill)[1], 'false')
   assert.doesNotMatch(page('/', { ...view, projects: [coded] }), pill)
+  assert.match(page('/?q=renderer', data), /aria-pressed="false" disabled="">No code/)
   const shown = (path) => [...page(path, data).matchAll(/data-id="(\w+)"/g)].map((m) => m[1]).sort()
   assert.equal(page('/?nocode=1', data).match(pill)[1], 'true')
   assert.deepEqual(shown('/?nocode=1'), ['easy', 'game'])
