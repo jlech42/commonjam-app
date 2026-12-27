@@ -14,7 +14,7 @@ import {
   Search,
   X,
 } from 'lucide-react'
-import { contribution, homeDescription, needsNoCode, type Project, projectPath, topics } from '@/lib/jam'
+import { contribution, homeDescription, type Project, projectPath, topics } from '@/lib/jam'
 import { select, latest, shortDate } from '@/lib/feed'
 import { jobs } from '@/lib/how-to-help'
 import { Link, useJam, Person } from './context'
@@ -28,7 +28,6 @@ function FilterBar({ items, discover, search }: {
   search: RefObject<HTMLInputElement | null>
 }) {
   const { filter, change, snapshot, now } = useJam()
-  const canFilterNoCode = filter.noCode || items.some((p) => needsNoCode(p, now))
   const allTopics = filter.topic ? select(snapshot, { ...filter, topic: '' }, now) : items
   const available = new Set(allTopics.map((p) => p.topic))
   const sort = filter.sort === 'Discover' ? 'Popular' : filter.sort
@@ -69,14 +68,9 @@ function FilterBar({ items, discover, search }: {
         </select>
         <ChevronDown size={16} aria-hidden />
       </label>
-      {(canFilterNoCode || snapshot.projects.some((p) => needsNoCode(p, now))) && (
-        <button
-          className="pill"
-          aria-pressed={filter.noCode}
-          disabled={!canFilterNoCode}
-          onClick={() => change({ noCode: !filter.noCode })}
-        >
-          No code
+      {filter.noCode && (
+        <button className="pill" aria-label="Remove No code filter" onClick={() => change({ noCode: false })}>
+          No code <X size={14} aria-hidden />
         </button>
       )}
       {discover && (
@@ -121,7 +115,6 @@ export function Entry({ p, standalone = false, grid = false }: { p: Project; sta
   const title = tasks ? invitation?.title || job?.label : undefined
   const project = projectPath(p.id)
   const maker = p.maker && <span>{grid ? 'by' : 'By'} <Person name={p.maker} /></span>
-  const noCode = !standalone && needsNoCode(p, now) && <b className="badge no-code">No code</b>
   const ways = !tasks && count > 0 && (
     <Link className="ways-link" href={project + (invitation ? '/request/' + encodeURIComponent(invitation.id) : '#help')}>
       {count} {count === 1 ? 'way' : 'ways'} to help {!grid && <ArrowDown size={13} />}
@@ -137,7 +130,6 @@ export function Entry({ p, standalone = false, grid = false }: { p: Project; sta
           <div className="card-credit">
             <span>{p.topic}</span>
             {maker}
-            {noCode}
           </div>
         )}
         <h2>
@@ -157,7 +149,6 @@ export function Entry({ p, standalone = false, grid = false }: { p: Project; sta
         {!grid && (
           <>
             <div className="meta">
-              {noCode}
               {maker}
               <span>{p.topic}</span>
               {p.license && <span>{p.license.name}</span>}

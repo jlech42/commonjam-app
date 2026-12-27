@@ -215,7 +215,7 @@ test('Only Contribute leads with the job and Discover always names the project',
   const easy = row(html, 'easy')
   assert.match(easy, /<h2><a[^>]*href="\/project\/easy"[^>]*>Fix a building on the map<span class="sr"> · Project easy<\/span>/)
   assert.ok(easy.includes('<b>Project easy</b> · ' + deep.tagline))
-  assert.match(easy, /No code/)
+  assert.doesNotMatch(easy, /No code/)
   assert.match(easy, /href="\/project\/easy#help"[^>]*>Contribute</)
   assert.doesNotMatch(easy, /Share|Copy prompt|github\.com|example\.org/)
   assert.doesNotMatch(row(html, 'coded'), /No code/)
@@ -224,18 +224,16 @@ test('Only Contribute leads with the job and Discover always names the project',
   assert.equal(row(html, 'open'), undefined)
 })
 
-test('The No code filter stays in place while searching and combines with topics', () => {
-  const pill = /<button class="pill" aria-pressed="(true|false)">No code<\/button>/
+test('Browse without coding labels and allow people to clear a legacy filter', () => {
   const easy = guided('easy', 'Fix a building', { noCode: true })
   const coded = guided('coded', 'Repair the renderer')
   const projects = [easy, coded, { ...easy, id: 'game', topic: 'Games' }]
   const data = { ...view, projects }
   assert.match(page('/', data), />All topics<\/option>/)
-  assert.equal(page('/', data).match(pill)[1], 'false')
-  assert.doesNotMatch(page('/', { ...view, projects: [coded] }), pill)
-  assert.match(page('/?q=renderer', data), /aria-pressed="false" disabled="">No code/)
+  for (const path of ['/', '/?view=list', '/?help=1', '/?q=renderer'])
+    assert.doesNotMatch(page(path, data), /No code|badge no-code/)
   const shown = (path) => [...page(path, data).matchAll(/data-id="(\w+)"/g)].map((m) => m[1]).sort()
-  assert.equal(page('/?nocode=1', data).match(pill)[1], 'true')
+  assert.match(page('/?nocode=1', data), /Remove No code filter/)
   assert.deepEqual(shown('/?nocode=1'), ['easy', 'game'])
   assert.deepEqual(shown('/?nocode=1&topic=Games'), ['game'])
 })
@@ -475,6 +473,13 @@ test('CommonJam offers an unprivileged, credited no-code task and links to the a
   out.exports.addDecemberEdition(s)
   const projects = publicView(s)
   const listing = projects.find(p => p.id === 'commonjam')
+  const guide = s.projects.find(p => p.id === 'commonjam').sources.find(s => s.id === 'commonjam-guide')
+  const current = guide.detail
+  guide.detail = 'Choose No code, then Contribute on a project. Read its instructions and go back. Tell us where you got stuck or whether you kept your place.'
+  const read = () => publicView(s).find(p => p.id === 'commonjam').sources.find(s => s.id === guide.id).detail
+  assert.equal(read(), current)
+  guide.detail = 'A reviewer edited this task.'
+  assert.equal(read(), guide.detail)
   assert.equal(listing.maker, 'jlech42')
   assert.equal(listing.owner, undefined)
   assert.equal(listing.license.name, 'AGPL-3.0-only')

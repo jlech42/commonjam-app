@@ -336,8 +336,8 @@ if (sourceRepository)
     origin: 'guide',
     needs: ['A phone', account],
     steps: [
-      { text: 'Open CommonJam on your phone and choose No code.', link: ['Open CommonJam', 'https://commonjam.com/'] },
-      'Choose Contribute on one project, read what it asks for and go back.',
+      { text: 'Open CommonJam on your phone and choose Contribute.', link: ['Open CommonJam', 'https://commonjam.com/'] },
+      'Pick a task, read what the project asks for and go back.',
       'Tell us where you got stuck and whether you kept your place.',
     ],
     finish: {

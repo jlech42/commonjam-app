@@ -36,9 +36,9 @@ export default function Guide() {
           body: (
             <>
               <p>
-                In <FeedLink href="/?help=1">Contribute</FeedLink>, requests from makers come first. Choose
-                {' '}<FeedLink href="/?help=1&nocode=1">No code</FeedLink> to find tasks like testing a lab with
-                just a keyboard or checking a growing guide for a crop you know.
+                In <FeedLink href="/?help=1">Contribute</FeedLink>, requests from makers come first.
+                You might test a lab with just a keyboard, check a growing guide for a crop you know
+                or fix a bug with a coding assistant.
               </p>
               <p>
                 Open a task to see what you need, the steps and where to send your work. Check the
@@ -99,8 +99,7 @@ export default function Guide() {
               </p>
               <p>
                 If there’s a task, follow the link to the original instructions. Is the work still
-                needed? For a <strong>No code</strong> task, could you send a useful result without
-                writing code?
+                needed? Can you tell what tools you’ll need and what to send back?
               </p>
               <p>
                 Choose <strong>Report a problem</strong> on the project page or email {mail}.

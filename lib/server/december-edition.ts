@@ -368,8 +368,18 @@ const noCode = new Map(githubProjects().flatMap((p) =>
 ))
 // Retire editorial suggestions on saved installations without losing the reference.
 const retired = new Set(['Suggest a character', 'Test the mobile map', 'Share measurements'])
+const phoneGuide = commonJamProject().sources.find(s => s.id === 'commonjam-guide')!
+
+const previousPhoneInstructions = new Set([
+  'Choose Contribute, then No code. Open a project’s instructions and go back. Tell us where you got stuck or whether you kept your place.',
+  'Choose No code, then Contribute on a project. Read its instructions and go back. Tell us where you got stuck or whether you kept your place.',
+])
+
 export function withGuide(source: Source): Source {
   if (source.by) return source
+  if (source.id === phoneGuide.id && source.url === phoneGuide.url && source.role === phoneGuide.role &&
+      source.detail && previousPhoneInstructions.has(source.detail))
+    return { ...source, detail: phoneGuide.detail }
   if (source.label === 'Fix a building on the map' && source.url.endsWith('/opencities/blob/main/CONTRIBUTING.md#good-first-contributions'))
     return { ...source, label: 'Add your hometown', detail: 'Find a town missing from the map and build its first five-stop tour.' }
   if ((source.label === 'Improve the problem browser' && source.url.endsWith('/open-math-agents/blob/main/CONTRIBUTING.md#code')) ||

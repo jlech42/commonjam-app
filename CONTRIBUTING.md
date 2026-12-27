@@ -5,7 +5,7 @@ A useful contribution can be as small as telling us which instruction lost you. 
 ## Try it on a phone
 
 1. Open [CommonJam](https://commonjam.com) on your own phone. Stay signed out.
-2. Choose **No code**, then open a project’s ways to help. Read what you need and the steps, and follow the link to GitHub.
+2. Choose **Contribute**, then open a task. Read what you need and the steps, and follow the link to GitHub.
 3. Go back. Did you keep your place and filters? Could you tell what the maker needed?
 4. [Share your observations](https://github.com/jlech42/commonjam-app/issues/1) or email [hello@commonjam.com](mailto:hello@commonjam.com). Include your device, browser, project, expected result and what happened. A successful run helps too. Leave private tabs, account details and invitation links out of screenshots.
 
