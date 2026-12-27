@@ -43,14 +43,14 @@ npm ci
 npm run dev
 ```
 
-Open the printed address, usually [127.0.0.1:5173](http://127.0.0.1:5173). Choose **No code**. You should see **Find a task on your phone**. Open [CommonJam’s own listing](http://127.0.0.1:5173/project/commonjam#help) for the step-by-step guide.
+Open the printed address, usually [127.0.0.1:5173](http://127.0.0.1:5173). Choose **Contribute** and search for **Find a task on your phone**. Open [CommonJam’s own listing](http://127.0.0.1:5173/project/commonjam#help) for the step-by-step guide.
 
 Local sign-in offers demo roles and a code shown in the browser. Use fictional details. The local reviewer can see the test queue. State persists under `.wrangler/state`. Keep the server on loopback.
 
 <details>
 <summary>See the contribution feed and CommonJam’s project page</summary>
 
-![No-code tasks with links to the makers’ instructions](docs/images/contribute.png)
+![Contribution tasks with links to the makers’ instructions](docs/images/contribute.png)
 
 ![CommonJam’s project page with source, code license and a phone test](docs/images/commonjam.png)
 

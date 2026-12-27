@@ -8,7 +8,7 @@ Write **CommonJam** as one word, with a capital C and J. Say “common jam.” T
 
 ## How we introduce ourselves
 
-- **Homepage.** “Find a project you like. We’ll show you how to help, with or without code.” Keep the [site title and description](lib/jam.ts) together.
+- **Homepage.** “Find a project. Pick a task. Copy a prompt for your coding agent.” Keep the [site title and description](lib/jam.ts) together.
 - **Short introduction.** “Discover open source projects worth sending to a friend. See who made them, try them out and look for ways to pitch in.”
 - **Invitation to a maker.** “What’s the first thing you’d like someone to try? If you’d welcome help, where should they start?”
 

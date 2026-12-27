@@ -336,8 +336,8 @@ if (sourceRepository)
     origin: 'guide',
     needs: ['A phone', account],
     steps: [
-      { text: 'Open CommonJam on your phone and choose No code.', link: ['Open CommonJam', 'https://commonjam.com/'] },
-      'Choose Contribute on one project, read what it asks for and go back.',
+      { text: 'Open CommonJam on your phone and choose Contribute.', link: ['Open CommonJam', 'https://commonjam.com/'] },
+      'Pick a task, read what the project asks for and go back.',
       'Tell us where you got stuck and whether you kept your place.',
     ],
     finish: {
@@ -390,7 +390,7 @@ export function jobs(p: Project): Job[] {
   if (!p.reviewedJobs?.length) return existing
   const reviewed: Job[] = p.reviewedJobs.map(item => ({
     ...item, origin: item.kind, text: '',
-    needs: [item.noCode ? 'No coding required' : 'Check the project requirements'],
+    needs: ['Check the project requirements'],
     steps: ['Read the original source and check that help is still needed.', item.detail],
     finish: { kind: 'open', url: item.url, label: 'Open the original source' },
   }))

@@ -14,7 +14,7 @@ import {
   Search,
   X,
 } from 'lucide-react'
-import { contribution, homeDescription, needsNoCode, type Project, projectPath, topics } from '@/lib/jam'
+import { contribution, homeDescription, type Project, projectPath, topics } from '@/lib/jam'
 import { select, latest, shortDate } from '@/lib/feed'
 import { jobs } from '@/lib/how-to-help'
 import { Link, useJam, Person } from './context'
@@ -28,7 +28,6 @@ function FilterBar({ items, discover, search }: {
   search: RefObject<HTMLInputElement | null>
 }) {
   const { filter, change, snapshot, now } = useJam()
-  const canFilterNoCode = filter.noCode || items.some((p) => needsNoCode(p, now))
   const allTopics = filter.topic ? select(snapshot, { ...filter, topic: '' }, now) : items
   const available = new Set(allTopics.map((p) => p.topic))
   const sort = filter.sort === 'Discover' ? 'Popular' : filter.sort
@@ -69,16 +68,6 @@ function FilterBar({ items, discover, search }: {
         </select>
         <ChevronDown size={16} aria-hidden />
       </label>
-      {(canFilterNoCode || snapshot.projects.some((p) => needsNoCode(p, now))) && (
-        <button
-          className="pill"
-          aria-pressed={filter.noCode}
-          disabled={!canFilterNoCode}
-          onClick={() => change({ noCode: !filter.noCode })}
-        >
-          No code
-        </button>
-      )}
       {discover && (
         <>
           <label className="directory-select">
@@ -117,11 +106,10 @@ export function Entry({ p, standalone = false, grid = false }: { p: Project; sta
   const invitation = offer && 'title' in offer ? offer : undefined
   const opportunities = standalone ? [] : jobs(p)
   const count = opportunities.length + Number(!!invitation)
-  const job = tasks && !invitation ? opportunities.find(j => !filter.noCode || j.noCode) : undefined
+  const job = tasks && !invitation ? opportunities[0] : undefined
   const title = tasks ? invitation?.title || job?.label : undefined
   const project = projectPath(p.id)
   const maker = p.maker && <span>{grid ? 'by' : 'By'} <Person name={p.maker} /></span>
-  const noCode = !standalone && needsNoCode(p, now) && <b className="badge no-code">No code</b>
   const ways = !tasks && count > 0 && (
     <Link className="ways-link" href={project + (invitation ? '/request/' + encodeURIComponent(invitation.id) : '#help')}>
       {count} {count === 1 ? 'way' : 'ways'} to help {!grid && <ArrowDown size={13} />}
@@ -137,7 +125,6 @@ export function Entry({ p, standalone = false, grid = false }: { p: Project; sta
           <div className="card-credit">
             <span>{p.topic}</span>
             {maker}
-            {noCode}
           </div>
         )}
         <h2>
@@ -157,7 +144,6 @@ export function Entry({ p, standalone = false, grid = false }: { p: Project; sta
         {!grid && (
           <>
             <div className="meta">
-              {noCode}
               {maker}
               <span>{p.topic}</span>
               {p.license && <span>{p.license.name}</span>}
@@ -237,7 +223,7 @@ function Introduction({ projects }: { projects: Project[] }) {
   const { filter } = useJam()
   const covers = projects.filter((p) => p.image && !p.unavailable && !p.archived).slice(0, 3)
   const [title, description] = filter.help
-    ? ['Ways to contribute', 'Test a keyboard shortcut, check a growing guide or fix a bug. Pick a task to see what you’ll need.']
+    ? ['Ways to contribute', 'Copy a prompt for your coding agent or follow the project’s guide.']
     : filter.sort === 'Trending'
       ? ['Trending this week.', 'Ranked by GitHub stars gained over the past 7 days. Shorter periods show their start date. Updated every 5 minutes.']
       : filter.sort === 'Newest'
@@ -268,7 +254,7 @@ export function Feed() {
   const discover = !personal && !help
   const grid = discover && filter.view === 'grid'
   const items = select(snapshot, filter, now)
-  const filtered = !!(topic || q || code || filter.noCode)
+  const filtered = !!(topic || q || code)
   const more = items.length - count
   return (
     <div className="wrap directory">
@@ -330,7 +316,7 @@ export function Feed() {
               <button
                 className="solid"
                 onClick={() => {
-                  change({ open: false, noCode: false, topic: '', q: '' })
+                  change({ open: false, topic: '', q: '' })
                   search.current?.focus()
                 }}
               >

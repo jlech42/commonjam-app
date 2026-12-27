@@ -1,4 +1,4 @@
-import { contribution, activeInvite, needsNoCode, type Project, type Snapshot } from './jam'
+import { contribution, activeInvite, type Project, type Snapshot } from './jam'
 import { projectMatcher } from './explore'
 import { extras } from '@/lib/features'
 import { jobs, rank } from './how-to-help'
@@ -10,7 +10,6 @@ export type Filter = {
   topic: string
   open: boolean
   help: boolean
-  noCode: boolean
   window: string
   q: string
   count: number
@@ -62,7 +61,6 @@ export function parseFilter(q: URLSearchParams): Filter {
     topic: q.get('topic') || '',
     open: q.has('open'),
     help: q.has('help'),
-    noCode: q.has('nocode'),
     window: q.get('period') || 'week',
     q: q.get('q') || '',
     count: Math.max(20, Number(q.get('n')) || 20),
@@ -75,7 +73,6 @@ export function filterPath(f: Filter) {
   if (f.topic) q.set('topic', f.topic)
   if (f.open) q.set('open', '1')
   if (f.help) q.set('help', '1')
-  if (f.noCode) q.set('nocode', '1')
   if (f.q) q.set('q', f.q)
   if (f.sort === 'Top' && f.window !== 'week') q.set('period', f.window)
   if (f.count > 20) q.set('n', String(f.count))
@@ -97,7 +94,6 @@ export function select(snapshot: Snapshot, f: Filter, now: number) {
     if (f.topic && p.topic !== f.topic) return false
     if (f.open && !p.license) return false
     if (f.help && (p.archived || p.unavailable || p.frozen || !(contribution(p, now) || jobs(p).length || (extras && p.openToIdeas)))) return false
-    if (f.noCode && !needsNoCode(p, now)) return false
     return matches(p)
   })
   const rating = (p: Project) => {

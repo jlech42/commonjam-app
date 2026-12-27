@@ -4,6 +4,8 @@ This log covers changes people can see or verify. For a correction, follow the [
 
 ## Upcoming
 
+- Discover and Contribute now show tasks without a No code filter or badges. You can still [search for tasks that need no coding](https://commonjam.com/?help=1&q=no+code).
+
 - [Discover](https://commonjam.com/) opens in a project grid with inline search and topic filters. Switch to [list view](https://commonjam.com/?view=list) for license and activity details. The link keeps your layout and filters.
 
 - Automated drafting now requests structured output and stops after 50 attempts per UTC day. Reviewers can still write descriptions manually.

@@ -212,8 +212,6 @@ body:has(.directory) :is(.bar, .footer-inner), .wrap.directory {
   font-weight: 580;
   padding-inline: 14px;
   white-space: nowrap;
-}
-.directory-tools .pill[aria-pressed='true'] {
   background: var(--lilac);
   border-color: var(--lilac);
   color: var(--ink);
@@ -242,9 +240,10 @@ body:has(.directory) :is(.bar, .footer-inner), .wrap.directory {
 @media (max-width: 64rem) {
   .directory-tools {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     margin-block: 24px 20px;
   }
+  .directory-tools:has(.view-switch):has(.pill) { grid-template-columns: minmax(0, 1fr) auto auto auto }
   .directory-tools h2 { grid-area: 1/1/2/-1; padding-right: 86px }
   .view-switch { grid-area: 1/1/2/-1; justify-self: end }
   .directory-search { width: 100% }
@@ -338,10 +337,6 @@ body:has(.directory) :is(.bar, .footer-inner), .wrap.directory {
 .directory-link.contribute {
   background: var(--lime);
   border-color: transparent;
-}
-.meta .no-code {
-  background: var(--lilac);
-  margin-right: 8px;
 }
 .project-actions {
   gap: 10px;
@@ -571,7 +566,6 @@ body:has(.directory) :is(.bar, .footer-inner), .wrap.directory {
   color: var(--muted);
   font-size: .9rem;
 }
-.job-origin .no-code { background: var(--lilac); color: var(--ink); }
 .job h2 { font: 740 clamp(1.4rem, 2.4vw, 1.8rem)/1.14 var(--display); letter-spacing: -.03em; margin: 6px 0 0; text-wrap: balance; }
 .job h3 { font-size: .95rem; font-weight: 700; margin: 20px 0 8px; }
 .job ul { list-style: none; margin: 0; padding: 0; }
@@ -680,13 +674,6 @@ body:has(.directory) :is(.bar, .footer-inner), .wrap.directory {
 .card-credit > span + span::before {
   content: '·';
   margin-right: 8px;
-}
-.card-credit .no-code {
-  background: color-mix(in srgb, var(--lilac) 50%, var(--paper));
-  color: var(--ink);
-  font-size: .76rem;
-  padding: 3px 7px;
-  border-radius: 5px;
 }
 .project-grid h2 {
   font: 720 1.65rem/1.14 var(--display);

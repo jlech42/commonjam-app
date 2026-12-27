@@ -22,7 +22,7 @@ Reviewers look for a maker’s request, contribution guide or explicit invitatio
 
 **Contribute** prioritizes maker requests, followed by project documentation, discussions and open GitHub issues. Within a group, more stars come first. A GitHub label alone does not establish that a maker wrote a request.
 
-Ties use listing time, then project ID. Filters narrow both views. **No code** selects guides explicitly marked as usable without coding. Popularity favors established projects, so visitors can also choose recent projects or look for specific work.
+Ties use listing time, then project ID. Filters narrow both views. Searching for “no code” still finds tasks marked as possible without programming. Popularity favors established projects, so visitors can also choose recent projects or look for specific work.
 
 The [feed logic](lib/feed.ts) and [GitHub activity calculations](lib/server/github-stats.ts) are available for review. The scheduled Worker checks stars every five minutes, activity and available issues every fifteen minutes, and contributor counts hourly. Checks run in batches. Failed requests can delay a reading. Stars measure attention. They cannot tell you how welcoming a maintainer will be.
 
