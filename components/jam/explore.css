@@ -272,11 +272,11 @@ body:has(.directory) :is(.bar, .footer-inner), .wrap.directory {
 
 .entry {
   display: grid;
-  grid-template-columns: 176px minmax(0, 1fr) auto;
+  grid-template-columns: 114px minmax(0, 1fr) auto;
   position: relative;
   align-items: center;
-  gap: 26px;
-  padding: 22px 0;
+  gap: 20px;
+  padding: 17px 0;
   border-bottom: var(--edge);
 }
 .thumb {
@@ -296,7 +296,7 @@ body:has(.directory) :is(.bar, .footer-inner), .wrap.directory {
   transform: translate(-50%, -50%);
 }
 .row-main h2 {
-  font: 740 1.7rem/1.1 var(--display);
+  font: 740 1.33rem/1.16 var(--display);
   letter-spacing: -.028em;
   text-wrap: pretty;
 }
@@ -377,19 +377,19 @@ body:has(.directory) :is(.bar, .footer-inner), .wrap.directory {
 }
 @media(max-width: 57rem) {
   .entry {
-    grid-template-columns: 132px minmax(0, 1fr) auto;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
     gap: 14px;
   }
   .row-actions {
     gap: 6px;
   }
   .row-main h2 {
-    font-size: 1.45rem;
+    font-size: 1.21rem;
   }
 }
 @media(max-width: 43rem) {
   .entry {
-    grid-template-columns: clamp(92px, 28vw, 124px) minmax(0, 1fr);
+    grid-template-columns: clamp(70px, 20vw, 93px) minmax(0, 1fr);
     gap: 7px 14px;
     align-items: start;
     padding: 16px 0 11px;
