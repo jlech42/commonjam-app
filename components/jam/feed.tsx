@@ -1,5 +1,5 @@
 import { GithubStats } from './github-stats'
-import { Fragment, type ReactNode } from 'react'
+import { useRef, type ReactNode, type RefObject } from 'react'
 import {
   ArrowDown,
   ArrowLeft,
@@ -8,6 +8,8 @@ import {
   ChevronDown,
   Bell,
   Info,
+  LayoutGrid,
+  List,
   LockKeyhole,
   Search,
   X,
@@ -20,71 +22,94 @@ import { Picture, ProjectLink, Share } from './actions'
 
 const discoverySorts = ['Popular', 'Newest', 'Trending'] as const
 
-function FilterBar({ count }: { count: number }) {
+function FilterBar({ items, discover, search }: {
+  items: Project[]
+  discover: boolean
+  search: RefObject<HTMLInputElement | null>
+}) {
   const { filter, change, snapshot, now } = useJam()
-  const noCode =
-    filter.noCode || select(snapshot, filter, now).some((p) => needsNoCode(p, now))
-  const available = new Set(select(snapshot, { ...filter, topic: '' }, now).map((p) => p.topic))
+  const canFilterNoCode = filter.noCode || items.some((p) => needsNoCode(p, now))
+  const allTopics = filter.topic ? select(snapshot, { ...filter, topic: '' }, now) : items
+  const available = new Set(allTopics.map((p) => p.topic))
+  const sort = filter.sort === 'Discover' ? 'Popular' : filter.sort
   return (
-    <>
-      {filter.q && (
-        <div className="query-title">
-          <Search size={19} />
-          <h2>Results for “{filter.q}”</h2>
-          <button className="icon" aria-label="Clear search" onClick={() => change({ q: '' })}>
-            <X size={18} />
+    <div className="directory-tools" role="group" aria-label="Filter projects">
+      <h2>
+        {discover ? 'Explore projects' : filter.help ? 'Find a task' : filter.sort}
+        <sup role="status">
+          {items.length}<span className="sr"> {items.length === 1 ? 'project' : 'projects'}</span>
+        </sup>
+      </h2>
+      <div className="directory-search">
+        <Search size={18} aria-hidden />
+        <input
+          ref={search}
+          type="search"
+          aria-label="Search projects"
+          placeholder="Search projects"
+          value={filter.q}
+          onChange={(e) => change({ q: e.target.value })}
+        />
+        {filter.q && (
+          <button aria-label="Clear search" onClick={() => {
+            change({ q: '' })
+            search.current?.focus()
+          }}>
+            <X size={17} />
           </button>
-        </div>
-      )}
-      <div className="filters" role="group" aria-label="Filter projects">
-        {['', ...topics.filter((t) => available.has(t) || t === filter.topic)].map((topic) => (
-          <Fragment key={topic}>
-            <button
-              className="pill"
-              aria-pressed={topic === filter.topic}
-              onClick={() => change({ topic })}
-            >
-              {topic || 'All topics'}
-            </button>
-            {!topic && noCode && (
-              <button
-                className="pill"
-                aria-pressed={filter.noCode}
-                onClick={() => change({ noCode: !filter.noCode })}
-              >
-                No code
-              </button>
-            )}
-          </Fragment>
-        ))}
-        <div className="feed-order">
-          <span className="result-count" role="status">
-            {count} {count === 1 ? 'project' : 'projects'}
-          </span>
-          {!filter.help && (filter.sort === 'Discover' || discoverySorts.some((sort) => sort === filter.sort)) && (
-            <label className="sort-by">
-              Sort by
-              <select
-                value={filter.sort === 'Discover' ? 'Popular' : filter.sort}
-                onChange={(event) => {
-                  const sort = discoverySorts.find((value) => value === event.target.value)
-                  if (sort) change({ sort })
-                }}
-              >
-                {discoverySorts.map((sort) => (
-                  <option key={sort} value={sort}>{sort}</option>
-                ))}
-              </select>
-              <ChevronDown size={15} aria-hidden="true" />
-            </label>
-          )}
-        </div>
+        )}
       </div>
-    </>
+      <label className="directory-select">
+        <span className="sr">Topic</span>
+        <select value={filter.topic} onChange={(e) => change({ topic: e.target.value })}>
+          <option value="">All topics</option>
+          {topics.filter((t) => available.has(t) || t === filter.topic).map((topic) => (
+            <option key={topic}>{topic}</option>
+          ))}
+        </select>
+        <ChevronDown size={16} aria-hidden />
+      </label>
+      {(canFilterNoCode || snapshot.projects.some((p) => needsNoCode(p, now))) && (
+        <button
+          className="pill"
+          aria-pressed={filter.noCode}
+          disabled={!canFilterNoCode}
+          onClick={() => change({ noCode: !filter.noCode })}
+        >
+          No code
+        </button>
+      )}
+      {discover && (
+        <>
+          <label className="directory-select">
+            <span className="sr">Sort by</span>
+            <select value={sort} onChange={(e) => {
+              const next = discoverySorts.find((value) => value === e.target.value)
+              if (next) change({ sort: next })
+            }}>
+              {discoverySorts.map((value) => <option key={value}>{value}</option>)}
+            </select>
+            <ChevronDown size={16} aria-hidden />
+          </label>
+          <div className="view-switch" role="group" aria-label="Project layout">
+            {(['grid', 'list'] as const).map((view) => (
+              <button
+                key={view}
+                aria-label={view === 'grid' ? 'Grid view' : 'List view'}
+                aria-pressed={filter.view === view}
+                onClick={() => change({ view, count: filter.count })}
+              >
+                {view === 'grid' ? <LayoutGrid size={18} /> : <List size={20} />}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
   )
 }
 
-export function Entry({ p, standalone = false }: { p: Project; standalone?: boolean }) {
+export function Entry({ p, standalone = false, grid = false }: { p: Project; standalone?: boolean; grid?: boolean }) {
   const { filter, now } = useJam()
   const event = !standalone && filter.sort === 'Following' ? latest(p, now) : undefined
   const tasks = !standalone && filter.help
@@ -95,12 +120,26 @@ export function Entry({ p, standalone = false }: { p: Project; standalone?: bool
   const job = tasks && !invitation ? opportunities.find(j => !filter.noCode || j.noCode) : undefined
   const title = tasks ? invitation?.title || job?.label : undefined
   const project = projectPath(p.id)
+  const maker = p.maker && <span>{grid ? 'by' : 'By'} <Person name={p.maker} /></span>
+  const noCode = !standalone && needsNoCode(p, now) && <b className="badge no-code">No code</b>
+  const ways = !tasks && count > 0 && (
+    <Link className="ways-link" href={project + (invitation ? '/request/' + encodeURIComponent(invitation.id) : '#help')}>
+      {count} {count === 1 ? 'way' : 'ways'} to help {!grid && <ArrowDown size={13} />}
+    </Link>
+  )
   return (
     <li className="entry" data-id={p.id}>
       <Link href={project} className="thumb" aria-hidden="true" tabIndex={-1}>
         <Picture p={p} />
       </Link>
       <div className="row-main">
+        {grid && (
+          <div className="card-credit">
+            <span>{p.topic}</span>
+            {maker}
+            {noCode}
+          </div>
+        )}
         <h2>
           <Link className="project-title" href={project}>
             {title || p.title}
@@ -115,23 +154,19 @@ export function Entry({ p, standalone = false }: { p: Project; standalone?: bool
           )}
           {p.tagline || p.summary}
         </p>
-        <div className="meta">
-          {!standalone && needsNoCode(p, now) && <b className="badge no-code">No code</b>}
-          {p.maker && (
-            <span>
-              By <Person name={p.maker} />
-            </span>
-          )}
-          <span>{p.topic}</span>
-          {p.license && <span>{p.license.name}</span>}
-          {p.archived && <span>Archived</span>}
-          {p.unavailable && <span>Unavailable</span>}
-        </div>
-        <GithubStats p={p} />
-        {!tasks && count > 0 && (
-          <Link className="ways-link" href={project + (invitation ? '/request/' + encodeURIComponent(invitation.id) : '#help')}>
-            {count} {count === 1 ? 'way' : 'ways'} to help <ArrowDown size={13} />
-          </Link>
+        {!grid && (
+          <>
+            <div className="meta">
+              {noCode}
+              {maker}
+              <span>{p.topic}</span>
+              {p.license && <span>{p.license.name}</span>}
+              {p.archived && <span>Archived</span>}
+              {p.unavailable && <span>Unavailable</span>}
+            </div>
+            <GithubStats p={p} />
+            {ways}
+          </>
         )}
         {event && (
           <p className="activity">
@@ -142,6 +177,12 @@ export function Entry({ p, standalone = false }: { p: Project; standalone?: bool
         )}
       </div>
       <div className="row-actions">
+        {grid && (
+          <>
+            <GithubStats p={p} compact />
+            {ways}
+          </>
+        )}
         <ProjectLink p={p} visit={!tasks} />
       </div>
     </li>
@@ -194,7 +235,7 @@ export function PrivateWall({ saved = false, history = false }: { saved?: boolea
 }
 function Introduction({ projects }: { projects: Project[] }) {
   const { filter } = useJam()
-  const covers = projects.filter((p) => p.image).slice(0, 3)
+  const covers = projects.filter((p) => p.image && !p.unavailable && !p.archived).slice(0, 3)
   const [title, description] = filter.help
     ? ['Ways to contribute', 'Test a keyboard shortcut, check a growing guide or fix a bug. Pick a task to see what you’ll need.']
     : filter.sort === 'Trending'
@@ -220,20 +261,23 @@ function Introduction({ projects }: { projects: Project[] }) {
 }
 
 export function Feed() {
+  const search = useRef<HTMLInputElement>(null)
   const { snapshot, filter, change, now, open, ready } = useJam()
   const { sort, topic, q, help, open: code, count } = filter
   const personal = sort === 'Saved' || sort === 'Following'
+  const discover = !personal && !help
+  const grid = discover && filter.view === 'grid'
   const items = select(snapshot, filter, now)
-  const filtered = !!(topic || q || help || code || filter.noCode)
+  const filtered = !!(topic || q || code || filter.noCode)
   const more = items.length - count
   return (
-    <div className="wrap">
-      {!q && !personal ? (
-        <Introduction projects={items} />
+    <div className="wrap directory">
+      {!personal ? (
+        <Introduction projects={snapshot.projects} />
       ) : (
         <h1 className="sr">{sort} projects on CommonJam</h1>
       )}
-      <FilterBar count={items.length} />
+      <FilterBar items={items} discover={discover} search={search} />
       {personal && snapshot.member && (
         <p className="scope">
           {sort === 'Saved' ? (
@@ -255,7 +299,7 @@ export function Feed() {
         ) : (
           <div className="loading">Opening your list…</div>
         )
-      ) : !items.length && sort === 'Trending' && !filtered ? (
+      ) : !items.length && !help && sort === 'Trending' && !filtered ? (
         <Empty
           title="No rising projects yet."
           copy="Projects appear here when they gain GitHub stars."
@@ -270,7 +314,7 @@ export function Feed() {
                 ? 'No saved projects yet.'
                 : sort === 'Following'
                   ? 'Nothing to catch up on yet.'
-                  : 'No projects here yet.'
+                  : help ? 'No tasks here yet.' : 'No projects here yet.'
           }
           copy={
             filtered
@@ -285,7 +329,10 @@ export function Feed() {
             filtered ? (
               <button
                 className="solid"
-                onClick={() => change({ open: false, help: false, noCode: false, topic: '', q: '' })}
+                onClick={() => {
+                  change({ open: false, noCode: false, topic: '', q: '' })
+                  search.current?.focus()
+                }}
               >
                 Clear filters
               </button>
@@ -302,9 +349,9 @@ export function Feed() {
         />
       ) : (
         <>
-          <ol className="entries">
+          <ol className={grid ? 'entries project-grid' : 'entries'}>
             {items.slice(0, count).map((p) => (
-              <Entry key={p.id} p={p} />
+              <Entry key={p.id} p={p} grid={grid} />
             ))}
           </ol>
           {more > 0 && (

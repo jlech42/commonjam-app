@@ -25,6 +25,8 @@ const ids = (filter, items = projects, member, at = now) =>
 
 test('Discover is the default, leads with the most starred and keeps the home URL clean', () => {
   assert.equal(defaults().sort, 'Discover')
+  assert.equal(defaults().view, 'grid')
+  assert.equal(parseFilter(new URLSearchParams('view=bogus')).view, 'grid')
   assert.equal(filterPath(defaults()), '/')
   const fresh = { ...projects[0], listed: now, votes: 0 }
   const popular = { ...projects[1], listed: now - DAY, githubStats: { created: now, stars: 400, week: 400 } }
@@ -107,6 +109,7 @@ test('search recognizes makers, tools and original URLs, and filters survive cop
   }
   const copied = (filter) => parseFilter(new URL(filterPath(filter), 'https://example.org').searchParams)
   assert.deepEqual(copied(f), f)
+  assert.deepEqual(copied({ ...f, view: 'list' }), { ...f, view: 'list' })
   assert.deepEqual(copied({ ...f, noCode: true }), { ...f, noCode: true })
   assert.equal(copied({ ...f, help: false, noCode: true }).noCode, true)
 })

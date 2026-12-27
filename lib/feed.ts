@@ -6,6 +6,7 @@ export const sorts = ['Discover', 'Trending', 'Newest', 'Popular', 'New', 'Top',
 export type Sort = (typeof sorts)[number]
 export type Filter = {
   sort: Sort
+  view: 'grid' | 'list'
   topic: string
   open: boolean
   help: boolean
@@ -57,6 +58,7 @@ export function parseFilter(q: URLSearchParams): Filter {
     s.toLowerCase() === q.get('sort')) || 'Discover'
   return {
     sort,
+    view: q.get('view') === 'list' ? 'list' : 'grid',
     topic: q.get('topic') || '',
     open: q.has('open'),
     help: q.has('help'),
@@ -69,6 +71,7 @@ export function parseFilter(q: URLSearchParams): Filter {
 export function filterPath(f: Filter) {
   const q = new URLSearchParams()
   if (f.sort !== 'Discover') q.set('sort', f.sort.toLowerCase())
+  if (f.view === 'list') q.set('view', 'list')
   if (f.topic) q.set('topic', f.topic)
   if (f.open) q.set('open', '1')
   if (f.help) q.set('help', '1')
