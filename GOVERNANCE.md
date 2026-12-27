@@ -14,13 +14,13 @@ See the [review handbook](docs/reviewing.md) for how to recommend a decision and
 
 A reviewer checks the public repository, maker credit, open source license and its scope. A project can have a software license while its photos, models or data have other terms. A demo is optional. Check for duplicates and link back to the maker’s instructions. A listing or GitHub handle cannot establish control of a project.
 
-Reviewers look for a maker’s request, contribution guide or explicit invitation for ideas. Older listings with only a CommonJam suggestion can remain accessible by direct link while they are out of discovery. A maintainer’s request should link to the original guide or open issue. A task proposed by CommonJam is labeled as a suggestion. Editors may assemble a separate collection by hand, checking that the links work and the credits and instructions are accurate. Editorial selection does not add stars or a ranking bonus. CommonJam’s own listing follows these rules too.
+Reviewers look for a maker’s request, contribution guide or explicit invitation for ideas. Older listings with only a CommonJam suggestion can remain accessible by direct link while they are out of discovery. A maintainer’s request should link to the original guide or open issue. We have retired editor-invented tasks. A reviewer must check a new description against its source before publication, including drafts prepared with AI. Editors may assemble a separate collection by hand, checking that the links work and the credits and instructions are accurate. Editorial selection does not add stars or a ranking bonus. CommonJam’s own listing follows these rules too.
 
 ## How ranking works
 
 **Discover** defaults to total GitHub stars. **Newest** uses repository creation time. **Trending** uses positive weekly star gains, with estimates and shorter windows labeled. A subfolder shares the repository’s stats. A task closing leaves the project in discovery.
 
-**Contribute** prioritizes maker requests, followed by guides and open GitHub issues, then CommonJam ideas. Within a group, more stars come first. A GitHub label alone does not establish that a maker wrote a request.
+**Contribute** prioritizes maker requests, followed by project documentation, discussions and open GitHub issues. Within a group, more stars come first. A GitHub label alone does not establish that a maker wrote a request.
 
 Ties use listing time, then project ID. Filters narrow both views. **No code** selects guides explicitly marked as usable without coding. Popularity favors established projects, so visitors can also choose recent projects or look for specific work.
 

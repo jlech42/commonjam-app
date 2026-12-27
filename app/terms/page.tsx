@@ -1,7 +1,7 @@
 import { InfoPage, infoMetadata } from '@/components/info-page'
 import { contactEmail, sourceRepository } from '@/lib/jam'
 
-export const metadata = infoMetadata('Terms', 'The terms for using CommonJam.')
+export const metadata = infoMetadata('Terms', 'The rules for using CommonJam, sharing projects, crediting makers and appealing a decision.')
 
 const mail = <a href={'mailto:' + contactEmail}>{contactEmail}</a>
 // eslint-disable-next-line @next/next/no-html-link-for-pages -- These pages live outside the feed router.
@@ -19,7 +19,8 @@ export default function Terms() {
           body: (
             <p>
               You need to be at least 16 to create an account. Use an email address you control and keep your
-              sign-in codes to yourself. You can delete your account at any time from the account menu.
+              sign-in codes to yourself. You can delete your account from the account menu. If you’re a
+              reviewer, contact the site administrator for help deleting your account.
             </p>
           ),
         },
@@ -34,8 +35,8 @@ export default function Terms() {
                 credits for accuracy.
               </p>
               <p>
-                Post only what you have the right to share. Don’t post anything unlawful, harmful, deceptive or
-                abusive, and follow the {guidelines}.
+                Post only what you have the right to share. Credit the maker when you share a find.
+                Don’t post anything unlawful, harmful, deceptive or abusive, and follow the {guidelines}.
               </p>
             </>
           ),
@@ -44,11 +45,18 @@ export default function Terms() {
           id: 'projects',
           title: 'Other people’s projects',
           body: (
-            <p>
-              Projects belong to their makers and are hosted on other sites with their own terms. A listing
-              doesn’t mean the maker endorses CommonJam, or that we’ve checked the project is safe or right for
-              you. Open them at your own risk. If a listing misuses your work, email {mail}.
-            </p>
+            <>
+              <p>
+                Projects belong to their makers and are hosted on other sites with their own terms.
+                Check the license under <strong>Sources</strong> before reusing anything. The license
+                for the code may leave out artwork, models or data.
+              </p>
+              <p>
+                A listing doesn’t mean the maker endorses CommonJam or that we’ve checked the project
+                is safe or right for you. Open projects at your own risk. If a listing misuses your
+                work, email {mail}.
+              </p>
+            </>
           ),
         },
         ...(sourceRepository ? [
@@ -71,7 +79,8 @@ export default function Terms() {
           body: (
             <p>
               We can decline, change or remove content, and limit or close accounts that break these terms or
-              put others at risk. You can appeal by email.
+              put others at risk. To appeal, choose <strong>Report or appeal</strong> in the menu or
+              email {mail}. Include the decision and what you’d like us to reconsider.
             </p>
           ),
         },

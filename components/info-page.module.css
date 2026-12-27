@@ -74,6 +74,24 @@
 .copy p {
   margin-top: 0.85rem;
 }
+.footer {
+  border-top: 1px solid var(--ink);
+  background: var(--butter);
+}
+.footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding-block: 1rem;
+  font-weight: 670;
+}
+.footer a {
+  padding-block: 0.75rem;
+}
+.footer a:is(:hover, [aria-current]) {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
 @media (max-width: 45rem) {
   .body {
     display: block;

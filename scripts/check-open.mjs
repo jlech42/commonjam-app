@@ -58,6 +58,10 @@ const worker = new Miniflare(convertV4MiniflareOptions({
       if (path === 'contents') return Response.json([{ name: 'AGENTS.md' }])
       if (path === 'issues' && number)
         return Response.json({ number: Number(number), state: name === 'lamplit' ? 'closed' : 'open', assignees: [] })
+      if (path === 'issues' && name === 'openstand') return Response.json([{
+        number: 777, title: 'Looking for volunteer testers', body: 'Please test a practice track. Private queue marker.',
+        state: 'open', labels: [], assignees: [],
+      }])
       if (path === 'issues' || path === 'commits') return Response.json([])
       assert.match(repo, /^[\w-]+\/[\w.-]+$/)
       assert.equal(request.headers.get('Authorization'), 'Basic ' + btoa('test-client:test-secret'))
@@ -182,17 +186,30 @@ try {
       assert.ok(!readFileSync(resolve(client, file), 'utf8').includes('jlech42/commonjam-app'), file)
     }
   }
-  for (const path of ['/guide', '/terms']) {
+  for (const path of ['/guide', '/terms', '/privacy']) {
     const page = await worker.dispatchFetch(origin + path)
     assert.equal(page.status, 200)
     const content = await page.text()
-    assert.equal(content.includes('jlech42/commonjam-app'), sourcePublic, path)
+    assert.ok(!content.includes('tokyo-subway-simulator'), 'Catalog embedded in ' + path)
+    assert.equal(content.includes('jlech42/commonjam-app'), sourcePublic && path !== '/privacy', path)
+    const title = path[1].toUpperCase() + path.slice(2) + ' · CommonJam'
+    assert.ok(content.includes('<title>' + title + '</title>'), path)
+    assert.ok(content.includes('property="og:title" content="' + title + '"'), path)
+    for (const [, id] of content.matchAll(/href="#([^"]+)"/g)) {
+      assert.ok(content.includes('id="' + id + '"'), path + '#' + id)
+    }
     if (path === '/guide') {
       assert.ok(content.includes('id="check"') && content.includes('Check a listing'))
+      assert.ok(content.includes('id="community"') && content.includes('href="/?help=1&amp;nocode=1"'))
       for (const doc of ['VERIFY.md', 'CONTRIBUTORS.md', 'CHANGELOG.md'])
         assert.equal(content.includes('/blob/main/' + doc), sourcePublic, doc)
     }
   }
+  const missingPage = await worker.dispatchFetch(origin + '/missing-page')
+  assert.equal(missingPage.status, 404)
+  const missingContent = await missingPage.text()
+  assert.match(missingContent, /<title>Page not found · CommonJam<\/title>/)
+  assert.match(missingContent, /Discover projects/)
   assert.ok(guest.archive.some((p) => p.id === 'tangshi-gpt' && p.archived))
   assert.deepEqual(guest.collection, [])
   const archived = guest.archive[0].id
@@ -349,7 +366,7 @@ try {
   assert.equal(repositories.size, 0)
   const service = await worker.getWorker()
   const scheduled = () => service.scheduled({ cron: config.triggers.crons[0], scheduledTime: new Date() })
-  for (let batch = 0; batch < 22; batch++) {
+  for (let batch = 0; batch < 42; batch++) {
     const tick = await scheduled()
     assert.equal(tick.outcome, 'ok')
   }
@@ -371,6 +388,25 @@ try {
   assert.equal(refreshed.health, undefined)
   const staff = (await api(undefined, reviewer)).data
   assert.ok(staff.health.some(item => item.id === 'lamplit' && item.reason.includes('unavailable')))
+  const lead = staff.leads.find(l => l.project === 'openstand' && l.kind === 'issue')
+  assert.ok(lead.evidence.includes('Private queue marker'))
+  assert.equal(refreshed.leads, undefined)
+  assert.doesNotMatch(JSON.stringify(refreshed), /Private queue marker/)
+  const approval = { type: 'review-job', id: lead.id, version: lead.version, decision: 'approved',
+    copy: { label: 'Try a practice track', detail: 'Play one track and share your observations on the issue.', noCode: true } }
+  await api(approval, '', 403)
+  await api(approval, reader, 403)
+  await api({ ...approval, copy: { ...approval.copy, detail: 'Message me at https://example.org/' } }, reviewer, 400)
+  const reviewed = (await api(approval, reviewer)).data
+  await api(approval, reviewer, 409)
+  const jobPage = async () => (await worker.dispatchFetch(origin + '/project/openstand')).text()
+  const publishedJob = await jobPage()
+  assert.match(publishedJob, /Try a practice track/)
+  assert.match(publishedJob, /issues\/777/)
+  assert.doesNotMatch(publishedJob, /Private queue marker/)
+  const version = reviewed.leads.find(l => l.id === lead.id).version
+  await api({ ...approval, version, decision: 'declined' }, reviewer)
+  assert.doesNotMatch(await jobPage(), /Try a practice track/)
   const refreshedTailfin = await (await worker.dispatchFetch(origin + '/project/tailfin')).text()
   assert.ok(refreshedTailfin.includes('Share a flyby') && refreshedTailfin.includes('https://github.com/felixpy/tailfin/blob/main/CONTRIBUTING.md'))
   assert.doesNotMatch(refreshedTailfin, /Issue unavailable or taken/)

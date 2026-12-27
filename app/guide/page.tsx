@@ -1,7 +1,8 @@
-import { InfoPage, infoMetadata } from '@/components/info-page'
+import { FeedLink, InfoPage, infoMetadata } from '@/components/info-page'
 import { contactEmail, sourceRepository } from '@/lib/jam'
 
-export const metadata = infoMetadata('Guide', 'How to take part in CommonJam, what we expect and how to report a problem.')
+const intro = 'Find something you want to show a friend. See who made it, try it out and decide whether you’d like to pitch in.'
+export const metadata = infoMetadata('Guide', intro)
 
 const mail = <a href={'mailto:' + contactEmail}>{contactEmail}</a>
 
@@ -9,43 +10,81 @@ export default function Guide() {
   return (
     <InfoPage
       title="Guide"
-      intro="Discover open source projects, contribute to them and share your finds."
+      intro={intro}
       sections={[
         {
           id: 'participate',
-          title: 'Taking part',
+          title: 'Discover projects',
           body: (
             <>
               <p>
-                <strong>Discover</strong> shows projects by popularity, creation date or recent growth.
-                Open a project to learn what it does, try it and explore its ways to help.
-                You don’t need a CommonJam account.
+                Open a project in <FeedLink href="/">Discover</FeedLink> to meet its maker, try a demo or
+                look through the code. You can browse and share links without an account. A project can
+                stay in Discover even when the maker isn’t asking for help.
               </p>
               <p>
-                Choose <strong>Contribute</strong> to start with a task. Maker requests come first,
-                followed by project guides and open GitHub issues, then CommonJam ideas.
-                Each job links to its source. Choose <strong>No code</strong> to find work like testing a keyboard shortcut.
-              </p>
-              <p>
-                We check GitHub regularly and take down a request when it closes, when the maker gives it to someone
-                or when an open pull request says it covers the work. Read the comments on GitHub before you start,
-                in case someone has already offered.
-              </p>
-              <p>
-                To share a find, paste its public GitHub repository, credit the maker and explain what makes
-                it interesting. Include a contribution guide if the maker has one. Reviewers check attribution
-                and license scope before publishing.
-              </p>
-              <p>
-                Sign in with GitHub or an email code to share a project. GitHub uses your verified
-                primary email. Use the same email every time to keep your projects together. If you request
-                a code, enter it in the same browser within 10 minutes. On your first visit, choose a public
-                username or let us pick one.
-              </p>
-              <p>
-                Made one of these projects? Email {mail} to correct it, change the job we show or take it down.
+                <strong>Popular</strong> shows the most GitHub stars first. <strong>Newest</strong> goes by
+                the date the repository was created. <strong>Trending</strong> shows which projects gained
+                the most stars over the past seven days. Nobody can pay for a higher spot.
               </p>
             </>
+          ),
+        },
+        {
+          id: 'contribute',
+          title: 'Find a way to help',
+          body: (
+            <>
+              <p>
+                In <FeedLink href="/?help=1">Contribute</FeedLink>, requests from makers come first. Choose
+                {' '}<FeedLink href="/?help=1&nocode=1">No code</FeedLink> to find tasks like testing a lab with
+                just a keyboard or checking a growing guide for a crop you know.
+              </p>
+              <p>
+                Open a task to see what you need, the steps and where to send your work. Check the
+                source, too. A project’s guide might explain how to contribute, while a GitHub issue
+                might already have a volunteer. You’ll need a GitHub account to reply there.
+              </p>
+              <p>
+                We check GitHub regularly for closed issues, assignments and pull requests that cover
+                the work. Check the latest comments before you start. If we offer a prompt for a coding
+                assistant, you can skip it and follow the original instructions.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'share',
+          title: 'Share a project',
+          body: (
+            <>
+              <p>
+                Made something? Tell us what you’d like someone to try first. If AI helped you make
+                it, you’re welcome to tell that story too. Sharing someone else’s work? Tell us what
+                caught your eye and give the maker credit.
+              </p>
+              <p>
+                Choose <strong>Share a project</strong> and paste the public GitHub repository link.
+                Include the maker’s contribution guide if there is one. Reviewers check the credit,
+                license and what it covers. We check AI-assisted descriptions against the original
+                sources before publishing.
+              </p>
+              <p>
+                Sign in to submit, then check <strong>My submissions</strong> for a decision or a
+                question from a reviewer. A public credit doesn’t give anyone editing access.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'account',
+          title: 'Sign in',
+          body: (
+            <p>
+              Use the same email each time. If you sign in with GitHub, we use your verified primary
+              email. If you request an email code, enter it in the same browser within 10 minutes.
+              When you join, choose a public username or let us pick one for you.
+            </p>
           ),
         },
         {
@@ -55,17 +94,18 @@ export default function Guide() {
             <>
               <p>
                 Pick a project you know. Under <strong>Sources</strong>, open its repository and license.
-                Compare the maker’s name with the original credits. Does the license cover the code, artwork or both?
+                Compare the maker’s name with the original credits. Does the license cover the code,
+                artwork or both?
               </p>
               <p>
-                Follow the task to the maker’s instructions. Check whether the work is still needed and whether
-                someone has already volunteered. For a <strong>No code</strong> task, could you send back a useful
-                result without writing code?
+                If there’s a task, follow the link to the original instructions. Is the work still
+                needed? For a <strong>No code</strong> task, could you send a useful result without
+                writing code?
               </p>
               <p>
-                On the project page, choose <strong>Report a problem</strong> for a wrong credit, a missing
-                link or a request someone has already finished. You can also email {mail}. Include the project link, your evidence and the date.
-                Tell us if you’d like a public credit for the fix.
+                Choose <strong>Report a problem</strong> on the project page or email {mail}.
+                Include the project link, what you checked and when. Tell us if you’d like a public
+                credit for the fix.
               </p>
             </>
           ),
@@ -102,12 +142,12 @@ export default function Guide() {
           body: (
             <>
               <p>
-                Tell the maker what you tried, where you got stuck or what surprised you. Keep criticism focused
-                on the work. Avoid harassment, spam and misleading links.
+                Tell the maker what you tried, where you got stuck or what surprised you. Keep criticism
+                focused on the work. Avoid harassment, spam and misleading links.
               </p>
               <p>
-                Claim only work you control. A public link or code repository doesn’t grant permission to reuse
-                someone’s work. Check the license and respect the maker’s terms.
+                Credit people by the names they use. Ask before sharing someone’s story. Check the
+                license before reusing code, images or data and respect the maker’s terms.
               </p>
               <p>
                 Reviewers can correct credits, merge duplicate listings, hide unsafe links and
@@ -121,9 +161,10 @@ export default function Guide() {
           title: 'Reports & removal',
           body: (
             <p>
-              Choose <strong>Report or appeal</strong> from the menu, or email {mail} about a harmful link,
-              incorrect credit, removal request or appeal. Include the relevant page and what you’d like us to
-              review. If a listing is about your work and you’d rather it wasn’t here, tell us.
+              Choose <strong>Report or appeal</strong> from the menu or email {mail}. You can report a
+              harmful link, correct a credit or ask us to change a request or take down your work.
+              Include the page and what should change. For an appeal, include the original decision
+              and any new evidence. You can report a problem without signing in.
             </p>
           ),
         },

@@ -1,3 +1,4 @@
+import { extract, type Candidate } from './leads'
 import { issueRevision } from './source-plan'
 import type { Project } from '../jam'
 
@@ -85,7 +86,8 @@ export async function fetchCommunity(
   headers: Headers,
   featured?: number,
   cached?: { contributorsChecked: number; contributors?: number },
-  read: typeof fetch = fetch
+  read: typeof fetch = fetch,
+  discovery?: { project: string; items: Candidate[] }
 ) {
   // Only request fixed paths at the already checked public GitHub repository.
   async function get<T>(path: string) {
@@ -154,6 +156,18 @@ export async function fetchCommunity(
     if (issue.number !== featured || issue.state !== 'open' || issue.pull_request || taken(issue))
       data.unavailableIssue = featured
     else if (issue.title) data.featured = { number: featured, revision: await issueRevision(issue) }
+  }
+  if (discovery) {
+    for (const i of issues || []) {
+      if (i.pull_request || i.state !== 'open' || i.number === featured || taken(i) ||
+          !Number.isSafeInteger(i.number) || i.number < 1) continue
+      const candidate = await extract(discovery.project, {
+        kind: 'issue', url: 'https://github.com/' + repo + '/issues/' + i.number,
+        title: i.title, body: i.body || '', labels: i.labels.map(l => l.name),
+      })
+      if (candidate) discovery.items.push(candidate)
+      if (discovery.items.length === 8) break
+    }
   }
   return data
 }

@@ -4,6 +4,12 @@ This log covers changes people can see or verify. For a correction, follow the [
 
 ## Upcoming
 
+- Automated drafting now requests structured output and stops after 50 attempts per UTC day. Reviewers can still write descriptions manually.
+
+- The [guide](https://commonjam.com/guide) now links directly to ways to help with or without code. About, link previews and account pages explain how to explore projects, share a find and get credit. The [privacy notice](https://commonjam.com/privacy) explains what stays public after account deletion.
+- The directory keeps projects visible when their last invitation disappears. Five editor-created suggestions have been retired.
+- Reviewers can [discover contributions](docs/sourcing.md#discover-and-review-contributions) in GitHub issues, discussions, guides and roadmaps, edit AI-assisted drafts, and withdraw a job when the work changes.
+
 - Discover shows projects first. Open a project to try it and explore its jobs, or choose Contribute to browse by task. Popular, Newest and Trending are available again.
 - Projects have larger pictures and names in the list. On a project page, the description sits beside the picture and **Project site** stands out.
 - Scheduled checks flag changed instructions, unavailable sources and stale activity for reviewers. Contributors can [replay the catalog](docs/sourcing.md#replay-a-catalog) locally.

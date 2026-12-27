@@ -18,6 +18,7 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "typecheck": "tsc --noEmit",
     "cards": "node scripts/share-cards.mjs",
+    "catalog:discover": "node scripts/catalog.mjs --discover",
     "catalog:check": "node scripts/catalog.mjs",
     "catalog:seed": "node scripts/catalog.mjs --seed",
     "catalog:snapshot": "node scripts/catalog.mjs --snapshot",

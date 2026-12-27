@@ -25,8 +25,15 @@ export async function preview(request: Request, assets: Fetcher, render: () => P
     })
   }
   if (!beta && url.hostname !== 'commonjam.com') return new Response('Unknown host', { status: 421 })
-  if (target === 'live' && /^\/beta-guide\/?$/.test(url.pathname) && ['GET', 'HEAD'].includes(request.method))
-    return Response.redirect(new URL('/guide', url), 302)
+  if (['GET', 'HEAD'].includes(request.method)) {
+    if (target === 'live' && /^\/beta-guide\/?$/.test(url.pathname))
+      return Response.redirect(new URL('/guide', url), 302)
+    // The beta uses invitations and analytics cookies, unlike the public site.
+    if (beta && /^\/privacy\/?$/.test(url.pathname))
+      return Response.redirect(new URL('/beta-guide#privacy', url), 302)
+    if (beta && /^\/guide\/?$/.test(url.pathname))
+      return Response.redirect(new URL('/beta-guide', url), 302)
+  }
   const apiWrite = target !== 'trial' && url.pathname === '/api/jam' && request.method === 'POST'
   if (!apiWrite && !['GET', 'HEAD'].includes(request.method)) {
     return new Response('Method not allowed.', { status: 405, headers: { Allow: 'GET, HEAD' } })
