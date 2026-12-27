@@ -157,8 +157,6 @@ export default function CommonJam({
       if (dest.origin !== location.origin) return
       const target = dest.pathname + dest.search + dest.hash
       const current = history.state || {}
-      const active = document.activeElement?.closest<HTMLElement>('li[data-id]')
-      history.replaceState({ ...current, cjY: scrollY, cjTarget: active?.dataset.id }, '', location.href)
       const same = target === address()
       // Changing sections within a project should not bury the feed in history.
       const withinProject =
@@ -173,7 +171,12 @@ export default function CommonJam({
       }
       if (!same) {
         if (swap) history.replaceState(state, '', target)
-        else history.pushState(state, '', target)
+        else {
+          // Only a push needs to save a return position on the previous entry.
+          const active = document.activeElement?.closest<HTMLElement>('li[data-id]')
+          history.replaceState({ ...current, cjY: scrollY, cjTarget: active?.dataset.id }, '', location.href)
+          history.pushState(state, '', target)
+        }
       }
       dismiss()
       if (keepScroll) {
@@ -210,7 +213,8 @@ export default function CommonJam({
   )
   function change(patch: Partial<Filter>, replace = false) {
     const f = { ...filter, count: 20, ...patch }
-    go(filterPath(f), replace || !patch.sort, !!patch.count)
+    // Filtering in place keeps the search caret and keyboard focus in the toolbar.
+    go(filterPath(f), replace || !patch.sort, true)
   }
   useEffect(() => {
     const onPop = () => {
