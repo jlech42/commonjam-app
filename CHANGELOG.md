@@ -15,6 +15,7 @@ This log covers changes people can see or verify. For a correction, follow the [
 - Reviewers can [discover contributions](docs/sourcing.md#discover-and-review-contributions) in GitHub issues, discussions, guides and roadmaps, edit AI-assisted drafts, and withdraw a job when the work changes.
 
 - Discover shows projects first. Open a project to try it and explore its jobs, or choose Contribute to browse by task. Popular, Newest and Trending are available again.
+- Project pages have a larger picture with the description beside it, and **Project site** stands out.
 - Scheduled checks flag changed instructions, unavailable sources and stale activity for reviewers. Contributors can [replay the catalog](docs/sourcing.md#replay-a-catalog) locally.
 
 - Discover and Contribute now include OpenStand, Chip Studio, Farm Stories, Baipix, OpenUHI and Guestroll. Start without code by [giving feedback on a backing band](https://github.com/canbmaj7/openstand#contributing), [testing a lab with a keyboard](https://github.com/Anatomik5/chip-studio/issues/3) or [checking a crop you know](https://github.com/hearthewild/farm-stories/issues/5).

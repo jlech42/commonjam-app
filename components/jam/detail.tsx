@@ -268,6 +268,7 @@ export function Detail({ p, request }: { p: Project; request?: string }) {
         <Picture p={p} />
         <div>
           <h1>{p.title}</h1>
+          {p.tagline && <p className="lede">{p.tagline}</p>}
           <div className="meta detail-meta">
             <Credit
               p={p}
@@ -309,11 +310,10 @@ export function Detail({ p, request }: { p: Project; request?: string }) {
       <div className="project-body">
         <div className="project-main">
           <div>
-            {p.tagline && <p className="lede">{p.tagline}</p>}
             <p className="summary">{p.summary}</p>
             <div className="project-actions">
               {!p.siteDown && !p.unavailable && !p.sources.some((s) => s.role === 'Repository' && s.url === p.url) && (
-                <External p={p} url={p.url} className="directory-link">Project site <ArrowUpRight size={16} /></External>
+                <External p={p} url={p.url} className="directory-link contribute">Project site <ArrowUpRight size={16} /></External>
               )}
               <ProjectLink p={p} code />
               <Share p={p} />

@@ -436,11 +436,11 @@ body:has(.directory) :is(.bar, .footer-inner), .wrap.directory {
   margin-bottom: 20px;
 }
 .project-page .intro .artwork {
-  width: clamp(76px, 12vw, 136px);
+  width: clamp(104px, 18vw, 224px);
   border-radius: 13px;
 }
 .project-page .project-actions { margin-top: 18px }
-.project-page .intro h1 { margin: 0 0 10px }
+.project-page .intro h1 { margin: 0 0 8px }
 .project-page > :is(.requests, .notice-box) { margin-block: 0 22px }
 .project-body {
   display: grid;
@@ -454,13 +454,13 @@ body:has(.directory) :is(.bar, .footer-inner), .wrap.directory {
   gap: 32px;
   min-width: 0;
 }
-.project-main .lede {
-  font: 740 clamp(1.45rem, 2.3vw, 1.85rem)/1.15 var(--display);
+.project-page .lede {
+  font: 640 clamp(1.1rem, 2vw, 1.5rem)/1.2 var(--display);
   letter-spacing: -.03em;
   margin-bottom: 10px;
   text-wrap: balance;
 }
-.project-main .summary { margin: 0 }
+.project-main .summary { margin: 0; font-size: 1.12rem }
 .unclaimed {
   display: flex;
   flex-wrap: wrap;
@@ -616,7 +616,7 @@ body:has(.directory) :is(.bar, .footer-inner), .wrap.directory {
   margin-top: 12px;
   padding: 14px;
 }
-.job-others { border-top: var(--edge); margin-top: 22px; }
+.job-others { border-top: var(--edge); margin-top: 22px; padding-top: 18px; }
 .job-others > details { margin-top: 14px; }
 .repo-news a { font-weight: 650; line-height: 1.35 }
 .repo-news p { color:var(--muted); margin-top:6px; font-size:.86rem }
