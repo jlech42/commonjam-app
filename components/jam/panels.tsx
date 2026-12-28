@@ -86,7 +86,6 @@ export function SearchPanel() {
     sort: filter.sort === 'Popular' || filter.sort === 'Trending' || filter.sort === 'Newest' ? filter.sort : ('Discover' as const),
     open: false,
     help: false,
-    noCode: false,
     topic: '',
     count: 20,
     q: phrase,
@@ -98,7 +97,7 @@ export function SearchPanel() {
     : filterPath({
         ...next,
         ...(path.startsWith('/?') && phrase
-          ? { open: filter.open, topic: filter.topic, help: filter.help, noCode: filter.noCode }
+          ? { open: filter.open, topic: filter.topic, help: filter.help }
           : {}),
       })
   return (

@@ -45,7 +45,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     description = 'Sign in to CommonJam to continue.'
   } else if (!route && (await searchParams).help !== undefined) {
     title = 'Ways to contribute · CommonJam'
-    description = 'Find ways to help open source projects, with or without code. See what you’ll need and where to start.'
+    description = 'Pick a task. Copy a prompt for your coding agent or follow the project’s guide.'
   } else if (route && initial && !exists(initial, [route, id])) {
     title = 'Page not found · CommonJam'
     description = 'This page may have moved or been taken down.'

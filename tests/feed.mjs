@@ -110,6 +110,5 @@ test('search recognizes makers, tools and original URLs, and filters survive cop
   const copied = (filter) => parseFilter(new URL(filterPath(filter), 'https://example.org').searchParams)
   assert.deepEqual(copied(f), f)
   assert.deepEqual(copied({ ...f, view: 'list' }), { ...f, view: 'list' })
-  assert.deepEqual(copied({ ...f, noCode: true }), { ...f, noCode: true })
-  assert.equal(copied({ ...f, help: false, noCode: true }).noCode, true)
+  assert.deepEqual(parseFilter(new URLSearchParams('nocode=1')), defaults())
 })

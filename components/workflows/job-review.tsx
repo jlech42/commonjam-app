@@ -38,7 +38,7 @@ function JobReview({ lead }: { lead: Lead }) {
         <label className="wf-field"><span>What to do and where to share it</span>
           <textarea value={detail} onChange={e => setDetail(e.target.value)} required minLength={15} maxLength={420} />
         </label>
-        <label><input type="checkbox" checked={noCode} onChange={e => setNoCode(e.target.checked)} /> No code required</label>
+        <label><input type="checkbox" checked={noCode} onChange={e => setNoCode(e.target.checked)} /> Can be completed without programming</label>
         {error && <p role="alert">{error}</p>}
         <div className="wf-actions">
           <button disabled={busy || snapshot.readOnly} className="wf-primary" type="submit">

@@ -9,7 +9,7 @@ export const sourceRepository =
 export const contactEmail = 'hello@commonjam.com'
 export const tagline = 'Open source. Open invitation.'
 export const homeTitle = 'CommonJam — ' + tagline
-export const homeDescription = 'Find a project you like. We’ll show you how to help, with or without code.'
+export const homeDescription = 'Find a project. Pick a task. Copy a prompt for your coding agent.'
 export const shareImage = '/art/share.png?v=6'
 
 // Public address of each hosted site. Local previews use their own host.

@@ -200,7 +200,7 @@ try {
     }
     if (path === '/guide') {
       assert.ok(content.includes('id="check"') && content.includes('Check a listing'))
-      assert.ok(content.includes('id="community"') && content.includes('href="/?help=1&amp;nocode=1"'))
+      assert.ok(content.includes('id="community"') && content.includes('href="/?help=1"'))
       for (const doc of ['VERIFY.md', 'CONTRIBUTORS.md', 'CHANGELOG.md'])
         assert.equal(content.includes('/blob/main/' + doc), sourcePublic, doc)
     }

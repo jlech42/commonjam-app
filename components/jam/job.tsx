@@ -129,7 +129,6 @@ function JobDetails({ p, job, secondary = false }: { p: Project; job: Job; secon
       <p className="job-origin">
         {origin(job)}
         {checked && <time dateTime={new Date(checked).toISOString()}>Checked {new Date(checked).toUTCString().slice(5, 22)} UTC</time>}
-        {job.noCode && <b className="badge no-code">No code</b>}
       </p>
       {!secondary && <h2>{job.label}</h2>}
       <h3>What you need</h3>
