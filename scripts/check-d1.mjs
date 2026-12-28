@@ -78,24 +78,25 @@ try {
   }
   for (let m = 0; m < 60; m++) await tick(m)
   reads = writes = 0
-  for (let m = 60; m < 120; m++) await tick(m)
-  const hourly = { reads, writes }
+  const hours = process.argv.includes('--day') ? 24 : 1
+  for (let m = 60; m < (hours + 1) * 60; m++) await tick(m)
+  const scheduler = { hours, reads, writes }
   reads = writes = 0
   const feed = await view()
   const first = reads
   for (const p of feed.projects) {
     assert.equal(p.githubStats.stars, 500)
-    assert.equal(p.githubStats.week, 167)
+    assert.equal(p.githubStats.week, 168 - hours)
     assert.equal(p.githubStats.previousWeek, 168)
   }
   await view()
   const repeat = reads - first
   // Extrapolate this workload only. Account traffic and unrelated tables
   // are outside the scope of this check.
-  const daily = 24 * hourly.reads + 2000 * first
-  console.log({ hourly, first, repeat, daily })
-  assert.ok(first > 0 && first < 100 && repeat < 100)
-  assert.ok(daily < 500000 && 24 * hourly.writes < 90000)
+  const daily = { reads: 24 / hours * scheduler.reads + 2000 * first, writes: 24 / hours * scheduler.writes }
+  console.log({ scheduler, first, repeat, daily })
+  assert.ok(first > 0 && first <= 10 && repeat === first)
+  assert.ok(daily.reads < 100000 && daily.writes < 35000)
 } finally {
   globalThis.fetch = original
   await instance.dispose()

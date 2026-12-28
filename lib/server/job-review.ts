@@ -1,4 +1,4 @@
-import { batchWrite, cached, publish, query } from './directory-cache'
+import { batchWrite, cached, editable, publish, query } from './directory-cache'
 import type { Action, JobCopy, Lead, Project, Snapshot } from '../jam'
 import { sameUrl } from '../url'
 import { check, Problem } from './checks'
@@ -7,6 +7,7 @@ import type { Store } from './store'
 
 const hour = 3600000
 type Row = { project: string; repo: string; channel: string; checked: number; attempted: number; data: string }
+type Schedule = Pick<Row, 'project' | 'repo' | 'channel' | 'attempted' | 'checked'>
 type Review = { id: string; status: Lead['status']; version: number; copy: string | null; model?: string }
 
 export function writeScan(store: Store, p: Project, repo: string, channel: string, items: Candidate[]) {
@@ -129,34 +130,62 @@ export async function reserveDraft(store: Store) {
 
 export async function refreshLeads(store: Store, sources: Map<string, Project>, headers: Headers, blocked: string[]) {
   if (store.scope !== 'live' || store.readOnly || store.env.JAM_OPEN !== '1' || !sources.size) return
-  const schedule = await cached<Pick<Row, 'repo' | 'channel' | 'attempted' | 'checked'>[]>(store, 'schedule')
-  const due = new Map((schedule ?? await scans(store)).map(r => [r.repo + ':' + r.channel,
-    r.attempted > r.checked ? r.attempted + hour / 4 : r.checked + 6 * hour]))
+  const schedule = await editable<Schedule>(store, 'schedule')
+  const key = (project: string, repo: string, channel: string) => JSON.stringify([project, repo, channel])
+  // The first run after upgrading an older schedule also loads project IDs.
+  const previousSchedule = schedule.rows?.every(r => r.project) ? schedule.rows : await scans(store)
+  const times = new Map(previousSchedule.filter(r => r.channel !== 'issues').map(({ project, repo, channel, checked, attempted }) =>
+    [key(project, repo, channel), { project, repo, channel, checked, attempted }]))
+  const due = (project: string, repo: string, channel: string) => {
+    const r = times.get(key(project, repo, channel))
+    if (!r) return 0
+    return r.attempted > r.checked ? r.attempted + hour / 4 : r.checked + 6 * hour
+  }
   const pending = [...sources].flatMap(([repo, p]) => enabled(store).map(channel =>
-    ({ repo, p, channel, at: due.get(repo + ':' + channel) || 0 })))
+    ({ repo, p, channel, at: due(p.id, repo, channel) })))
     .filter(r => store.now >= r.at)
   // Rotate ties so that a pair of bad endpoints cannot starve the catalog.
   const offset = Math.floor(store.now / 60000) % (pending.length || 1)
   const batch = [...pending.slice(offset), ...pending.slice(0, offset)].sort((a,b) => a.at - b.at).slice(0, 2)
   const writes: D1PreparedStatement[] = []
   for (const { repo, p, channel } of batch) {
+    const id = key(p.id, repo, channel)
+    const time = { project: p.id, repo, channel, checked: store.now, attempted: store.now }
     try {
       const found = await scan(p.id, repo, channel, headers, store.env.JAM_DISCUSSIONS_TOKEN)
       writes.push(writeScan(store, p, repo, channel, found))
     } catch {
+      time.checked = times.get(id)?.checked ?? 0
       writes.push(store.db.prepare(
         "INSERT INTO jam_lead_scans(scope,project,repo,channel,checked,attempted,data) VALUES(?,?,?,?,0,?,'[]') " +
         'ON CONFLICT(scope,project,repo,channel) DO UPDATE SET attempted=excluded.attempted WHERE excluded.attempted>jam_lead_scans.attempted'
       ).bind(store.scope, p.id, repo, channel, store.now))
       console.warn({ event: 'job-source-unavailable', repo, channel })
     }
+    times.set(id, time)
   }
   const minute = Math.floor(store.now / 60000)
-  const hourly = minute % 60 === 0
-  if (writes.length || !schedule || hourly) writes.push(publish(store, 'schedule'))
-  if (!schedule || hourly) writes.push(publish(store, 'decided'))
+  if (minute % 60 === 0) {
+    for (const [id, time] of times) {
+      if (time.attempted < store.now - 30 * 24 * hour) times.delete(id)
+    }
+  }
+  if (writes.length || previousSchedule !== schedule.rows || times.size !== previousSchedule.length)
+    writes.push(schedule.commit([...times.values()]))
+  if (!schedule.rows || minute % 1440 === 0) writes.push(publish(store, 'decided'))
   if (writes.length) await batchWrite(store, writes)
   if (!store.env.AI || minute % 5 !== 0) return
+  // Recheck eligibility hourly even without new input (e.g. an unblocked
+  // source). A scan change clears this marker. Set it before reading the
+  // queue so a concurrent scan cannot be hidden by a late idle write.
+  const idle = await cached<number>(store, 'draft-idle')
+  // Reconcile at :05, when every repository has had its first hourly
+  // verification slot. At :00 the scheduler has only verified its first batch.
+  const window = (ms: number) => Math.floor((ms - 5 * 60000) / hour)
+  if (idle && window(idle) === window(store.now)) return
+  await batchWrite(store, [store.db.prepare(
+    "INSERT OR REPLACE INTO jam_directory_cache(scope,kind,data) VALUES(?,'draft-idle',?)"
+  ).bind(store.scope, String(store.now))])
   const rows = await scans(store, true)
   const reviews = await query<Review>(store, store.db.prepare(
     "SELECT id,version,status,model FROM jam_lead_reviews WHERE scope=?"
@@ -169,6 +198,9 @@ export async function refreshLeads(store: Store, sources: Map<string, Project>, 
   })
   if (!next) return
   if (!await reserveDraft(store)) return
+  await batchWrite(store, [store.db.prepare(
+    "DELETE FROM jam_directory_cache WHERE scope=? AND kind='draft-idle'"
+  ).bind(store.scope)])
   let copy: JobCopy | null = null
   try {
     copy = await draft(store.env.AI, next)

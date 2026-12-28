@@ -10,6 +10,7 @@ const bundle = await build({
   stdin: {
     contents: `
       export * from './lib/server/github-stats'
+      export { editable, cached } from './lib/server/directory-cache'
       export * from './lib/server/source-checks'
       export { helpRequests } from './lib/server/help-requests'
       export { jobs } from './lib/how-to-help'
@@ -425,6 +426,11 @@ test('A changed or stale issue retires only its job and never appears twice', as
   await refreshGithubStats(store, [project])
   assert.deepEqual(jobs((await view()).projects[0]), [])
   assert.ok((await view({ staff: true })).health.some(item => item.reason.includes('archived')))
+  archived = false
+  store.now += 5 * 60000
+  await refreshGithubStats(store, [project])
+  assert.ok(!(await view({ staff: true })).health.some(item => item.reason.includes('archived')))
+  assert.deepEqual(jobs((await view()).projects[0]).map(j => j.label), ['Task 4'])
 })
 
 test('Only reviewed sites receive anonymous checks. Stale reads, outages and changes preserve the project', async t => {
@@ -721,4 +727,109 @@ test('A public read follows only decided scan keys and checks the current revisi
   store.now++
   await writeScan(store, p, repo, 'issues', [item]).run()
   assert.deepEqual((await load(false)).projects[0].community.issues, [])
+})
+
+test('Concurrent refreshes retain both projects and reject an older completion', async t => {
+  const store = localStore(t)
+  const { editable, cached } = out.exports
+  store.db.prepare("INSERT INTO jam_directory_cache VALUES('live','stars','[]')").bind().run()
+  const first = await editable(store, 'stars')
+  const second = await editable(store, 'stars')
+  const slow = await editable(store, 'stars')
+  const write = (snapshot, repo, checked) => {
+    const row = { repo, stats: { checked } }
+    return store.db.batch([
+      store.db.prepare(`INSERT INTO jam_github_summary VALUES('live',?,?,?)
+        ON CONFLICT(scope,repo) DO UPDATE SET checked=excluded.checked,data=excluded.data
+        WHERE excluded.checked>jam_github_summary.checked`).bind(repo, checked, JSON.stringify(row)),
+      snapshot.commit([row]),
+    ])
+  }
+  await write(first, 'example/a', now)
+  await write(second, 'example/b', now)
+  await write(slow, 'example/a', now - 1)
+  const result = await cached(store, 'stars')
+  assert.deepEqual(result.map(row => [row.repo, row.stats.checked]).sort(), [['example/a', now], ['example/b', now]])
+})
+
+test('Draft selection sleeps on identical evidence, wakes on revisions and keeps working through a backlog', async t => {
+  const store = localStore(t)
+  const { refreshLeads, writeScan, cached } = out.exports
+  const [p] = githubProjects()
+  const repo = repoName(p)
+  const project = new Map([[repo, p]])
+  let calls = 0
+  store.env.AI = { async run() {
+    calls++
+    return { response: { label: '', detail: '', noCode: false } }
+  } }
+  t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 404 }))
+  const refresh = () => refreshLeads(store, project, new Headers(), [])
+  const scan = (...ids) => writeScan(store, p, repo, 'issues', ids.map(id => ({
+    id, kind: 'issue', url: 'https://github.com/' + repo + '/issues/99', evidence: 'Please test the example',
+  }))).run()
+  const idle = () => cached(store, 'draft-idle')
+  store.now += 5 * 60000
+  await refresh()
+  assert.equal(await idle(), store.now)
+  await scan('a')
+  assert.equal(await idle(), undefined)
+  await refresh()
+  assert.equal(calls, 1)
+  store.now += 5 * 60000
+  await refresh()
+  const start = store.now
+  assert.equal(await idle(), start)
+  store.now += 5 * 60000
+  await scan('a')
+  await refresh()
+  assert.equal(await idle(), start)
+  assert.equal(calls, 1)
+  store.now += 5 * 60000
+  await scan('b', 'c')
+  assert.equal(await idle(), undefined)
+  await refresh()
+  store.now += 5 * 60000
+  await refresh()
+  assert.equal(calls, 3)
+})
+
+test('Old schedules upgrade once and never cache candidate evidence', async t => {
+  const store = localStore(t)
+  const [project] = githubProjects()
+  const repo = repoName(project)
+  const { writeScan, refreshLeads, cached } = out.exports
+  await writeScan(store, project, repo, 'readme', [{ id: 'one', evidence: 'private draft' }]).run()
+  store.db.prepare("INSERT INTO jam_directory_cache VALUES('live','schedule',?)")
+    .bind(JSON.stringify([{ repo, channel: 'readme', attempted: now, checked: now }])).run()
+  t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 404 }))
+  await refreshLeads(store, new Map([[repo, project]]), new Headers(), [])
+  const schedule = await cached(store, 'schedule')
+  assert.equal(schedule.find(r => r.channel === 'readme').project, project.id)
+  assert.doesNotMatch(JSON.stringify(schedule), /private draft|evidence/)
+})
+
+test('An unchanged count keeps its exact final hourly timestamp across UTC midnight', async t => {
+  const store = localStore(t)
+  const [project] = githubProjects()
+  const repo = repoName(project)
+  const hour = day / 24
+  const first = now - 2 * hour
+  const final = first + 45 * 60000
+  t.mock.method(globalThis, 'fetch', async url => {
+    if (url === 'https://api.github.com/repos/' + repo) return Response.json({
+      full_name: repo, private: false, created_at: new Date(created).toISOString(), stargazers_count: 2000,
+    })
+    return Response.json([])
+  })
+  for (const at of [first, final, now]) {
+    store.now = at
+    await out.exports.refreshGithubStats(store, [project])
+  }
+  const daily = store.db.prepare('SELECT checked FROM jam_github_stars WHERE repo=? ORDER BY day')
+    .bind(repo).all().results
+  assert.deepEqual(daily.map(r => r.checked), [first, now])
+  const view = await withGithubStats(store, { live: true, projects: [structuredClone(project)] })
+  assert.equal(view.projects[0].githubStats.since, final)
+  assert.equal(view.projects[0].githubStats.week, 0)
 })
