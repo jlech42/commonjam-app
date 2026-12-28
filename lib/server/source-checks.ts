@@ -1,3 +1,4 @@
+import { batchWrite, cached, publish, query } from './directory-cache'
 import type { Project, Snapshot } from '../jam'
 import { jobs } from '../how-to-help'
 import { sameUrl } from '../url'
@@ -19,11 +20,18 @@ type Observation = {
 const key = (repo: string, url: string) => repo + ' ' + url
 const interval = (c: Check) => (c.kind === 'license' || !c.path ? 24 : 6) * hour
 
-export async function observations(store: Store) {
+export async function observations(store: Store, filesOnly = false) {
   const result = new Map<string, Observation>()
   if (store.db) {
-    const { results } = await store.db.prepare('SELECT * FROM jam_source_checks WHERE scope=?')
-      .bind(store.scope).all<Observation>()
+    const files = await cached<Observation[]>(store, 'files')
+    if (files) {
+      for (const row of files) result.set(key(row.repo, row.url), row)
+      if (filesOnly) return result
+    }
+    // Repository availability changes every five minutes. Successful root
+    // checks have no effect on the projection and stay out of the file cache.
+    const sql = 'SELECT * FROM jam_source_checks WHERE scope=?' + (files ? " AND status='unavailable'" : '')
+    const results = await query<Observation>(store, store.db.prepare(sql).bind(store.scope))
     for (const row of results) result.set(key(row.repo, row.url), row)
   }
   return result
@@ -61,7 +69,7 @@ async function observe(repo: string, check: Check, headers: Headers) {
 export async function refreshSources(store: Store, sources: Map<string, Project>, headers: Headers, blocked: string[], limit = 6) {
   if (store.scope !== 'live' || store.readOnly || store.env.JAM_OPEN !== '1') return
   const { db, now, scope } = store
-  const rows = await observations(store)
+  const rows = await observations(store, true)
   const pending = [...sources].flatMap(([repo, p]) => !repo ? [] :
     checks(p, repo).flatMap(c => {
       if (c.kind === 'issue' || (!c.path && !c.approved) || blocked.some(b => sameUrl(b, c.url))) return []
@@ -80,7 +88,8 @@ export async function refreshSources(store: Store, sources: Map<string, Project>
       'checked=excluded.checked,revision=excluded.revision WHERE excluded.attempted>jam_source_checks.attempted'
     ).bind(scope, repo, c.url, status, now, value ? now : last?.checked || 0, value || last?.revision || '')
   }))
-  if (writes.length) await db.batch(writes)
+  if (writes.length || Math.floor(now / 60000) % 60 === 0 || !rows.size)
+    await batchWrite(store, [...writes, publish(store, 'files')])
 }
 
 export function applyChecks(view: Snapshot, p: Project, repo: string, rows: Map<string, Observation>, now: number, blocked: string[]) {
