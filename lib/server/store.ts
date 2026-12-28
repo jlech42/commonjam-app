@@ -43,6 +43,15 @@ export const schema = [
   'CREATE TABLE IF NOT EXISTS jam_directory_cache(scope TEXT, kind TEXT, data TEXT, PRIMARY KEY(scope,kind))',
   'CREATE TABLE IF NOT EXISTS jam_github_summary(scope TEXT, repo TEXT, checked INTEGER, data TEXT, PRIMARY KEY(scope,repo))',
   'CREATE TABLE IF NOT EXISTS jam_lead_scans(scope TEXT, project TEXT, repo TEXT, channel TEXT, checked INTEGER, attempted INTEGER, data TEXT, PRIMARY KEY(scope,project,repo,channel))',
+  // A changed candidate wakes the draft selector in the same transaction.
+  `CREATE TRIGGER IF NOT EXISTS jam_draft_insert AFTER INSERT ON jam_lead_scans
+    WHEN NEW.data!='[]' BEGIN
+      DELETE FROM jam_directory_cache WHERE scope=NEW.scope AND kind='draft-idle';
+    END`,
+  `CREATE TRIGGER IF NOT EXISTS jam_draft_change AFTER UPDATE ON jam_lead_scans
+    WHEN NEW.data!='[]' AND NEW.data!=OLD.data BEGIN
+      DELETE FROM jam_directory_cache WHERE scope=NEW.scope AND kind='draft-idle';
+    END`,
   'CREATE TABLE IF NOT EXISTS jam_lead_reviews(scope TEXT, id TEXT, status TEXT, version INTEGER, copy TEXT, model TEXT, PRIMARY KEY(scope,id))',
   'CREATE TABLE IF NOT EXISTS jam_source_checks(scope TEXT, repo TEXT, url TEXT, status TEXT, attempted INTEGER, checked INTEGER, revision TEXT, PRIMARY KEY(scope,repo,url))',
   "CREATE INDEX IF NOT EXISTS jam_unavailable ON jam_source_checks(scope) WHERE status='unavailable'",

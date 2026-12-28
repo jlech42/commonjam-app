@@ -3,7 +3,7 @@ import type { Store } from './store'
 // Rebuild each derived data set in the same D1 transaction as the writes that
 // change it. No sessions, review evidence or rendered snapshots in these rows.
 const projections = {
-  schedule: `SELECT json_group_array(json_object('repo',repo,'channel',channel,'attempted',attempted,'checked',checked))
+  schedule: `SELECT json_group_array(json_object('project',project,'repo',repo,'channel',channel,'attempted',attempted,'checked',checked))
     FROM jam_lead_scans WHERE scope=? AND channel!='issues'`,
   // Retain a source key while its decision exists, even if a scan temporarily
   // misses it. A key alone never publishes a job. Reads check the live revision.
@@ -33,10 +33,34 @@ export function publish(store: Store, kind: keyof typeof projections) {
     VALUES(?,?,(${projections[kind]}))`).bind(store.scope, kind, store.scope)
 }
 
-export async function cached<T>(store: Store, kind: keyof typeof projections | 'basis'): Promise<T | undefined> {
+type CacheKind = keyof typeof projections | 'basis' | 'draft-idle'
+
+async function rawCache(store: Store, kind: CacheKind) {
   const results = await query<{ data: string }>(store, store.db
     .prepare('SELECT data FROM jam_directory_cache WHERE scope=? AND kind=?').bind(store.scope, kind))
-  return results[0] && JSON.parse(results[0].data)
+  return results[0]?.data
+}
+
+export async function cached<T>(store: Store, kind: CacheKind): Promise<T | undefined> {
+  const raw = await rawCache(store, kind)
+  return raw === undefined ? undefined : JSON.parse(raw)
+}
+
+// Reuse the rows the scheduler already needs. Compare the exact serialized
+// value inside the write batch. If another run won the race, rebuild from the
+// authoritative rows after the timestamp-guarded writes instead of losing data.
+export async function editable<T>(store: Store, kind: Exclude<keyof typeof projections, 'decided'>) {
+  const raw = await rawCache(store, kind)
+  const rows: T[] | undefined = raw === undefined ? undefined : JSON.parse(raw)
+  return {
+    rows,
+    commit(next: T[]) {
+      if (raw === undefined) return publish(store, kind)
+      return store.db.prepare(`UPDATE jam_directory_cache
+        SET data=CASE WHEN data=? THEN ? ELSE (${projections[kind]}) END
+        WHERE scope=? AND kind=?`).bind(raw, JSON.stringify(next), store.scope, store.scope, kind)
+    },
+  }
 }
 
 // Per-request counters only. Never log SQL, parameters, identities or results.
