@@ -139,30 +139,9 @@ test('The refresh retries failures without counting stale, redirected, private o
   const projects = githubProjects().slice(0, 5)
   const repos = projects.map(repoName)
   const seen = []
-  const written = new Map()
-  const store = {
-    scope: 'live',
-    env: { JAM_OPEN: '1' },
-    now,
-    db: {
-      prepare(query) {
-        return {
-          bind(...params) {
-            return {
-              query,
-              params,
-              all: () => ({ results: [...written.keys()].map((repo) => ({ repo, checked: now, created })) }),
-            }
-          },
-        }
-      },
-      async batch(writes) {
-        for (const { query, params } of writes) {
-          if (query.includes('INTO jam_github_stars')) written.set(params[2], params[4])
-        }
-      },
-    },
-  }
+  const store = localStore(t)
+  const written = () => new Map(store.db.prepare('SELECT repo,stars FROM jam_github_stars')
+    .bind().all().results.map(row => [row.repo, row.stars]))
   let recovering = false
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     if (new URL(url).hostname !== 'api.github.com') {
@@ -186,12 +165,12 @@ test('The refresh retries failures without counting stale, redirected, private o
   await refreshGithubStats({ ...store, scope: 'beta' }, projects)
   assert.equal(seen.length, 0)
   await refreshGithubStats(store, [...projects, projects[0], { ...projects[0], archived: true }])
-  assert.deepEqual([...written.keys()], [repos[0]])
+  assert.deepEqual([...written().keys()], [repos[0]])
   assert.equal(seen.length, 5)
   recovering = true
   await refreshGithubStats(store, projects)
   await refreshGithubStats(store, projects)
-  assert.equal(written.size, 5)
+  assert.equal(written().size, 5)
   assert.equal(seen.length, 9)
   assert.ok(
     seen.every(
@@ -220,7 +199,7 @@ test('Surface human changes and unclaimed labeled issues only', () => {
   assert.deepEqual(data.issues, [{ number: 3, title: 'Fix a link' }])
 })
 
-test('Respect blocked links, unavailable featured issues and stale issue lists', async () => {
+test('Respect blocked links, unavailable featured issues and stale issue lists', async t => {
   const [city] = githubProjects()
   const repo = repoName(city)
   const root = 'https://github.com/' + repo + '/issues/'
@@ -229,18 +208,10 @@ test('Respect blocked links, unavailable featured issues and stale issue lists',
     unavailableIssue: 1,
     issues: [2, 3].map((number) => ({ number, title: 'Test' })),
   }
-  const store = {
-    now,
-    env: { JAM_OPEN: '1' },
-    db: {
-      prepare(query) {
-        const results = query.includes('jam_community')
-          ? [{ repo, created, data: JSON.stringify(data) }]
-          : [{ repo, created, checked: now, stars: 1 }]
-        return { bind: () => ({ all: async () => ({ results }) }) }
-      },
-    },
-  }
+  const store = localStore(t)
+  const save = store.db.prepare('INSERT INTO jam_directory_cache VALUES(?,?,?)')
+  save.bind('live', 'stars', JSON.stringify([{ repo, stats: { created, checked: now, stars: 1 } }])).run()
+  save.bind('live', 'community', JSON.stringify([{ repo, created, data }])).run()
   const project = { ...city, sources: [...city.sources, { role: 'Contribution guide', url: root + '1' }] }
   const view = { live: true, projects: [project] }
   await withGithubStats(store, view, [root + '2'])
@@ -686,4 +657,68 @@ test('Only empty pending legacy drafts get one more attempt and a concurrent dec
   assert.equal(attempts,2)
   const rows = store.db.prepare('SELECT status,version FROM jam_lead_reviews WHERE scope=? ORDER BY id').bind('live').all().results
   assert.deepEqual(rows.map(r=>[r.status,r.version]),[['declined',1],['declined',2],['pending',2]])
+})
+
+test('An upgrade retains growth and activity during a GitHub outage without reading history on page loads', async t => {
+  const store = localStore(t)
+  const project = githubProjects()[0]
+  const repo = repoName(project)
+  const checked = now - 3600000
+  for (const [days, stars] of [[0, 80], [7, 60], [14, 52]]) {
+    const at = checked - days * day
+    store.db.prepare('INSERT INTO jam_github_hourly VALUES(?,?,?,?,?,?,NULL)')
+      .bind('live', Math.floor(at / 3600000), repo, created, stars, at).run()
+    store.db.prepare('INSERT INTO jam_github_stars VALUES(?,?,?,?,?,?)')
+      .bind('live', Math.floor(at / day), repo, created, stars, at).run()
+  }
+  store.db.prepare('INSERT INTO jam_community VALUES(?,?,?,?)')
+    .bind('live', repo, created, JSON.stringify({ checked, contributors: 5 })).run()
+  t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 503 }))
+  await out.exports.refreshGithubStats(store, [project])
+  const prepare = t.mock.method(store.db, 'prepare')
+  const load = async member => (await withGithubStats(store, {
+    live: true, projects: [structuredClone(project)], member,
+  })).projects[0]
+  const p = await load(null)
+  assert.deepEqual(p.githubStats, { checked, created, stars: 80, week: 20, previousWeek: 8 })
+  assert.equal(p.community.contributors, 5)
+  assert.deepEqual((await load({ staff: false })).githubStats, p.githubStats)
+  store.now += day * 2
+  assert.deepEqual((await load(null)).githubStats, { checked, created, stars: 80 })
+  for (const { arguments: [query] } of prepare.mock.calls)
+    assert.doesNotMatch(query, /jam_github_|jam_community|jam_lead_scans/)
+})
+
+test('A public read follows only decided scan keys and checks the current revision', async t => {
+  const { decide, readLeads, writeScan } = out.exports
+  const store = localStore(t)
+  const p = githubProjects()[0]
+  const repo = repoName(p)
+  const url = 'https://github.com/' + repo + '/issues/99'
+  const item = { id: 'one', kind: 'issue', url, label: 'Help', evidence: 'Reviewer evidence' }
+  await writeScan(store, p, repo, 'issues', [item]).run()
+  await writeScan(store, p, repo, 'readme', [{ ...item, id: 'two', kind: 'readme', url: 'https://example.org/docs', evidence: 'Other source' }]).run()
+  async function load(staff) {
+    const project = { ...p, community: { issues: [{ number: 99, title: 'Help' }] } }
+    const view = { live: true, projects: [project], member: { staff } }
+    await readLeads(store, view, new Map([[repo, project]]), [])
+    return view
+  }
+  const staff = await load(true)
+  assert.equal(staff.leads.length, 2)
+  await decide(store, staff, { type: 'review-job', id: item.id, version: 0, decision: 'declined' })
+  const prepare = t.mock.method(store.db, 'prepare')
+  const view = await load(false)
+  assert.deepEqual(view.projects[0].community.issues, [])
+  assert.doesNotMatch(JSON.stringify(view), /Reviewer evidence|Other source/)
+  const scans = prepare.mock.calls.map(c => c.arguments[0]).filter(q => q.includes('jam_lead_scans'))
+  assert.equal(scans.length, 1)
+  assert.match(scans[0], /s.project=.*s.channel=/s)
+  store.now++
+  await writeScan(store, p, repo, 'issues', [{ ...item, id: 'new' }]).run()
+  assert.equal((await load(false)).projects[0].community.issues.length, 1)
+  await decide(store, await load(true), { type: 'review-job', id: 'two', version: 0, decision: 'declined' })
+  store.now++
+  await writeScan(store, p, repo, 'issues', [item]).run()
+  assert.deepEqual((await load(false)).projects[0].community.issues, [])
 })
