@@ -1,3 +1,4 @@
+import { batchWrite, cached, publish, query } from './directory-cache'
 import type { Action, JobCopy, Lead, Project, Snapshot } from '../jam'
 import { sameUrl } from '../url'
 import { check, Problem } from './checks'
@@ -19,9 +20,24 @@ export function writeScan(store: Store, p: Project, repo: string, channel: strin
 const enabled = (store: Store) => channels.filter(c => c !== 'discussions' || store.env.JAM_DISCUSSIONS_TOKEN)
 const ttl = (channel: string) => channel === 'issues' ? hour : 12 * hour
 
-async function scans(store: Store) {
-  return (await store.db.prepare('SELECT project,repo,channel,checked,attempted,data FROM jam_lead_scans WHERE scope=?')
-    .bind(store.scope).all<Row>()).results
+async function scans(store: Store, candidatesOnly = false) {
+  return query<Row>(store, store.db.prepare('SELECT project,repo,channel,checked,attempted,data FROM jam_lead_scans WHERE scope=?' +
+    (candidatesOnly ? " AND data!='[]'" : ''))
+    .bind(store.scope))
+}
+
+async function decidedScans(store: Store) {
+  const keys = await cached<Pick<Row, 'project' | 'repo' | 'channel'>[]>(store, 'decided')
+  // Existing installations may have decisions from before the first refresh.
+  if (!keys) return scans(store, true)
+  if (!keys.length) return []
+  return query<Row>(store, store.db.prepare(
+    `SELECT s.project,s.repo,s.channel,s.checked,s.attempted,s.data
+      FROM (SELECT DISTINCT json_extract(value,'$.project') AS project,
+        json_extract(value,'$.repo') AS repo,json_extract(value,'$.channel') AS channel FROM json_each(?)) k
+      CROSS JOIN jam_lead_scans s
+      WHERE s.scope=? AND s.project=k.project AND s.repo=k.repo AND s.channel=k.channel`
+  ).bind(JSON.stringify(keys), store.scope))
 }
 
 function eligible(store: Store, sources: Map<string, Project>, row: Row, blocked: string[]) {
@@ -45,14 +61,15 @@ export function filterCandidates(p: Project, items: Candidate[], blocked: string
 // One decision applies only to this exact project, source and revision. An
 // older browser or a slow model cannot overwrite a more recent review.
 async function save(store: Store, id: string, version: number, status: Lead['status'], copy: JobCopy | null, ai?: string, nextVersion = version + 1) {
-  const result = await store.db.prepare(
+  const statement = store.db.prepare(
     'INSERT INTO jam_lead_reviews(scope,id,status,version,copy,model) ' +
     'SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM jam_lead_scans s,json_each(s.data) j ' +
     "WHERE s.scope=? AND json_extract(j.value,'$.id')=? AND s.checked>CASE WHEN s.channel='issues' THEN ? ELSE ? END) " +
     'ON CONFLICT(scope,id) DO UPDATE SET status=excluded.status,version=excluded.version,copy=excluded.copy,model=excluded.model ' +
     "WHERE jam_lead_reviews.version=? AND (excluded.status!='pending' OR jam_lead_reviews.status='pending')"
   ).bind(store.scope, id, status, nextVersion, copy ? JSON.stringify(copy) : null, ai || null,
-    store.scope, id, store.now - hour, store.now - 12 * hour, version).run()
+    store.scope, id, store.now - hour, store.now - 12 * hour, version)
+  const [result] = await batchWrite(store, status === 'pending' ? [statement] : [statement, publish(store, 'decided')])
   return result.meta.changes === 1
 }
 
@@ -68,10 +85,11 @@ export async function decide(store: Store, view: Snapshot, action: Extract<Actio
 export async function readLeads(store: Store, view: Snapshot, sources: Map<string, Project>, blocked: string[]) {
   if (!store.db || !view.live) return
   const staff = !!view.member?.staff
-  const rows = await scans(store)
-  const { results } = await store.db.prepare(
+  const results = await query<Review>(store, store.db.prepare(
     'SELECT id,status,version,copy,model FROM jam_lead_reviews WHERE scope=?' + (staff ? '' : " AND status!='pending'")
-  ).bind(store.scope).all<Review>()
+  ).bind(store.scope))
+  if (!staff && !results.length) return
+  const rows = staff ? await scans(store) : await decidedScans(store)
   const decisions = new Map(results.map(d => [d.id, d]))
   const leads: Lead[] = []
   const current = new Set<string>()
@@ -103,16 +121,16 @@ export async function readLeads(store: Store, view: Snapshot, sources: Map<strin
 export async function reserveDraft(store: Store) {
   const day = 24 * hour
   const index = Math.floor(store.now / day)
-  const result = await store.db.prepare(
+  const [result] = await batchWrite(store, [store.db.prepare(
     'INSERT INTO jam_limits(bucket,tally,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET tally=tally+1 WHERE tally<50'
-  ).bind('draft:' + store.scope + ':' + index, (index + 1) * day).run()
+  ).bind('draft:' + store.scope + ':' + index, (index + 1) * day)])
   return result.meta.changes === 1
 }
 
 export async function refreshLeads(store: Store, sources: Map<string, Project>, headers: Headers, blocked: string[]) {
   if (store.scope !== 'live' || store.readOnly || store.env.JAM_OPEN !== '1' || !sources.size) return
-  const rows = await scans(store)
-  const due = new Map(rows.map(r => [r.repo + ':' + r.channel,
+  const schedule = await cached<Pick<Row, 'repo' | 'channel' | 'attempted' | 'checked'>[]>(store, 'schedule')
+  const due = new Map((schedule ?? await scans(store)).map(r => [r.repo + ':' + r.channel,
     r.attempted > r.checked ? r.attempted + hour / 4 : r.checked + 6 * hour]))
   const pending = [...sources].flatMap(([repo, p]) => enabled(store).map(channel =>
     ({ repo, p, channel, at: due.get(repo + ':' + channel) || 0 })))
@@ -120,29 +138,35 @@ export async function refreshLeads(store: Store, sources: Map<string, Project>, 
   // Rotate ties so that a pair of bad endpoints cannot starve the catalog.
   const offset = Math.floor(store.now / 60000) % (pending.length || 1)
   const batch = [...pending.slice(offset), ...pending.slice(0, offset)].sort((a,b) => a.at - b.at).slice(0, 2)
+  const writes: D1PreparedStatement[] = []
   for (const { repo, p, channel } of batch) {
     try {
       const found = await scan(p.id, repo, channel, headers, store.env.JAM_DISCUSSIONS_TOKEN)
-      await writeScan(store, p, repo, channel, found).run()
+      writes.push(writeScan(store, p, repo, channel, found))
     } catch {
-      await store.db.prepare(
+      writes.push(store.db.prepare(
         "INSERT INTO jam_lead_scans(scope,project,repo,channel,checked,attempted,data) VALUES(?,?,?,?,0,?,'[]') " +
         'ON CONFLICT(scope,project,repo,channel) DO UPDATE SET attempted=excluded.attempted WHERE excluded.attempted>jam_lead_scans.attempted'
-      ).bind(store.scope, p.id, repo, channel, store.now).run()
+      ).bind(store.scope, p.id, repo, channel, store.now))
       console.warn({ event: 'job-source-unavailable', repo, channel })
     }
   }
-  if (!store.env.AI) return
-  const reviews = await store.db.prepare(
+  const minute = Math.floor(store.now / 60000)
+  const hourly = minute % 60 === 0
+  if (writes.length || !schedule || hourly) writes.push(publish(store, 'schedule'))
+  if (!schedule || hourly) writes.push(publish(store, 'decided'))
+  if (writes.length) await batchWrite(store, writes)
+  if (!store.env.AI || minute % 5 !== 0) return
+  const rows = await scans(store, true)
+  const reviews = await query<Review>(store, store.db.prepare(
     "SELECT id,version,status,model FROM jam_lead_reviews WHERE scope=?"
-  ).bind(store.scope).all<Review>()
-  const seen = new Map(reviews.results.map(r => [r.id, r]))
-  const next = rows.filter(r => !batch.some(b => b.channel === r.channel && b.repo === r.repo))
-    .flatMap(r => eligible(store, sources, r, blocked)).find(i => {
-      const old = seen.get(i.id)
-      // Give empty legacy drafts one attempt with structured output.
-      return !old || (old.status === 'pending' && !old.model && old.version === 1)
-    })
+  ).bind(store.scope))
+  const seen = new Map(reviews.map(r => [r.id, r]))
+  const next = rows.flatMap(r => eligible(store, sources, r, blocked)).find(i => {
+    const old = seen.get(i.id)
+    // Give empty legacy drafts one attempt with structured output.
+    return !old || (old.status === 'pending' && !old.model && old.version === 1)
+  })
   if (!next) return
   if (!await reserveDraft(store)) return
   let copy: JobCopy | null = null

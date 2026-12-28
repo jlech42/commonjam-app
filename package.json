@@ -24,7 +24,7 @@
     "catalog:snapshot": "node scripts/catalog.mjs --snapshot",
     "catalog:replay": "node scripts/catalog.mjs --replay",
     "catalog:refresh": "node scripts/catalog.mjs --refresh",
-    "check": "npm run catalog:check && npm test && npm run typecheck && npm run lint && npm run build"
+    "check": "npm run catalog:check && npm test && node scripts/check-d1.mjs && npm run typecheck && npm run lint && npm run build"
   },
   "dependencies": {
     "lucide-react": "^1.31.0",

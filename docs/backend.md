@@ -55,6 +55,14 @@ The private beta uses a versioned catalogue divided into pages and [transactiona
 
 The beta reads and projects the full catalogue per request, then rewrites its pages on a content change. It stops catalogue writes at six million serialized UTF-16 code units. Monitor growth, particularly comments and reviewer history. Normalize and paginate the state before a large public rollout. Check [D1 service limits](https://developers.cloudflare.com/d1/platform/limits/) against expected load. Use a maintained backup and test restoration into an isolated database before inviting real users. Confirm retention and deletion policies, abuse handling, accessibility, email delivery, reviewed inventory and staffing separately. Local sample counts and automated tests do not establish launch readiness.
 
+## Directory read budget
+
+Run `node scripts/check-d1.mjs` to measure the directory in temporary local D1. This is also part of `npm run check`. The fixture uses 30 fictional projects, 16 days of hourly readings, staggered document checks, pending drafts and one decision. It warms up for an hour of simulated time, measures the next hour and tests two public reads. Its daily estimate assumes 2,000 directory loads and 24 similar hours. Account, catalog, authentication and unrelated database traffic are outside that estimate.
+
+The scheduler updates each repository’s summary on its five-minute star check. The first scheduled run builds summaries from existing observations, even during a GitHub outage. Until then, a new installation can show bundled baseline data. Existing reading tables and retention windows stay in place. A missed refresh leaves the original observation times intact. After two days weekly growth expires. Staff and member snapshots are never cached.
+
+Filter Worker logs for `directory-d1`. Each completed refresh reports the D1 rows read and written by the GitHub and contribution code. Feed and review samples cover about 1% of requests. Reads of at least 100 rows for the feed or 5,000 for a refresh or review always produce a warning. These counters exclude loading the catalog and initializing tables. Compare them with daily reads and writes in D1 Analytics. Check the first complete UTC day after a release, and inspect expensive queries if usage rises. A release rollback keeps the additive tables and indexes. Before reapplying this version after a rollback, check for stale projections and let the scheduler refresh them.
+
 ## GitHub and email sign-in
 
 The live Worker uses the encrypted secrets `JAM_GITHUB_CLIENT_ID` and `JAM_GITHUB_CLIENT_SECRET` from the CommonJam OAuth app. The official instance uses `https://commonjam.com/api/auth/github/callback`. On a fork, register the equivalent HTTPS URL for your own hostname. Keep wildcard matching and device flow off. The GitHub option appears when both bindings exist. Local, trial and private beta access stay separate.

@@ -1,3 +1,4 @@
+import { batchWrite, cached, publish, query, reportUsage } from './directory-cache'
 import { applyChecks, observations, refreshSources } from './source-checks'
 import { readLeads, refreshLeads, writeScan } from './job-review'
 import type { Candidate } from './leads'
@@ -63,50 +64,108 @@ export function projectStats(history: Reading[], now: number): Project['githubSt
 }
 
 type Community = NonNullable<Project['community']>
+type Activity = { repo: string; created: number; data: Community }
+type Summary = { repo: string; stats: NonNullable<Project['githubStats']> }
 const seedCommunity = new Map<string, Community>(Object.entries(communityBaseline))
+
+function byRepo(rows: Reading[]) {
+  const history = new Map<string, Reading[]>()
+  for (const row of rows) {
+    const group = history.get(row.repo) ?? []
+    group.push(row)
+    history.set(row.repo, group)
+  }
+  return history
+}
+const seeds = byRepo(initial)
+
+function summarize(rows: Reading[], now: number) {
+  const stats = projectStats(rows, now)
+  if (stats && stats.week === undefined && now - stats.checked < 2 * DAY) {
+    // During startup, use only a real, shorter observation and name its start date.
+    const first = rows.filter(r => r.created === stats.created && r.checked > stats.checked - 7 * DAY &&
+      r.checked <= stats.checked - HOUR).sort((a, b) => a.checked - b.checked)[0]
+    if (first) {
+      stats.since = first.checked
+      stats.week = stats.stars - first.stars
+    }
+  }
+  return stats
+}
+
+function writeSummaries(store: Store, summaries: Summary[]) {
+  return store.db.prepare(
+    `INSERT INTO jam_github_summary(scope,repo,checked,data)
+      SELECT ?,json_extract(value,'$.repo'),json_extract(value,'$.stats.checked'),value
+      FROM json_each(?) WHERE 1
+      ON CONFLICT(scope,repo) DO UPDATE SET checked=excluded.checked,data=excluded.data
+      WHERE excluded.checked>jam_github_summary.checked`
+  ).bind(store.scope, JSON.stringify(summaries))
+}
+
+// The five-minute refreshes in a UTC hour use the same closed hours. Seek to
+// the week boundaries and the first available shorter window for each repo.
+async function comparisons(store: Store, slot: number, repos: string[]) {
+  const saved = await cached<{ slot: number; rows: Reading[] }>(store, 'basis')
+  if (saved?.slot === slot) return byRepo(saved.rows)
+  const { db, scope } = store
+  const daily = await query<Reading>(store, db.prepare(
+    'SELECT repo,created,checked,stars FROM jam_github_stars WHERE scope=? AND day>=?'
+  ).bind(scope, day(store.now) - 16))
+  const targets = repos.map(repo => ({ repo, slot }))
+  // On upgrade include the last successful observation for each repository.
+  // A failed GitHub request must not erase previously published measurements.
+  if (!saved) {
+    for (const [repo, rows] of byRepo(daily)) {
+      const last = hour(Math.max(...rows.map(r => r.checked)))
+      if (last !== slot) targets.push({ repo, slot: last })
+    }
+  }
+  const results = await query<Reading>(store, db.prepare(
+    `WITH targets AS MATERIALIZED (
+       SELECT json_extract(value,'$.repo') AS name,json_extract(value,'$.slot') AS slot FROM json_each(?)
+     )
+     SELECT h.repo,h.created,h.checked,h.stars,h.recent
+       FROM targets t CROSS JOIN jam_github_hourly h INDEXED BY jam_github_history
+       WHERE h.scope=? AND h.repo=t.name AND h.hour IN (t.slot,t.slot-168,t.slot-336,(
+         SELECT MIN(hour) FROM jam_github_hourly WHERE scope=? AND repo=t.name AND hour>t.slot-168 AND hour<t.slot))`
+  ).bind(JSON.stringify(targets), scope, scope))
+  const rows = [...results, ...daily]
+  const history = byRepo(rows)
+  const writes = [db.prepare('INSERT OR REPLACE INTO jam_directory_cache(scope,kind,data) VALUES(?,?,?)')
+    .bind(scope, 'basis', JSON.stringify({ slot, rows }))]
+  if (!saved) {
+    const summaries: Summary[] = []
+    for (const [repo, readings] of history) {
+      const stats = summarize([...readings, ...(seeds.get(repo) ?? [])], store.now)
+      if (stats) summaries.push({ repo, stats })
+    }
+    writes.push(writeSummaries(store, summaries), publish(store, 'stars'), publish(store, 'community'), publish(store, 'files'))
+  }
+  await batchWrite(store, writes)
+  return history
+}
+
 export async function withGithubStats(
   store: Store,
   view: Snapshot,
   blocked: string[] = []
 ): Promise<Snapshot> {
   if (store.env.JAM_OPEN !== '1') return view
-  const history = new Map<string, Reading[]>()
-  const add = (row: Reading) => {
-    const readings = history.get(row.repo) ?? []
-    readings.push(row)
-    history.set(row.repo, readings)
-  }
-  const activity = new Map<string, { created: number; data: Community }>()
+  const summaries = new Map<string, Summary['stats']>()
+  const activity = new Map<string, Activity>()
   if (view.live) {
     try {
-      const { results } = await store.db
-        .prepare(
-          `WITH latest AS (
-            SELECT repo, CAST(MAX(checked)/3600000 AS INTEGER) AS slot FROM jam_github_stars
-            WHERE scope=?1 AND day>=?2 GROUP BY repo
-          )
-          SELECT h.repo,h.created,h.checked,h.stars,h.recent FROM latest l
-          JOIN jam_github_hourly h ON h.scope=?1 AND h.repo=l.repo
-            AND h.hour IN (l.slot,l.slot-168,l.slot-336,(
-              SELECT MIN(r.hour) FROM jam_github_hourly r
-              WHERE r.scope=?1 AND r.repo=l.repo AND r.hour>l.slot-168
-            ))
-          UNION ALL
-          SELECT repo,created,checked,stars,NULL FROM jam_github_stars
-          WHERE scope=?1 AND day>=?2`
-        )
-        .bind(store.scope, day(store.now) - 16)
-        .all<Reading>()
-      results.forEach(add)
-      const rows = await store.db
-        .prepare('SELECT repo,created,data FROM jam_community WHERE scope=?')
-        .bind(store.scope)
-        .all<{ repo: string; created: number; data: string }>()
-      for (const row of rows.results)
-        activity.set(row.repo, { created: row.created, data: JSON.parse(row.data) })
+      const stars = await cached<Summary[]>(store, 'stars')
+      for (const { repo, stats } of stars ?? []) {
+        if (stats.checked > store.now || day(stats.checked) < day(store.now) - 16) continue
+        const { created, checked, stars } = stats
+        summaries.set(repo, store.now - checked >= 2 * DAY ? { created, checked, stars } : stats)
+      }
+      for (const row of await cached<Activity[]>(store, 'community') ?? []) activity.set(row.repo, row)
     } catch {
-      // An optional stats read must not take down the directory or a successful write.
-      console.warn('GitHub activity history unavailable')
+      // A missing optional projection must not take down the directory or a successful write.
+      console.warn('GitHub activity summary unavailable')
     }
   }
   const checks = await observations(store).catch(() => {
@@ -115,23 +174,12 @@ export async function withGithubStats(
   })
   if (view.member?.staff) view.health = []
   const eligible = new Map<string, Project>()
-  initial.forEach(add)
   for (const p of view.projects) {
     const repo = repoName(p)
-    const rows = history.get(repo)
-    if (rows) {
-      const stats = projectStats(rows, store.now)
-      if (stats && stats.week === undefined && store.now - stats.checked < 2 * DAY) {
-        // During startup, use only a real, shorter observation and name its start date.
-        const first = rows.filter(r => r.created === stats.created && r.checked > stats.checked - 7 * DAY &&
-          r.checked <= stats.checked - HOUR).sort((a, b) => a.checked - b.checked)[0]
-        if (first) {
-          stats.since = first.checked
-          stats.week = stats.stars - first.stars
-        }
-      }
-      p.githubStats = stats
-    }
+    const seed = seeds.get(repo)
+    const summary = summaries.get(repo)
+    if (summary) p.githubStats = summary
+    else if (seed) p.githubStats = summarize(seed, store.now)
     const current = activity.get(repo)
     const info = current
       ? current.created === p.githubStats?.created
@@ -159,6 +207,7 @@ export async function withGithubStats(
         s.role !== 'Contribution guide' || !sameUrl(s.url, root + '/issues/' + info.unavailableIssue))
   }
   await readLeads(store, view, eligible, blocked).catch(() => console.warn('Job review queue unavailable'))
+  reportUsage(store, view.member?.staff ? 'review' : 'feed')
   return view
 }
 
@@ -241,24 +290,18 @@ export async function refreshGithubStats(store: Store, projects: Project[], bloc
   const minute = Math.floor(now / 60000)
   const starWindow = Math.floor(minute / 5) * 300000
   const activityWindow = Math.floor(minute / 15) * 900000
-  const { results } = await db.prepare(
+  const results = await query<Reading>(store, db.prepare(
     'SELECT repo,created,checked,stars,recent FROM jam_github_hourly WHERE scope=? AND hour=?'
-  ).bind(scope, slot).all<Reading>()
+  ).bind(scope, slot))
   const current = new Map(results.map(r => [r.repo, r]))
   // Stagger the work inside each window and rotate failed repositories behind the others.
   const offset = (minute % 5) * 8 % (repos.length || 1)
   const ordered = [...repos.slice(offset), ...repos.slice(0, offset)]
   const pending = ordered.filter(repo => (current.get(repo)?.checked ?? 0) < starWindow).slice(0, 8)
-  const prior = await db.prepare(
-    'SELECT repo,created FROM jam_github_hourly WHERE scope=? AND hour=?'
-  ).bind(scope, slot - 168).all<{ repo: string; created: number }>()
-  const history = new Map(prior.results.map(r => [r.repo, r.created]))
-  const activity = await db.prepare(
-    `SELECT repo,created,json_extract(data,'$.checked') AS checked,
-      json_extract(data,'$.contributorsChecked') AS contributorsChecked,
-      json_extract(data,'$.contributors') AS contributors FROM jam_community WHERE scope=?`
-  ).bind(scope).all<{ repo: string; created: number; checked: number; contributorsChecked: number | null; contributors: number | null }>()
-  const previous = new Map(activity.results.map(r => [r.repo, r]))
+  const basis = await comparisons(store, slot, repos)
+  const community = await cached<Activity[]>(store, 'community')
+  const previous = new Map(community?.map(r => [r.repo, { ...r.data, created: r.created }]))
+  const summaries: Summary[] = []
   const writes: D1PreparedStatement[] = []
   // Eight metadata requests, up to 25 community requests and eight backfill pages.
   let pages = 8
@@ -307,12 +350,16 @@ export async function refreshGithubStats(store: Store, projects: Project[], bloc
     const last = current.get(repo)
     const sameRepo = last && last.created === row.created
     let recent = sameRepo && last.stars === row.stars ? last.recent ?? null : null
-    if (!sameRepo && history.get(repo) !== row.created && row.created <= now - 7 * DAY && needed <= pages) {
+    const history = basis.get(repo) ?? []
+    const week = history.some(r => hour(r.checked) === slot - 168 && r.created === row.created)
+    if (!sameRepo && !week && row.created <= now - 7 * DAY && needed <= pages) {
       pages -= needed
       recent = await recentStars(row, headers).catch(() => null)
       if (recent === null) console.warn({ event: 'github-backfill-unavailable', repo })
     }
     current.set(repo, row)
+    const stats = summarize([{ ...row, recent }, ...history, ...(seeds.get(repo) ?? [])], now)
+    if (stats) summaries.push({ repo, stats })
     writes.push(
       db.prepare(`INSERT INTO jam_github_hourly(scope,hour,repo,created,stars,checked,recent) VALUES(?,?,?,?,?,?,?)
         ON CONFLICT(scope,hour,repo) DO UPDATE SET created=excluded.created,stars=excluded.stars,
@@ -332,11 +379,13 @@ export async function refreshGithubStats(store: Store, projects: Project[], bloc
       writes.push(db.prepare('DELETE FROM jam_lead_scans WHERE scope=? AND attempted<?').bind(scope, now - 30 * DAY))
       writes.push(db.prepare('DELETE FROM jam_job_versions WHERE scope=? AND checked<?').bind(scope, now - 30 * DAY))
       writes.push(db.prepare('DELETE FROM jam_source_checks WHERE scope=? AND attempted<?').bind(scope, now - 30 * DAY))
+      writes.push(db.prepare('DELETE FROM jam_github_summary WHERE scope=? AND checked<?').bind(scope, (day(now) - 16) * DAY))
       writes.push(db.prepare('DELETE FROM jam_github_stars WHERE scope=? AND day<?').bind(scope, day(now) - 16))
       writes.push(db.prepare('DELETE FROM jam_github_hourly WHERE scope=? AND hour<?').bind(scope, slot - 384))
     }
     // Publish stars before any slow contributor or issue lookups.
-    await db.batch(writes)
+    if (summaries.length) writes.push(writeSummaries(store, summaries))
+    await batchWrite(store, [...writes, publish(store, 'stars')])
     writes.length = 0
   }
   const due = ordered.filter(repo => {
@@ -345,10 +394,11 @@ export async function refreshGithubStats(store: Store, projects: Project[], bloc
     return row && (old?.created !== row.created || old.checked < activityWindow || !old.contributorsChecked)
   }).slice(0, 5)
   for (const repo of due) await updateCommunity(repo, current.get(repo)!.created)
-  if (writes.length) await db.batch(writes)
+  if (writes.length) await batchWrite(store, [...writes, publish(store, 'community')])
   // Only check source files after a successful public repository lookup.
   const verified = new Map([...sources].filter(([repo]) => current.has(repo)))
   await refreshSources(store, verified, headers, blocked, 3)
   await refreshLeads(store, verified, headers, blocked).catch(() => console.warn('Job discovery unavailable'))
+  reportUsage(store, 'refresh')
   if (failures.length) console.error({ event: 'github-refresh', failures, attempted: pending.length + due.length })
 }
